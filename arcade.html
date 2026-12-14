@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8f0e2">
+<title>الأركيد — استوديو جمال</title>
+<meta name="description" content="أركيد استوديو جمال: ألعاب ويب صغيرة اتعملت بالمحرك اللي جوه الموقع، كل واحدة بسطر فكرة ولينك تلعبها على طول.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233a2a1c'/%3E%3Crect x='22' y='22' width='20' height='20' rx='5' transform='rotate(45 32 32)' fill='none' stroke='%23e8c778' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="index.html">
+    <span class="mark" aria-hidden="true"><span></span></span>
+    <b>استوديو جمال</b>
+  </a>
+  <nav>
+    <a href="index.html">الاستوديو</a>
+    <a href="arcade.html" aria-current="page">الأركيد</a>
+    <a href="index.html#how">إزاي بيشتغل</a>
+  </nav>
+</header>
+
+<main class="wrap">
+
+  <section class="hero" style="text-align:start;padding-bottom:0">
+    <h1>الأركيد</h1>
+    <p class="sub" style="margin-inline:0">ألعاب ويب صغيرة اتعملت بمحرك الاستوديو. كل واحدة بسطر فكرة ولينك، بتتفتح على أي متصفح وبتشتغل من غير نت بعد ما تحمّل.</p>
+  </section>
+
+  <section>
+    <div class="step-head" style="margin-bottom:10px">
+      <h2>ألعاب جاهزة</h2><span class="hint-in">٧ ألعاب</span>
+    </div>
+    <div class="cards" id="arcadeCards"></div>
+  </section>
+
+  <section id="mineSec">
+    <div class="step-head" style="margin-bottom:10px">
+      <h2>ألعابك</h2><span class="hint-in">محفوظة على الجهاز ده</span>
+    </div>
+    <div class="cards" id="mineCards"></div>
+    <div class="note" id="mineEmpty" hidden>
+      لسه مفيش ألعاب من عندك. <a href="index.html" style="color:#7a4b13;font-weight:700">اعمل واحدة من الاستوديو</a> في أقل من دقيقة، وهتلاقيها هنا.
+    </div>
+  </section>
+
+  <section>
+    <h2>تحب تعمل لعبتك؟</h2>
+    <p class="muted small" style="margin:6px 0 12px">اختار نوع، طابع، واسم — وخد لعبة كاملة بلينك.</p>
+    <a class="btn primary" href="index.html" style="max-width:260px">افتح الاستوديو</a>
+  </section>
+
+</main>
+
+<footer>
+  <p class="mk">© جمال أيمن 2026</p>
+  <p class="tiny" style="margin-top:4px">استوديو جمال · مفيش إعلانات ولا تتبّع</p>
+</footer>
+
+<div class="toast" id="toast"><span></span></div>
+
+<script src="catalog.js"></script>
+<script src="core.js"></script>
+<script src="arcade.js"></script>
+</body>
+</html>
