@@ -38,9 +38,10 @@
           tgt.vy = env.lerp(tgt.vy, (dy / d) * sp, Math.min(1, dt * 3.2));
           tgt.x += tgt.vx * dt; tgt.y += tgt.vy * dt;
           tgt.flap += dt * 9;
-          if (tgt.x < 16 * s) { tgt.x = 16 * s; tgt.vx = Math.abs(tgt.vx); }
-          if (tgt.x > w - 16 * s) { tgt.x = w - 16 * s; tgt.vx = -Math.abs(tgt.vx); }
-          if (tgt.y < 16 * s) { tgt.y = 16 * s; tgt.vy = Math.abs(tgt.vy); }
+          var mx = 26 * s, my = 56 * s;
+          if (tgt.x < mx) { tgt.x = mx; tgt.vx = Math.abs(tgt.vx); }
+          if (tgt.x > w - mx) { tgt.x = w - mx; tgt.vx = -Math.abs(tgt.vx); }
+          if (tgt.y < my) { tgt.y = my; tgt.vy = Math.abs(tgt.vy); }
           if (tgt.y > h * 0.84) { tgt.y = h * 0.84; tgt.vy = -Math.abs(tgt.vy); }
 
           if (d < pw * 0.55 + 15 * s) {
