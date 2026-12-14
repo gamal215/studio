@@ -60,13 +60,14 @@
           }
           var f = Math.sin(tgt.flap) * 7 * s;
           ctx.fillStyle = th.accent;
-          ctx.beginPath(); ctx.ellipse(tgt.x, tgt.y, 15 * s, 11 * s, 0, 0, 7); ctx.fill();
+          ctx.strokeStyle = 'rgba(40,25,10,.5)'; ctx.lineWidth = 1.8 * s;
+          ctx.beginPath(); ctx.ellipse(tgt.x, tgt.y, 15 * s, 11 * s, 0, 0, 7); ctx.fill(); ctx.stroke();
           ctx.beginPath();
           ctx.moveTo(tgt.x - 2 * s, tgt.y); ctx.lineTo(tgt.x - 20 * s, tgt.y - 9 * s - f); ctx.lineTo(tgt.x - 14 * s, tgt.y + 4 * s);
-          ctx.closePath(); ctx.fill();
+          ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.beginPath();
           ctx.moveTo(tgt.x + 2 * s, tgt.y); ctx.lineTo(tgt.x + 20 * s, tgt.y - 9 * s + f); ctx.lineTo(tgt.x + 14 * s, tgt.y + 4 * s);
-          ctx.closePath(); ctx.fill();
+          ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.fillStyle = th.ink;
           ctx.beginPath(); ctx.arc(tgt.x + 6 * s, tgt.y - 3 * s, 1.8 * s, 0, 7); ctx.fill();
           env.drawHero(0, ctx, px, py, pw, th, { look: px + pw / 2 < tgt.x ? 1.2 : -1.2 });
