@@ -1,0 +1,84 @@
+/* استوديو جمال — صفحة الأركيد */
+(function () {
+  'use strict';
+  var C = window.CATALOG, S = window.STUDIO;
+  function $(id) { return document.getElementById(id); }
+
+  var toastT = 0;
+  function toast(msg) {
+    var t = $('toast');
+    t.querySelector('span').textContent = msg;
+    t.classList.add('on');
+    clearTimeout(toastT);
+    toastT = setTimeout(function () { t.classList.remove('on'); }, 2000);
+  }
+  function copyText(txt, ok) {
+    function done() { toast(ok); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fb);
+    else fb();
+    function fb() {
+      var i = document.createElement('textarea');
+      i.value = txt; i.style.position = 'fixed'; i.style.opacity = '0';
+      document.body.appendChild(i); i.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(i);
+    }
+  }
+
+  function card(o) {
+    var T = C.THEMES[o.th], TY = C.TYPES[o.t];
+    var el = document.createElement('article');
+    el.className = 'gcard';
+
+    var art = document.createElement('div');
+    art.className = 'art';
+    art.style.background = 'linear-gradient(180deg,' + T.sky[0] + ',' + T.sky[1] + ')';
+    art.innerHTML = '<b>' + C.icon(o.t) + '</b><i style="background:' + T.ground + '"></i>';
+
+    var body = document.createElement('div');
+    body.className = 'body';
+    var t = document.createElement('b'); t.textContent = o.n;
+    var tag = document.createElement('div');
+    tag.className = 'tiny'; tag.style.color = '#8a7358'; tag.style.marginBottom = '3px';
+    tag.textContent = TY.name + ' · ' + T.name;
+    var p = document.createElement('p'); p.textContent = o.g || TY.line;
+    var best = S.getBest({ t: o.t, th: o.th, d: o.d | 0 });
+    if (best > 0) {
+      var bch = document.createElement('div');
+      bch.className = 'tiny'; bch.style.cssText = 'margin-top:6px;color:#3f8f5a;font-weight:700';
+      bch.textContent = 'أحسن نتيجة عندك: ' + best;
+      body.appendChild(bch);
+    }
+
+    var row = document.createElement('div');
+    row.style.cssText = 'display:flex;gap:6px;align-items:center;margin-top:9px';
+    var a = document.createElement('a');
+    a.className = 'play'; a.href = S.gameUrl(o, 'play.html'); a.textContent = '▶ العب';
+    a.style.cssText = 'display:inline-flex;align-items:center;gap:5px;background:#3a2a1c;color:#fbeed3;border-radius:10px;padding:6px 11px;font-size:12px;font-weight:700';
+    var cp = document.createElement('button');
+    cp.type = 'button'; cp.textContent = 'لينك';
+    cp.style.cssText = 'background:#fff;border:1px solid rgba(60,40,22,.16);border-radius:10px;padding:6px 10px;font-size:12px;color:#6b5a4a';
+    cp.addEventListener('click', function () {
+      copyText(new URL(S.gameUrl(o, 'play.html'), location.href).href, 'اللينك اتنسخ');
+    });
+    row.appendChild(a); row.appendChild(cp);
+
+    body.appendChild(tag); body.appendChild(t); body.appendChild(p); body.appendChild(row);
+    el.appendChild(art); el.appendChild(body);
+    return el;
+  }
+
+  var box = $('arcadeCards');
+  C.ARCADE.forEach(function (o) { box.appendChild(card(o)); });
+
+  var mine = [];
+  try { mine = JSON.parse(localStorage.getItem('sg:mine') || '[]') || []; } catch (e) { mine = []; }
+  var mb = $('mineCards');
+  if (!mine.length) { $('mineEmpty').hidden = false; }
+  else {
+    mine.forEach(function (o) {
+      if (!C.TYPES[o.t]) return;
+      mb.appendChild(card({ t: o.t, th: o.th, d: o.d | 0, n: o.n || 'لعبة', g: o.g || '' }));
+    });
+  }
+})();
