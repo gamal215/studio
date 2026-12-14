@@ -1,0 +1,86 @@
+/* استوديو جمال — صفحة اللعب المستقلة (لينك المشاركة) */
+(function () {
+  'use strict';
+  var C = window.CATALOG, S = window.STUDIO;
+  var ctrl = null, cfg = null, url = location.href;
+
+  function $(id) { return document.getElementById(id); }
+  var toastT = 0;
+  function toast(msg) {
+    var t = $('toast');
+    t.querySelector('span').textContent = msg;
+    t.classList.add('on');
+    clearTimeout(toastT);
+    toastT = setTimeout(function () { t.classList.remove('on'); }, 2200);
+  }
+  function copyText(txt, ok) {
+    function done() { toast(ok); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fb);
+    else fb();
+    function fb() {
+      var i = document.createElement('textarea');
+      i.value = txt; i.style.position = 'fixed'; i.style.opacity = '0';
+      document.body.appendChild(i); i.select();
+      try { document.execCommand('copy'); done(); } catch (e) { toast('انسخ اللينك من شريط العنوان'); }
+      document.body.removeChild(i);
+    }
+  }
+  function saveMine(c) {
+    var key = 'sg:mine', list = [];
+    try { list = JSON.parse(localStorage.getItem(key) || '[]') || []; } catch (e) { list = []; }
+    var code = S.encode(c);
+    if (!list.some(function (o) { return S.encode(o) === code; })) {
+      list.unshift({ t: c.t, th: c.th, d: c.d, n: c.n, g: c.g, ts: Date.now() });
+      try { localStorage.setItem(key, JSON.stringify(list.slice(0, 60))); } catch (e) {}
+      toast('اتحفظت في الأركيد');
+    } else toast('محفوظة عندك أصلاً');
+  }
+
+  function run() {
+    if (ctrl) { ctrl.stop(); ctrl = null; }
+    $('endcard').classList.remove('on');
+    ctrl = S.play($('cv'), cfg, {
+      onEnd: function (r) {
+        $('endTitle').textContent = cfg.t === 'memory' ? 'خلصت كل الأزواج' : 'خلصت الجولة';
+        $('endScore').textContent = r.label;
+        var line = 'أحسن نتيجة عندك: ' + r.best;
+        if (r.isNew && r.score > 0) line = 'نتيجة جديدة! أحسن من قبل';
+        $('endLine').textContent = r.score > 0 ? line : C.TYPES[cfg.t].how;
+        $('endcard').classList.add('on');
+      }
+    });
+    ctrl.start();
+  }
+
+  function boot() {
+    var hash = location.hash.replace(/^#/, '');
+    var m = /(?:^|&)c=([^&]+)/.exec(hash);
+    cfg = m ? S.decode(m[1]) : null;
+    if (!cfg) {
+      $('emptyCard').hidden = false;
+      $('emptyCard').classList.add('on');
+      $('ovName').textContent = 'استوديو جمال';
+      $('ovGoal').textContent = '';
+      return;
+    }
+    document.title = (cfg.n || 'لعبة') + ' — استوديو جمال';
+    $('ovName').textContent = cfg.n || ('لعبة ' + C.TYPES[cfg.t].name);
+    $('ovGoal').textContent = (cfg.g || C.TYPES[cfg.t].line) + ' · ' + C.THEMES[cfg.th].name;
+    run();
+  }
+
+  $('againBtn').addEventListener('click', function () { if (cfg) run(); });
+  $('endCopy').addEventListener('click', function () { copyText(location.href, 'اللينك اتنسخ'); });
+  $('endSave').addEventListener('click', function () { if (cfg) saveMine(cfg); });
+  $('ovPause').addEventListener('click', function () {
+    if (!ctrl) return;
+    var p = ctrl.isPaused();
+    ctrl.pause(!p);
+    this.textContent = p ? '⏸' : '▶';
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && ctrl && !ctrl.isOver()) { ctrl.pause(true); $('ovPause').textContent = '▶'; }
+  });
+
+  boot();
+})();
