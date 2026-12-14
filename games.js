@@ -87,6 +87,7 @@
             var c3 = coins[ci];
             ctx.fillStyle = th.accent;
             ctx.beginPath(); ctx.arc(c3.x, c3.y, c3.r, 0, 7); ctx.fill();
+            ctx.strokeStyle = 'rgba(40,25,10,.45)'; ctx.lineWidth = 1.6 * s; ctx.stroke();
             ctx.fillStyle = 'rgba(255,255,255,.6)';
             ctx.beginPath(); ctx.arc(c3.x - c3.r * 0.3, c3.y - c3.r * 0.3, c3.r * 0.3, 0, 7); ctx.fill();
           }
@@ -231,6 +232,7 @@
             } else {
               ctx.fillStyle = th.accent;
               ctx.beginPath(); ctx.arc(it.x, it.y, it.r, 0, 7); ctx.fill();
+              ctx.strokeStyle = 'rgba(40,25,10,.45)'; ctx.lineWidth = 1.6 * s; ctx.stroke();
               ctx.fillStyle = 'rgba(255,255,255,.55)';
               ctx.beginPath(); ctx.arc(it.x - it.r * 0.3, it.y - it.r * 0.3, it.r * 0.3, 0, 7); ctx.fill();
             }
