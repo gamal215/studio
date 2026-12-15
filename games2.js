@@ -217,7 +217,7 @@
           }
         },
         hud: function (ctx, W, H, S) {
-          if (env.fx && env.fx.textPill) env.fx.textPill(ctx, 'أزواج ' + found + '/6 · حركات ' + moves + '/' + limit, W / 2, 25 * S, S, th, 12);
+          if (env.fx && env.fx.textPill) env.fx.textPill(ctx, 'أزواج ' + found + ' من 6 · حركات ' + moves + ' من ' + limit, W / 2, 25 * S, S, th, 12);
         },
         scoreLabel: function (v) { return Math.floor(v) + ' نقطة'; }
       };
