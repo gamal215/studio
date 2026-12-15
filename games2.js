@@ -3,7 +3,7 @@
   'use strict';
   var G = g.GAMES = g.GAMES || {};
 
-  /* ============ ٥) مطاردة ============ */
+  /* ============ 5) مطاردة ============ */
   G.chase = {
     create: function (env) {
       var st = env.st, P = env.P, th = env.th, mul = env.mul;
@@ -84,7 +84,7 @@
     }
   };
 
-  /* ============ ٦) ذاكرة ============ */
+  /* ============ 6) ذاكرة ============ */
   G.memory = {
     create: function (env) {
       var st = env.st, P = env.P, th = env.th;
@@ -224,7 +224,7 @@
     }
   };
 
-  /* ============ ٧) تسلّق برج ============ */
+  /* ============ 7) تسلّق برج ============ */
   G.tower = {
     create: function (env) {
       var st = env.st, P = env.P, th = env.th, mul = env.mul;
