@@ -46,6 +46,7 @@
 
           if (d < pw * 0.55 + 15 * s) {
             got++; pulse = 0.25; if (env.sfx) env.sfx.catch();
+            if (env.fx) env.fx.burst(tgt.x, tgt.y, th.accent, 9, { speed: 120, grav: 40, life: 0.5, r: 2.2 * s });
             tgt.x = cx - dx / d * (w * 0.6); tgt.y = cy - dy / d * (h * 0.5);
             tgt.x = env.clamp(tgt.x, 30 * s, w - 30 * s);
             tgt.y = env.clamp(tgt.y, 30 * s, h * 0.8);
@@ -54,12 +55,14 @@
           if (pulse > 0) pulse -= dt;
         },
         draw: function (ctx) {
+          if (env.scroll) env.scroll(st.t * 10, 0);
           if (pulse > 0) {
             ctx.strokeStyle = 'rgba(255,255,255,' + pulse * 1.6 + ')';
             ctx.lineWidth = 3 * s;
             ctx.beginPath(); ctx.arc(px + pw / 2, py + ph / 2, 40 * s * (0.4 + pulse), 0, 7); ctx.stroke();
           }
           var f = Math.sin(tgt.flap) * 7 * s;
+          if (env.fx) env.fx.shadow(ctx, tgt.x, tgt.y + 13 * s, 13 * s, 0.16);
           ctx.fillStyle = th.accent;
           ctx.strokeStyle = 'rgba(40,25,10,.5)'; ctx.lineWidth = 1.8 * s;
           ctx.beginPath(); ctx.ellipse(tgt.x, tgt.y, 15 * s, 11 * s, 0, 0, 7); ctx.fill(); ctx.stroke();
@@ -89,6 +92,7 @@
       var st = env.st, P = env.P, th = env.th;
       var w = env.W, h = env.H, s = env.S;
       var COLS = 3, ROWS = 4, cards = [], first = -1, second = -1, lock = 0, moves = 0, found = 0, started = false, elapsed = 0;
+      var limit = env.goal || 20, done = false;
 
       function layout() {
         var m = 12 * s, gap = 8 * s;
@@ -109,7 +113,7 @@
         for (i = deck.length - 1; i > 0; i--) {
           var j = (Math.random() * (i + 1)) | 0, t = deck[i]; deck[i] = deck[j]; deck[j] = t;
         }
-        cards = deck.map(function (gid) { return { gid: gid, open: false, done: false, x: 0, y: 0, w: 10, h: 10, a: 0 }; });
+        cards = deck.map(function (gid) { return { gid: gid, open: false, done: false, x: 0, y: 0, w: 10, h: 10, f: 0 }; });
       }
       build(); layout();
 
@@ -156,12 +160,17 @@
               if (first < 0) first = i;
               else if (second < 0) {
                 second = i; moves++;
+                if (moves > limit && found < 6) { lock = 0.001; }
                 if (cards[first].gid === cards[second].gid) {
                   cards[first].done = cards[second].done = true;
                   found++; first = second = -1;
                   st.score = Math.max(0, 200 - moves * 8 - Math.floor(elapsed) * 2);
                   if (env.sfx) env.sfx.coin();
-                  if (found === 6) { st.score = Math.max(1, 200 - moves * 8 - Math.floor(elapsed) * 2); env.win(); }
+                  if (found === 6) {
+                    done = true;
+                    st.score = Math.max(1, 200 - moves * 8 - Math.floor(elapsed) * 2);
+                    if (moves <= limit) env.win(); else env.end();
+                  }
                 } else lock = 0.7;
               }
               return;
@@ -170,6 +179,11 @@
         },
         step: function (dt) {
           if (started) elapsed += dt;
+          for (var ci = 0; ci < cards.length; ci++) {
+            var cc = cards[ci], tgtA = (cc.open || cc.done) ? 1 : 0;
+            cc.f += (tgtA - cc.f) * Math.min(1, dt * 14);
+          }
+          if (!done && moves > limit) { env.end(); return; }
           if (lock > 0) {
             lock -= dt;
             if (lock <= 0) {
@@ -180,27 +194,34 @@
           }
         },
         draw: function (ctx) {
+          if (env.scroll) env.scroll(elapsed * 6, 0);
           for (var i = 0; i < cards.length; i++) {
-            var c = cards[i], show = c.open || c.done;
+            var c = cards[i], show = c.f > 0.5;
+            var kx = Math.max(0.06, Math.abs(Math.cos(c.f * Math.PI)));
+            ctx.save();
+            ctx.translate(c.x + c.w / 2, c.y + c.h / 2);
+            ctx.scale(kx, 1);
+            ctx.translate(-c.w / 2, -c.h / 2);
             ctx.fillStyle = show ? '#fffdf6' : th.accent;
-            env.rr(ctx, c.x, c.y, c.w, c.h, 10 * s); ctx.fill();
+            env.rr(ctx, 0, 0, c.w, c.h, 10 * s); ctx.fill();
             ctx.strokeStyle = 'rgba(0,0,0,.14)'; ctx.lineWidth = 1.5 * s; ctx.stroke();
             if (show) {
-              glyph(ctx, c.gid, c.x + c.w / 2, c.y + c.h / 2, Math.min(c.w, c.h) * 0.26, th.danger);
+              glyph(ctx, c.gid, c.w / 2, c.h / 2, Math.min(c.w, c.h) * 0.26, th.danger);
               if (c.done) {
                 ctx.fillStyle = 'rgba(63,143,90,.16)';
-                env.rr(ctx, c.x, c.y, c.w, c.h, 10 * s); ctx.fill();
+                env.rr(ctx, 0, 0, c.w, c.h, 10 * s); ctx.fill();
               }
             } else {
               ctx.fillStyle = 'rgba(0,0,0,.16)';
-              ctx.beginPath(); ctx.arc(c.x + c.w / 2, c.y + c.h / 2, Math.min(c.w, c.h) * 0.12, 0, 7); ctx.fill();
+              ctx.beginPath(); ctx.arc(c.w / 2, c.h / 2, Math.min(c.w, c.h) * 0.12, 0, 7); ctx.fill();
             }
+            ctx.restore();
           }
         },
         hud: function (ctx, W, H, S) {
           ctx.font = '700 ' + Math.round(13 * S) + 'px "Noto Kufi Arabic",Tahoma,Arial';
           ctx.fillStyle = th.ink; ctx.textAlign = 'center';
-          ctx.fillText('أزواج ' + found + '/6 · حركات ' + moves, W / 2, 26 * S);
+          ctx.fillText('أزواج ' + found + '/6 · حركات ' + moves + '/' + limit, W / 2, 26 * S);
         },
         scoreLabel: function (v) { return Math.floor(v) + ' نقطة'; }
       };
@@ -252,7 +273,9 @@
               var p = plats[i];
               if (px + pw * 0.75 > p.x && px + pw * 0.25 < p.x + p.w) {
                 if (py + ph >= p.y && py + ph - vy * dt <= p.y + 4 * s) {
-                  py = p.y - ph; vy = -jump * s; if (env.sfx) env.sfx.bounce(); break;
+                  py = p.y - ph; vy = -jump * s; if (env.sfx) env.sfx.bounce();
+                  if (env.fx) env.fx.burst(px + pw / 2, p.y, th.groundDark, 6, { angle: -Math.PI / 2, spread: 2.4, speed: 65, grav: 140, life: 0.4, r: 2 * s });
+                  break;
                 }
               }
             }
@@ -265,15 +288,17 @@
           top = Math.max(top, camY);
           st.score = Math.floor(top / (10 * s));
 
-          while (plats.length && plats[0].y > h + 60 * s) plats.shift();
-          var lowest = plats.length ? plats[0].y : h;
-          while (lowest > -h) {
-            lowest -= env.rnd(62, 92) * s;
-            plats.push(plat(env.rnd(10 * s, Math.max(12 * s, w - 78 * s)), lowest));
+          for (var q = plats.length - 1; q >= 0; q--) if (plats[q].y > h + 90 * s) plats.splice(q, 1);
+          var topY = h;
+          for (var r = 0; r < plats.length; r++) if (plats[r].y < topY) topY = plats[r].y;
+          while (topY > -h * 0.5 && plats.length < 40) {
+            topY -= env.rnd(62, 92) * s;
+            plats.push(plat(env.rnd(10 * s, Math.max(12 * s, w - 78 * s)), topY));
           }
           if (py > h + 40 * s) env.end();
         },
         draw: function (ctx) {
+          if (env.scroll) env.scroll(0, camY * 0.45);
           ctx.fillStyle = 'rgba(0,0,0,.10)';
           ctx.fillRect(0, 0, w, h);
           for (var i = 0; i < plats.length; i++) {
@@ -284,7 +309,7 @@
             ctx.fillStyle = th.groundDark;
             env.rr(ctx, p.x, p.y + p.h - 3 * s, p.w, 3 * s, 2 * s); ctx.fill();
           }
-          env.drawHero(0, ctx, px, py, pw, th, { rot: vy < 0 ? -0.1 : 0.05 });
+          env.drawHero(0, ctx, px, py, pw, th, { rot: vy < 0 ? -0.1 : 0.05, sx: vy < 0 ? 0.92 : 1.04, sy: vy < 0 ? 1.08 : 0.96 });
         },
         scoreLabel: function (v) { return Math.floor(v) + ' م'; }
       };
