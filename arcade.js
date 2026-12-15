@@ -79,7 +79,37 @@
   else {
     mine.forEach(function (o) {
       if (!C.TYPES[o.t]) return;
-      mb.appendChild(card({ t: o.t, th: o.th, d: o.d | 0, n: o.n || 'لعبة', g: o.g || '' }));
+      mb.appendChild(mineCard(o));
     });
   }
+
+  function mineCard(o) {
+    var cfg = { t: o.t, th: o.th, d: o.d | 0, lv: 1, n: o.n || '', g: o.g || '' };
+    var code = S.encode(cfg);
+    var url = new URL('g/' + code, location.href).href;
+    var el = S.poster({ t: cfg.t, th: cfg.th, d: cfg.d, n: cfg.n || 'لعبة', g: cfg.g });
+    el.setAttribute('href', url);
+    el.setAttribute('target', '_blank');
+    el.setAttribute('rel', 'noopener');
+    var meta = document.createElement('div');
+    meta.className = 'mmeta';
+    var th = C.THEMES[cfg.th] || C.THEMES.desert;
+    var when = '';
+    if (o.ts) { try { when = new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'short' }).format(new Date(o.ts)); } catch (e) {} }
+    var lbl = document.createElement('span');
+    lbl.innerHTML = '<i class="dot2" style="background:' + th.ground + '"></i>' + th.short + (when ? ' · ' + when : '');
+    var cp = document.createElement('button');
+    cp.type = 'button'; cp.className = 'cp2'; cp.textContent = 'لينك';
+    cp.addEventListener('click', function (ev) {
+      ev.preventDefault(); ev.stopPropagation();
+      var t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(t);
+      cp.textContent = 'اتنسخ'; setTimeout(function () { cp.textContent = 'لينك'; }, 1400);
+    });
+    meta.appendChild(lbl); meta.appendChild(cp);
+    el.appendChild(meta);
+    return el;
+  }
+
 })();
