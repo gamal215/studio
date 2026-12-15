@@ -201,5 +201,5 @@
   var il = $('ideaList');
   C.IDEAS.forEach(function (it) { il.appendChild(ideaRow(it)); });
   var fc = $('featuredCards');
-  C.ARCADE.slice(0, 4).forEach(function (o) { fc.appendChild(gameCard(o)); });
+  C.ARCADE.slice(0, 4).forEach(function (o) { fc.appendChild(S.poster(o)); });
 })();
