@@ -40,7 +40,7 @@
     try {
       var o = JSON.parse(b64d(str));
       if (!o || !o.t || !C.TYPES[o.t]) return null;
-      return { t: o.t, th: C.THEMES[o.th] ? o.th : 'desert', d: o.d | 0, n: o.n || '', g: o.g || '' };
+      return { t: o.t, th: C.THEMES[o.th] ? o.th : 'desert', d: o.d | 0, lv: Math.max(1, o.lv | 0 || 1), n: o.n || '', g: o.g || '' };
     } catch (e) { return null; }
   }
   function bestKey(cfg) { return 'sg:best:' + cfg.t + ':' + cfg.th + ':' + (cfg.d | 0); }
@@ -157,10 +157,12 @@
   function play(canvas, cfg, hooks) {
     hooks = hooks || {};
     var th = C.THEMES[cfg.th] || C.THEMES.desert;
-    var mul = (C.DIFFS[cfg.d] || C.DIFFS[1]).mul;
+    var lv = Math.max(1, cfg.lv | 0 || 1);
+    var mul = (C.DIFFS[cfg.d] || C.DIFFS[1]).mul * (1 + 0.12 * (lv - 1));
     var ctx = canvas.getContext('2d');
     var W = 320, H = 480, dpr = 1, bg = null, S = 1;
-    var st = { t: 0, score: 0, over: false, running: false, paused: false };
+    var st = { t: 0, score: 0, over: false, running: false, paused: false, won: false, lv: lv,
+      goal: (C.GOALS[cfg.t] || C.GOALS.run).step === 0 && cfg.t === 'memory' ? 0 : C.goalOf(cfg.t, lv) };
     var P = { x: 0.5, y: 0.5, down: false, just: false, downAt: 0, held: 0, moved: false };
     var raf = 0, last = 0, acc = 0, step = 1 / 60;
     var api = null, G = null;
@@ -215,13 +217,16 @@
       while (acc >= step && guard++ < 6) {
         acc -= step; st.t += step; P.held = P.down ? st.t - P.downAt : 0;
         G.step(step);
+        if (!st.over && G.goalCheck !== false && st.goal > 0 && st.score >= st.goal) { win(); }
         P.just = false;
       }
       draw();
     }
 
     function hud() {
-      var label = G.scoreLabel ? G.scoreLabel(st.score) : String(Math.floor(st.score));
+      var GL = C.GOALS[cfg.t] || C.GOALS.run;
+      var now = G.scoreLabel ? G.scoreLabel(st.score) : String(Math.floor(st.score));
+      var label = (st.goal > 0 ? now + ' / ' + st.goal + ' ' + GL.unit : now);
       ctx.save();
       ctx.font = '700 ' + Math.round(15 * S) + 'px ' + '"Noto Kufi Arabic","Cairo",Tahoma,Arial,sans-serif';
       ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
@@ -230,6 +235,18 @@
       rr(ctx, W - w - 12 * S, 10 * S, w, 30 * S, 15 * S); ctx.fill();
       ctx.fillStyle = th.ink;
       ctx.fillText(label, W - 23 * S, 26 * S);
+      if (st.lv > 1) {
+        var lt = 'جولة ' + st.lv;
+        ctx.font = '700 ' + Math.round(11 * S) + 'px "Noto Kufi Arabic",Tahoma,Arial';
+        var lw = ctx.measureText(lt).width + 14 * S;
+        ctx.fillStyle = 'rgba(0,0,0,.22)';
+        rr(ctx, W - lw - 12 * S, 44 * S, lw, 20 * S, 10 * S); ctx.fill();
+        ctx.fillStyle = th.ink;
+        ctx.textAlign = 'center';
+        ctx.fillText(lt, W - 12 * S - lw / 2, 55 * S);
+        ctx.textAlign = 'right';
+        ctx.font = '700 ' + Math.round(15 * S) + 'px "Noto Kufi Arabic",Cairo,Tahoma,Arial,sans-serif';
+      }
       if (G.hud) G.hud(ctx, W, H, S, th);
       ctx.restore();
     }
@@ -247,9 +264,18 @@
       }
     }
 
+    function win() {
+      if (st.over) return;
+      st.over = true; st.won = true;
+      var score = Math.floor(st.score);
+      var isNew = setBest(cfg, score);
+      if (g.SFX) g.SFX.win();
+      if (hooks.onWin) hooks.onWin({ score: score, best: Math.max(score, getBest(cfg)), isNew: isNew, lv: st.lv, goal: st.goal, label: G.scoreLabel ? G.scoreLabel(score) : String(score) });
+    }
     function end() {
       if (st.over) return;
       st.over = true;
+      if (g.SFX) g.SFX.fail();
       var score = Math.floor(st.score);
       var isNew = setBest(cfg, score);
       if (hooks.onEnd) hooks.onEnd({ score: score, best: Math.max(score, getBest(cfg)), isNew: isNew, label: G.scoreLabel ? G.scoreLabel(score) : String(score) });
@@ -259,13 +285,14 @@
       var T = (g.GAMES || {})[cfg.t];
       if (!T) { if (hooks.onError) hooks.onError('نوع اللعبة غير معروف'); return; }
       resize();
-      G = T.create({ W: W, H: H, S: S, th: th, mul: mul, st: st, P: P, end: end, rnd: rnd, clamp: clamp, lerp: lerp, hit: hit, rr: rr, drawHero: drawHero, drawStar: drawStar, pick: pick, cfg: cfg });
+      G = T.create({ W: W, H: H, S: S, th: th, mul: mul, st: st, sfx: g.SFX, lv: lv, P: P, end: end, rnd: rnd, clamp: clamp, lerp: lerp, hit: hit, rr: rr, drawHero: drawHero, drawStar: drawStar, pick: pick, cfg: cfg });
       canvas.addEventListener('pointerdown', onDown);
       canvas.addEventListener('pointermove', onMove);
       canvas.addEventListener('pointerup', onUp);
       canvas.addEventListener('pointercancel', onUp);
       st.running = true; st.over = false; st.paused = false; st.t = 0; st.score = 0; last = 0; acc = 0;
       raf = requestAnimationFrame(frame);
+      if (g.SFX) { g.SFX.init(); g.SFX.music(true); }
       if (hooks.onStart) hooks.onStart();
     }
 
@@ -273,13 +300,17 @@
       start: start,
       stop: function () {
         st.running = false;
+        if (g.SFX) g.SFX.music(false);
         cancelAnimationFrame(raf);
         canvas.removeEventListener('pointerdown', onDown);
         canvas.removeEventListener('pointermove', onMove);
         canvas.removeEventListener('pointerup', onUp);
         canvas.removeEventListener('pointercancel', onUp);
       },
-      pause: function (v) { st.paused = v !== false; last = 0; },
+      pause: function (v) {
+        st.paused = v !== false; last = 0;
+        if (g.SFX) g.SFX.music(!st.paused && !st.over);
+      },
       isPaused: function () { return st.paused; },
       isOver: function () { return st.over; },
       end: end
