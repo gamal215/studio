@@ -69,6 +69,8 @@ p{margin:0}
 .hero{padding:22px 0 6px;text-align:center}
 .hero h1{font-weight:800}
 .hero .sub{margin-top:10px;font-size:15px;color:var(--ink2);max-width:34em;margin-inline:auto}
+.herobtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.herobtns .btn{flex:0 0 auto;min-width:148px;text-align:center}
 .hero .badge{
   display:inline-flex;align-items:center;gap:7px;margin-bottom:12px;
   background:#fff;border:1px solid var(--line);border-radius:999px;
@@ -170,6 +172,47 @@ p{margin:0}
   background:#3a2a1c;color:#fbeed3;border-radius:10px;padding:6px 11px;font-size:12px;font-weight:700
 }
 
+
+/* ---------- كارت البوستر: كادر حقيقي من اللعب ---------- */
+.gcard.poster{
+  display:block;position:relative;background:#1b120c;border:0;
+  border-radius:16px;overflow:hidden;box-shadow:var(--shadow)
+}
+.gcard.poster .shot{
+  display:block;position:relative;overflow:hidden;color:#fff;
+  aspect-ratio:3/4;background:#1b120c
+}
+.gcard.poster .shot img{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block
+}
+.gcard.poster .shot img.miss{display:none}
+.gcard.poster .fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.gcard.poster .fallback b{width:34%;display:block;opacity:.45;color:#fff}
+.gcard.poster .fallback b svg{width:100%;height:auto;display:block}
+.gcard.poster .veil{
+  position:absolute;inset:auto 0 0 0;height:66%;
+  background:linear-gradient(180deg,rgba(18,11,6,0),rgba(18,11,6,.5) 40%,rgba(14,9,4,.92))
+}
+.gcard.poster .go{
+  position:absolute;top:8px;inset-inline-start:8px;
+  background:rgba(14,9,4,.55);border:1px solid rgba(255,255,255,.3);color:#fff;
+  border-radius:99px;padding:4px 10px;font-size:11.5px;font-weight:700
+}
+.gcard.poster .meta{position:absolute;inset:auto 0 0 0;display:block;padding:8px 10px 10px}
+.gcard.poster .meta b{
+  display:block;font-size:13.5px;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)
+}
+.gcard.poster .meta p{
+  font-size:11px;line-height:1.45;color:rgba(255,255,255,.9);margin-top:3px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden
+}
+.gcard.poster .cp{
+  position:absolute;top:8px;inset-inline-end:8px;
+  background:rgba(14,9,4,.55);border:1px solid rgba(255,255,255,.3);color:#fff;
+  border-radius:99px;padding:4px 9px;font-size:11px;font-weight:700
+}
+.gcard.poster:active{transform:scale(.985)}
+
 /* ---------- player / overlay ---------- */
 .overlay{
   position:fixed;inset:0;z-index:60;display:none;
@@ -244,7 +287,7 @@ footer .mk{font-weight:700;color:var(--ink);font-size:13px}
   box-shadow:var(--shadow-lg)
 }
 @media (max-width:430px){
-  .top nav a:nth-child(3){display:none}
+  .top nav a:last-child{display:none}
   .brand b{font-size:13.5px}
   .top nav{font-size:12.5px}
 }
