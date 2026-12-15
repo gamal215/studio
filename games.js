@@ -34,7 +34,7 @@
       return {
         resize: resize,
         onDown: function () {
-          if (onG || coy > 0) { vy = -790 * s; onG = false; coy = 0; }
+          if (onG || coy > 0) { vy = -790 * s; onG = false; coy = 0; if (env.sfx) env.sfx.jump(); }
         },
         onUp: function () { if (vy < -260 * s) vy *= 0.55; },
         step: function (dt) {
@@ -59,14 +59,14 @@
             var o = obs[i];
             o.x += speed * dt;
             if (o.x > w + 20) { obs.splice(i, 1); continue; }
-            if (env.hit(me, o, 5 * s)) { env.end(); return; }
+            if (env.hit(me, o, 5 * s)) { if (env.sfx) env.sfx.hit(); env.end(); return; }
           }
           for (var c2 = coins.length - 1; c2 >= 0; c2--) {
             var cn = coins[c2];
             cn.x += speed * dt;
             if (cn.x > w + 20) { coins.splice(c2, 1); continue; }
             if (env.hit(me, { x: cn.x - cn.r, y: cn.y - cn.r, w: cn.r * 2, h: cn.r * 2 })) {
-              coins.splice(c2, 1); bonus += 2;
+              coins.splice(c2, 1); bonus += 2; if (env.sfx) env.sfx.coin();
             }
           }
         },
@@ -117,7 +117,7 @@
       return {
         resize: resize,
         onDown: function () {
-          dir = -dir; vy = 0; flipT = 0.18;
+          dir = -dir; vy = 0; flipT = 0.18; if (env.sfx) env.sfx.jump();
         },
         step: function (dt) {
           run += dt; flipT = Math.max(0, flipT - dt);
@@ -142,14 +142,14 @@
             var o = obs[i];
             o.x += speed * dt;
             if (o.x > w + 20) { obs.splice(i, 1); continue; }
-            if (env.hit(me, o, 5 * s)) { env.end(); return; }
+            if (env.hit(me, o, 5 * s)) { if (env.sfx) env.sfx.hit(); env.end(); return; }
           }
           for (var c2 = coins.length - 1; c2 >= 0; c2--) {
             var cn = coins[c2];
             cn.x += speed * dt;
             if (cn.x > w + 20) { coins.splice(c2, 1); continue; }
             if (env.hit(me, { x: cn.x - cn.r, y: cn.y - cn.r, w: cn.r * 2, h: cn.r * 2 })) {
-              coins.splice(c2, 1); bonus += 2;
+              coins.splice(c2, 1); bonus += 2; if (env.sfx) env.sfx.coin();
             }
           }
         },
@@ -216,8 +216,8 @@
             var box = { x: it.x - it.r, y: it.y - it.r, w: it.r * 2, h: it.r * 2 };
             if (env.hit(me, box, 2)) {
               items.splice(i, 1);
-              if (it.spark) { hearts--; flash = 0.35; if (hearts <= 0) { env.end(); return; } }
-              else got++;
+              if (it.spark) { hearts--; flash = 0.35; if (env.sfx) env.sfx.hit(); if (hearts <= 0) { env.end(); return; } }
+              else { got++; if (env.sfx) env.sfx.coin(); }
             }
           }
           if (flash > 0) flash -= dt;
@@ -292,7 +292,7 @@
             var o = obs[i];
             o.y += o.v * dt; o.rot += o.spin * dt;
             if (o.y - o.r > h + 10) { obs.splice(i, 1); continue; }
-            if (env.hit(me, { x: o.x - o.r * 0.85, y: o.y - o.r * 0.85, w: o.r * 1.7, h: o.r * 1.7 })) { env.end(); return; }
+            if (env.hit(me, { x: o.x - o.r * 0.85, y: o.y - o.r * 0.85, w: o.r * 1.7, h: o.r * 1.7 })) { if (env.sfx) env.sfx.hit(); env.end(); return; }
           }
         },
         draw: function (ctx) {
