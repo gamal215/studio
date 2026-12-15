@@ -3,7 +3,7 @@
   'use strict';
   var C = window.CATALOG, S = window.STUDIO;
   var state = { t: 'run', th: 'desert', d: 1, n: '', g: '' };
-  var ctrl = null, lastCfg = null, lastUrl = '';
+  var ctrl = null, lastCfg = null, lastUrl = '', endMode = 'fail';
 
   function $(id) { return document.getElementById(id); }
   function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
@@ -102,12 +102,13 @@
     lastCfg = cfg;
     lastUrl = absUrl(cfg);
     $('ovName').textContent = cfg.n || ('لعبة ' + C.TYPES[cfg.t].name);
-    $('ovGoal').textContent = cfg.g || C.TYPES[cfg.t].line;
+    $('ovGoal').textContent = 'الهدف: ' + C.goalText(cfg.t, cfg.lv || 1) + ' · ' + C.THEMES[cfg.th].name;
     $('endcard').classList.remove('on');
     $('ov').classList.add('on');
     document.body.style.overflow = 'hidden';
     if (ctrl) ctrl.stop();
     ctrl = S.play($('cv'), cfg, {
+      onWin: function (r) { showWin(cfg, r); },
       onEnd: function (r) { showEnd(cfg, r); }
     });
     ctrl.start();
@@ -120,9 +121,20 @@
     $('ov').classList.remove('on');
     document.body.style.overflow = '';
   }
+  function showWin(cfg, r) {
+    endMode = 'win';
+    $('endTitle').textContent = 'خلصت الهدف';
+    $('endScore').textContent = r.label;
+    var next = 'الجولة ' + (r.lv + 1) + ' أصعب شوية';
+    $('endLine').textContent = (r.isNew && r.score > 0 ? 'أحسن نتيجة جديدة! · ' : '') + next;
+    $('againBtn').textContent = 'الجولة الجاية';
+    $('endcard').classList.add('on');
+  }
   function showEnd(cfg, r) {
+    endMode = 'fail';
+    $('againBtn').textContent = 'العب تاني';
     var T = C.TYPES[cfg.t];
-    $('endTitle').textContent = cfg.t === 'memory' ? 'خلصت كل الأزواج' : 'خلصت الجولة';
+    $('endTitle').textContent = 'خلصت الجولة';
     $('endScore').textContent = r.label;
     var line = 'أحسن نتيجة عندك: ' + r.best;
     if (r.isNew && r.score > 0) line = 'نتيجة جديدة! أحسن من قبل';
@@ -161,7 +173,7 @@
     var n = $('gName').value.trim(), gline = $('gGoal').value.trim();
     state.n = n || ('لعبة ' + C.TYPES[state.t].name);
     state.g = gline || C.TYPES[state.t].line;
-    openGame({ t: state.t, th: state.th, d: state.d, n: state.n, g: state.g });
+    openGame({ t: state.t, th: state.th, d: state.d, lv: 1, n: state.n, g: state.g });
   });
   $('ovClose').addEventListener('click', closeGame);
   $('ovPause').addEventListener('click', function () {
@@ -172,7 +184,9 @@
   });
   $('againBtn').addEventListener('click', function () {
     if (!lastCfg) return;
-    openGame(lastCfg);
+    var lv = lastCfg.lv || 1;
+    if (endMode === 'win') lv += 1;
+    openGame({ t: lastCfg.t, th: lastCfg.th, d: lastCfg.d, n: lastCfg.n, g: lastCfg.g, lv: lv });
   });
   $('endCopy').addEventListener('click', function () { copyText(lastUrl, 'اللينك اتنسخ'); });
   $('endSave').addEventListener('click', function () { if (lastCfg) saveMine(lastCfg); });
@@ -182,6 +196,7 @@
   });
 
   /* ---------- أول رسم ---------- */
+  if (window.SFX) SFX.bind();
   paint();
   var il = $('ideaList');
   C.IDEAS.forEach(function (it) { il.appendChild(ideaRow(it)); });
