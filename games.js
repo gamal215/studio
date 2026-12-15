@@ -8,7 +8,7 @@
     create: function (env) {
       var st = env.st, P = env.P, th = env.th, mul = env.mul;
       var w = env.W, h = env.H, s = env.S;
-      var gy, pw, ph, px, py, vy = 0, onG = true, coy = 0, obs = [], coins = [], speed = 0, dist = 0, spawn = 1.8, run = 0, bonus = 0;
+      var gy, pw, ph, px, py, vy = 0, onG = true, coy = 0, obs = [], coins = [], speed = 0, dist = 0, spawn = 1.8, run = 0, bonus = 0, sq = 0, trail = 0;
 
       function resize(nw, nh, ns) {
         w = nw; h = nh; s = ns;
@@ -34,7 +34,7 @@
       return {
         resize: resize,
         onDown: function () {
-          if (onG || coy > 0) { vy = -790 * s; onG = false; coy = 0; if (env.sfx) env.sfx.jump(); }
+          if (onG || coy > 0) { vy = -790 * s; onG = false; coy = 0; sq = 0.18; if (env.sfx) env.sfx.jump(); }
         },
         onUp: function () { if (vy < -260 * s) vy *= 0.55; },
         step: function (dt) {
@@ -47,11 +47,17 @@
           if (!onG) {
             vy += 2500 * s * dt;
             py += vy * dt;
-            if (py >= gy - ph) { py = gy - ph; vy = 0; onG = true; }
+            if (py >= gy - ph) {
+              py = gy - ph; vy = 0; onG = true; sq = -0.2;
+              if (env.fx) env.fx.burst(px + pw / 2, gy - 2, th.groundDark, 7, { angle: -Math.PI / 2, spread: 2.6, speed: 70, grav: 120, life: 0.45, r: 2.2 * s });
+            }
           } else { coy = 0.09; }
           if (!onG && coy > 0) coy -= dt;
           if (P.down && vy < -260 * s) vy *= 0.985;
 
+          sq -= sq * Math.min(1, dt * 9);
+          trail += dt;
+          if (trail > 0.09 && env.fx) { trail = 0; env.fx.burst(px + pw * 0.15, gy - 4 * s, th.ground, 1, { angle: Math.PI, spread: 0.9, speed: 30, grav: -10, life: 0.35, r: 1.8 * s }); }
           spawn -= dt;
           if (spawn <= 0) { spawnOne(); spawn = Math.max(0.62, env.rnd(0.8, 1.3) * (340 * s / speed)); }
           var me = { x: px, y: py, w: pw, h: ph };
@@ -71,7 +77,11 @@
           }
         },
         draw: function (ctx) {
+          if (env.scroll) env.scroll(dist * 0.35, 0);
           ctx.fillStyle = th.ground; ctx.fillRect(0, gy, w, h - gy);
+          var grd = ctx.createLinearGradient(0, gy, 0, h);
+          grd.addColorStop(0, 'rgba(0,0,0,.10)'); grd.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = grd; ctx.fillRect(0, gy, w, h - gy);
           ctx.fillStyle = th.groundDark; ctx.fillRect(0, gy, w, 3 * s);
           var off = dist % (44 * s);
           ctx.fillStyle = 'rgba(255,255,255,.35)';
@@ -85,13 +95,16 @@
           }
           for (var ci = 0; ci < coins.length; ci++) {
             var c3 = coins[ci];
+            var spin = Math.abs(Math.cos(st.t * 4 + c3.x * 0.02));
+            ctx.save(); ctx.translate(c3.x, c3.y); ctx.scale(0.35 + 0.65 * spin, 1);
             ctx.fillStyle = th.accent;
-            ctx.beginPath(); ctx.arc(c3.x, c3.y, c3.r, 0, 7); ctx.fill();
+            ctx.beginPath(); ctx.arc(0, 0, c3.r, 0, 7); ctx.fill();
             ctx.strokeStyle = 'rgba(40,25,10,.45)'; ctx.lineWidth = 1.6 * s; ctx.stroke();
+            ctx.restore();
             ctx.fillStyle = 'rgba(255,255,255,.6)';
             ctx.beginPath(); ctx.arc(c3.x - c3.r * 0.3, c3.y - c3.r * 0.3, c3.r * 0.3, 0, 7); ctx.fill();
           }
-          env.drawHero(0, ctx, px, py, pw, th, { rot: onG ? 0 : Math.min(vy / (2400 * s), 0.25) });
+          env.drawHero(0, ctx, px, py, pw, th, { rot: onG ? 0 : Math.min(vy / (2400 * s), 0.25), sx: 1 - sq, sy: 1 + sq, ground: gy });
         },
         scoreLabel: function (v) { return Math.floor(v) + ' م'; }
       };
@@ -103,7 +116,7 @@
     create: function (env) {
       var st = env.st, P = env.P, th = env.th, mul = env.mul;
       var w = env.W, h = env.H, s = env.S;
-      var fy, cy, pw, ph, px, py, vy = 0, dir = 1, obs = [], dist = 0, spawn = 1.8, speed = 0, run = 0, flipT = 0;
+      var fy, cy, pw, ph, px, py, vy = 0, dir = 1, obs = [], dist = 0, spawn = 1.8, speed = 0, run = 0, flipT = 0, sq = 0;
 
       function resize(nw, nh, ns) {
         w = nw; h = nh; s = ns;
@@ -117,7 +130,8 @@
       return {
         resize: resize,
         onDown: function () {
-          dir = -dir; vy = 0; flipT = 0.18; if (env.sfx) env.sfx.jump();
+          dir = -dir; vy = 0; flipT = 0.18; sq = 0.2; if (env.sfx) env.sfx.jump();
+          if (env.fx) env.fx.burst(px + pw / 2, dir > 0 ? cy : fy, th.accent, 6, { speed: 70, grav: 0, life: 0.4, r: 2 * s });
         },
         step: function (dt) {
           run += dt; flipT = Math.max(0, flipT - dt);
@@ -127,6 +141,7 @@
 
           vy += 2200 * s * dt * dir;
           py += vy * dt;
+          sq -= sq * Math.min(1, dt * 9);
           if (dir > 0 && py > fy - ph) { py = fy - ph; vy = 0; }
           if (dir < 0 && py < cy) { py = cy; vy = 0; }
 
@@ -154,7 +169,11 @@
           }
         },
         draw: function (ctx) {
+          if (env.scroll) env.scroll(dist * 0.35, 0);
           ctx.fillStyle = th.ground; ctx.fillRect(0, fy, w, h - fy);
+          var grd2 = ctx.createLinearGradient(0, fy, 0, h);
+          grd2.addColorStop(0, 'rgba(0,0,0,.10)'); grd2.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = grd2; ctx.fillRect(0, fy, w, h - fy);
           ctx.fillStyle = th.groundDark; ctx.fillRect(0, cy - 3 * s, w, 3 * s);
           ctx.fillStyle = th.groundDark; ctx.fillRect(0, fy, w, 3 * s);
           for (var i = 0; i < obs.length; i++) {
@@ -168,7 +187,7 @@
           ctx.strokeStyle = th.accent; ctx.lineWidth = 1.5 * s;
           ctx.beginPath(); ctx.moveTo(px + pw / 2, py + ph / 2); ctx.lineTo(px + pw / 2, dir > 0 ? fy : cy); ctx.stroke();
           ctx.globalAlpha = 1;
-          env.drawHero(0, ctx, px, py, pw, th, { rot: dir > 0 ? 0 : Math.PI, look: 0 });
+          env.drawHero(0, ctx, px, py, pw, th, { rot: dir > 0 ? 0 : Math.PI, look: 0, sx: 1 - sq, sy: 1 + sq, ground: dir > 0 ? fy : cy });
         },
         scoreLabel: function (v) { return Math.floor(v) + ' م'; }
       };
@@ -216,13 +235,20 @@
             var box = { x: it.x - it.r, y: it.y - it.r, w: it.r * 2, h: it.r * 2 };
             if (env.hit(me, box, 2)) {
               items.splice(i, 1);
-              if (it.spark) { hearts--; flash = 0.35; if (env.sfx) env.sfx.hit(); if (hearts <= 0) { env.end(); return; } }
-              else { got++; if (env.sfx) env.sfx.coin(); }
+              if (it.spark) {
+                hearts--; flash = 0.35; if (env.sfx) env.sfx.hit();
+                if (env.fx) env.fx.burst(it.x, it.y, th.danger, 10, { speed: 130, life: 0.45, r: 2.4 * s });
+                if (hearts <= 0) { env.end(); return; }
+              } else {
+                got++; if (env.sfx) env.sfx.coin();
+                if (env.fx) env.fx.burst(it.x, it.y, th.accent, 7, { speed: 90, grav: 60, life: 0.4, r: 2 * s });
+              }
             }
           }
           if (flash > 0) flash -= dt;
         },
         draw: function (ctx) {
+          if (env.scroll) env.scroll(st.t * 16, 0);
           ctx.fillStyle = 'rgba(0,0,0,.10)'; ctx.fillRect(0, h * 0.88, w, h * 0.12);
           for (var i = 0; i < items.length; i++) {
             var it = items[i];
@@ -230,15 +256,18 @@
               ctx.fillStyle = th.danger;
               env.drawStar(ctx, it.x, it.y, it.r, th.danger, it.rot);
             } else {
+              var sp2 = Math.abs(Math.cos(it.rot));
+              ctx.save(); ctx.translate(it.x, it.y); ctx.scale(0.3 + 0.7 * sp2, 1);
               ctx.fillStyle = th.accent;
-              ctx.beginPath(); ctx.arc(it.x, it.y, it.r, 0, 7); ctx.fill();
+              ctx.beginPath(); ctx.arc(0, 0, it.r, 0, 7); ctx.fill();
               ctx.strokeStyle = 'rgba(40,25,10,.45)'; ctx.lineWidth = 1.6 * s; ctx.stroke();
               ctx.fillStyle = 'rgba(255,255,255,.55)';
-              ctx.beginPath(); ctx.arc(it.x - it.r * 0.3, it.y - it.r * 0.3, it.r * 0.3, 0, 7); ctx.fill();
+              ctx.beginPath(); ctx.arc(-it.r * 0.3, -it.r * 0.3, it.r * 0.3, 0, 7); ctx.fill();
+              ctx.restore();
             }
           }
           if (flash > 0) { ctx.fillStyle = 'rgba(200,60,40,' + (flash * 0.9) + ')'; ctx.fillRect(0, 0, w, h); }
-          env.drawHero(0, ctx, px, py, pw, th, {});
+          env.drawHero(0, ctx, px, py, pw, th, { ground: h * 0.88 });
         },
         hud: function (ctx, W, H, S) {
           var i;
@@ -292,10 +321,15 @@
             var o = obs[i];
             o.y += o.v * dt; o.rot += o.spin * dt;
             if (o.y - o.r > h + 10) { obs.splice(i, 1); continue; }
-            if (env.hit(me, { x: o.x - o.r * 0.85, y: o.y - o.r * 0.85, w: o.r * 1.7, h: o.r * 1.7 })) { if (env.sfx) env.sfx.hit(); env.end(); return; }
+            if (env.hit(me, { x: o.x - o.r * 0.85, y: o.y - o.r * 0.85, w: o.r * 1.7, h: o.r * 1.7 })) {
+              if (env.sfx) env.sfx.hit();
+              if (env.fx) env.fx.burst(o.x, o.y, th.danger, 14, { speed: 170, life: 0.5, r: 2.6 * s });
+              env.end(); return;
+            }
           }
         },
         draw: function (ctx) {
+          if (env.scroll) env.scroll(st.t * 12, 0);
           ctx.fillStyle = 'rgba(0,0,0,.08)'; ctx.fillRect(0, h * 0.9, w, h * 0.1);
           for (var i = 0; i < obs.length; i++) {
             var o = obs[i];
@@ -309,7 +343,7 @@
             ctx.closePath(); ctx.fill();
             ctx.restore();
           }
-          env.drawHero(0, ctx, px, py, pw, th, {});
+          env.drawHero(0, ctx, px, py, pw, th, { ground: h * 0.9 });
         },
         scoreLabel: function (v) { return v.toFixed(1) + ' ث'; }
       };
