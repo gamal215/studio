@@ -56,7 +56,7 @@
       $('gName').value = it.n; $('gGoal').value = '';
       paint();
       $('studio').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      toast('الاستوديو جاهز — دوس «اصنع اللعبة»');
+      toast('الاستوديو جاهز · دوس «اصنع اللعبة»');
     });
     return b;
   }
@@ -126,7 +126,7 @@
     $('endTitle').textContent = 'خلصت الهدف';
     $('endScore').textContent = r.label;
     var next = 'الجولة ' + (r.lv + 1) + ' أصعب شوية';
-    $('endLine').textContent = (r.isNew && r.score > 0 ? 'أحسن نتيجة جديدة! · ' : '') + next;
+    $('endLine').textContent = (r.isNew && r.score > 0 ? 'نتيجة جديدة! · ' : '') + next;
     $('againBtn').textContent = 'الجولة الجاية';
     $('endcard').classList.add('on');
   }
