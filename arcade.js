@@ -70,7 +70,7 @@
 
   if (window.SFX) SFX.bind();
   var box = $('arcadeCards');
-  C.ARCADE.forEach(function (o) { box.appendChild(card(o)); });
+  C.ARCADE.forEach(function (o) { box.appendChild(S.poster(o)); });
 
   var mine = [];
   try { mine = JSON.parse(localStorage.getItem('sg:mine') || '[]') || []; } catch (e) { mine = []; }
