@@ -185,13 +185,13 @@
       var now = G.scoreLabel ? G.scoreLabel(st.score) : String(Math.floor(st.score));
       var label = (st.goal > 0 ? now + ' / ' + st.goal + ' ' + GL.unit : now);
       ctx.save();
-      ctx.font = '700 ' + Math.round(15 * S) + 'px ' + '"Noto Kufi Arabic","Cairo",Tahoma,Arial,sans-serif';
+      ctx.font = '700 ' + Math.round(14 * S) + 'px ' + '"Noto Kufi Arabic","Cairo",Tahoma,Arial,sans-serif';
       ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-      var w = ctx.measureText(label).width + 22 * S;
-      ctx.fillStyle = 'rgba(0,0,0,.28)';
-      rr(ctx, W - w - 12 * S, 10 * S, w, 30 * S, 15 * S); ctx.fill();
-      ctx.fillStyle = th.ink;
-      ctx.fillText(label, W - 23 * S, 26 * S);
+      var w = ctx.measureText(label).width + 24 * S;
+      ctx.fillStyle = 'rgba(0,0,0,.34)';
+      rr(ctx, W - w - 12 * S, 9 * S, w, 34 * S, 17 * S); ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.fillText(label, W - 24 * S, 27 * S);
       if (st.lv > 1) {
         var lt = 'جولة ' + st.lv;
         ctx.font = '700 ' + Math.round(11 * S) + 'px "Noto Kufi Arabic",Tahoma,Arial';
