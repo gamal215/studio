@@ -159,14 +159,6 @@
             if (o.x > w + 20) { obs.splice(i, 1); continue; }
             if (env.hit(me, o, 5 * s)) { if (env.sfx) env.sfx.hit(); env.end(); return; }
           }
-          for (var c2 = coins.length - 1; c2 >= 0; c2--) {
-            var cn = coins[c2];
-            cn.x += speed * dt;
-            if (cn.x > w + 20) { coins.splice(c2, 1); continue; }
-            if (env.hit(me, { x: cn.x - cn.r, y: cn.y - cn.r, w: cn.r * 2, h: cn.r * 2 })) {
-              coins.splice(c2, 1); bonus += 2; if (env.sfx) env.sfx.coin();
-            }
-          }
         },
         draw: function (ctx) {
           if (env.scroll) env.scroll(dist * 0.35, 0);
@@ -277,9 +269,7 @@
             ctx.beginPath(); ctx.arc(16 * S + i * 18 * S, 25 * S, 6 * S, 0, 7); ctx.fill();
           }
           ctx.globalAlpha = 1;
-          ctx.font = '700 ' + Math.round(13 * S) + 'px "Noto Kufi Arabic",Tahoma,Arial';
-          ctx.fillStyle = th.ink; ctx.textAlign = 'center';
-          ctx.fillText('الوقت ' + Math.ceil(timeLeft), W / 2, 26 * S);
+          if (env.fx && env.fx.textPill) env.fx.textPill(ctx, 'الوقت ' + Math.ceil(timeLeft), W / 2, 25 * S, S, th, 13);
         },
         scoreLabel: function (v) { return Math.floor(v) + ' عملة'; }
       };
