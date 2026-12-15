@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var C = window.CATALOG, S = window.STUDIO;
-  var ctrl = null, cfg = null, url = location.href;
+  var ctrl = null, cfg = null, url = location.href, endMode = 'fail';
 
   function $(id) { return document.getElementById(id); }
   var toastT = 0;
@@ -40,7 +40,17 @@
     if (ctrl) { ctrl.stop(); ctrl = null; }
     $('endcard').classList.remove('on');
     ctrl = S.play($('cv'), cfg, {
+      onWin: function (r) {
+        endMode = 'win';
+        $('endTitle').textContent = 'خلصت الهدف';
+        $('endScore').textContent = r.label;
+        $('endLine').textContent = (r.isNew && r.score > 0 ? 'أحسن نتيجة جديدة! · ' : '') + 'الجولة ' + (r.lv + 1) + ' أصعب شوية';
+        $('againBtn').textContent = 'الجولة الجاية';
+        $('endcard').classList.add('on');
+      },
       onEnd: function (r) {
+        endMode = 'fail';
+        $('againBtn').textContent = 'العب تاني';
         $('endTitle').textContent = cfg.t === 'memory' ? 'خلصت كل الأزواج' : 'خلصت الجولة';
         $('endScore').textContent = r.label;
         var line = 'أحسن نتيجة عندك: ' + r.best;
@@ -65,11 +75,19 @@
     }
     document.title = (cfg.n || 'لعبة') + ' — استوديو جمال';
     $('ovName').textContent = cfg.n || ('لعبة ' + C.TYPES[cfg.t].name);
-    $('ovGoal').textContent = (cfg.g || C.TYPES[cfg.t].line) + ' · ' + C.THEMES[cfg.th].name;
+    $('ovGoal').textContent = 'الهدف: ' + C.goalText(cfg.t, cfg.lv || 1) + ' · ' + C.THEMES[cfg.th].name;
     run();
   }
 
-  $('againBtn').addEventListener('click', function () { if (cfg) run(); });
+  $('againBtn').addEventListener('click', function () {
+    if (!cfg) return;
+    var lv = cfg.lv || 1;
+    if (endMode === 'win') lv += 1;
+    cfg.lv = lv;
+    try { history.replaceState(null, '', '#c=' + S.encode(cfg)); } catch (e) {}
+    $('ovGoal').textContent = 'الهدف: ' + C.goalText(cfg.t, lv) + ' · ' + C.THEMES[cfg.th].name;
+    run();
+  });
   $('endCopy').addEventListener('click', function () { copyText(location.href, 'اللينك اتنسخ'); });
   $('endSave').addEventListener('click', function () { if (cfg) saveMine(cfg); });
   $('ovPause').addEventListener('click', function () {
@@ -82,5 +100,6 @@
     if (document.hidden && ctrl && !ctrl.isOver()) { ctrl.pause(true); $('ovPause').textContent = '▶'; }
   });
 
+  if (window.SFX) SFX.bind();
   boot();
 })();
