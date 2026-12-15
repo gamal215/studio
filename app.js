@@ -6,7 +6,7 @@
   var ctrl = null, lastCfg = null, lastUrl = '', endMode = 'fail';
 
   function $(id) { return document.getElementById(id); }
-  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '0123456789'[d]; }); }
 
   var toastT = 0;
   function toast(msg) {
@@ -95,7 +95,7 @@
 
   /* ---------- اللعب ---------- */
   function absUrl(cfg) {
-    return new URL('g/' + S.encode(cfg), location.href).href;
+    return new URL('g/#c=' + S.encode(cfg), location.href).href;
   }
   function openGame(cfg) {
     lastCfg = cfg;
