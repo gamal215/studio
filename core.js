@@ -183,7 +183,8 @@
     function hud() {
       var GL = C.GOALS[cfg.t] || C.GOALS.run;
       var now = G.scoreLabel ? G.scoreLabel(st.score) : String(Math.floor(st.score));
-      var label = (st.goal > 0 ? now + ' / ' + st.goal + ' ' + GL.unit : now);
+      var nowBare = now.replace(new RegExp('\\s*' + GL.unit + '$'), '');
+      var label = (st.goal > 0 ? nowBare + ' من ' + st.goal + ' ' + GL.unit : now);
       ctx.save();
       ctx.font = '700 ' + Math.round(14 * S) + 'px ' + '"Noto Kufi Arabic","Cairo",Tahoma,Arial,sans-serif';
       ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
@@ -219,7 +220,7 @@
         ctx.fillStyle = 'rgba(20,14,9,.55)'; ctx.fillRect(0, 0, W, H);
         ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.font = '700 ' + Math.round(18 * S) + 'px "Noto Kufi Arabic",Tahoma,Arial';
-        ctx.fillText('متوقف — دوس تكمّل', W / 2, H / 2);
+        ctx.fillText('متوقف · دوس تكمّل', W / 2, H / 2);
       }
     }
 
@@ -292,7 +293,7 @@
     var a = document.createElement('a');
     a.className = 'shot';
     a.href = 'play.html#c=' + encode(o);
-    a.setAttribute('aria-label', o.n + ' — العب');
+    a.setAttribute('aria-label', o.n + ' · العب');
 
     var fb = document.createElement('span');
     fb.className = 'fallback';
