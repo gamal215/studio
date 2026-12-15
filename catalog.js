@@ -134,12 +134,12 @@
 
   /* ---------- أهداف الجولات (التدرّج) ---------- */
   var GOALS = {
-    run:     { unit: 'م',     base: 80,  step: 60, verb: 'أوصل' },
-    flip:    { unit: 'م',     base: 70,  step: 55, verb: 'أوصل' },
+    run:     { unit: 'م',     base: 80,  step: 60, verb: 'أوصل لـ' },
+    flip:    { unit: 'م',     base: 70,  step: 55, verb: 'أوصل لـ' },
     collect: { unit: 'عملة',  base: 10,  step: 6,  verb: 'اجمع' },
     chase:   { unit: 'صيد',   base: 4,   step: 2,  verb: 'الحق' },
     dodge:   { unit: 'ثانية', base: 15,  step: 8,  verb: 'اعِش' },
-    tower:   { unit: 'م',     base: 120, step: 90, verb: 'اطلع' },
+    tower:   { unit: 'م',     base: 120, step: 90, verb: 'اطلع لـ' },
     memory:  { unit: 'حركة',  base: 20,  step: -2, verb: 'خلّص في' }
   };
   function goalOf(t, lv) {
