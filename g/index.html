@@ -343,7 +343,7 @@ footer .mk{font-weight:700;color:var(--ink);font-size:13px}
     <button class="iconbtn" id="ovPause" type="button" aria-label="وقف">⏸</button>
 </div>
 
-<div class="credit">© جمال أيمن ٢٠٢٦</div>
+<div class="credit">© جمال أيمن 2026</div>
 <div class="stage" id="stage">
   <canvas id="cv" aria-label="شاشة اللعبة"></canvas>
 
@@ -433,9 +433,9 @@ footer .mk{font-weight:700;color:var(--ink);font-size:13px}
     var semi = HIJAZ[i];
     /* ميلودي */
     note(freq(semi), 0.34, 'triangle', 0.042);
-    /* بيس كل ٤ خطوات */
+    /* بيس كل 4 خطوات */
     if (i % 4 === 0) note(freq(HIJAZ[0]) / 2, 0.55, 'sine', 0.05);
-    /* طبقة عالية خفيفة كل ٨ خطوات */
+    /* طبقة عالية خفيفة كل 8 خطوات */
     if (i % 8 === 4) note(freq(semi + 12), 0.26, 'sine', 0.022);
     /* إيقاع: تكّة خفيفة على الوترات */
     if (i % 2 === 1) {
@@ -931,10 +931,9 @@ footer .mk{font-weight:700;color:var(--ink);font-size:13px}
     var G = GOALS[t] || GOALS.run;
     return G.base + G.step * Math.max(0, (lv || 1) - 1);
   }
-  function arDig(s) { return String(s).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
   function goalText(t, lv) {
     var G = GOALS[t] || GOALS.run;
-    return arDig(G.verb + ' ' + goalOf(t, lv) + ' ' + G.unit);
+    return G.verb + ' ' + goalOf(t, lv) + ' ' + G.unit;
   }
 
   /* ---------- أفكار جاهزة (دوسة واحدة تفتح الاستوديو) ---------- */
@@ -1327,7 +1326,7 @@ footer .mk{font-weight:700;color:var(--ink);font-size:13px}
   'use strict';
   var G = g.GAMES = g.GAMES || {};
 
-  /* ============ ١) جري وقفز ============ */
+  /* ============ 1) جري وقفز ============ */
   G.run = {
     create: function (env) {
       var st = env.st, P = env.P, th = env.th, mul = env.mul;
@@ -1435,7 +1434,7 @@ footer .mk{font-weight:700;color:var(--ink);font-size:13px}
     }
   };
 
-  /* ============ ٢) اقلب الجاذبية ============ */
+  /* ============ 2) اقلب الجاذبية ============ */
   G.flip = {
     create: function (env) {
       var st = env.st, P = env.P, th = env.th, mul = env.mul;
@@ -1510,7 +1509,7 @@ footer .mk{font-weight:700;color:var(--ink);font-size:13px}
     }
   };
 
-  /* ============ ٣) جمع عملات ============ */
+  /* ============ 3) جمع عملات ============ */
   G.collect = {
     create: function (env) {
       var st = env.st, P = env.P, th = env.th, mul = env.mul;
@@ -1600,7 +1599,7 @@ footer .mk{font-weight:700;color:var(--ink);font-size:13px}
     }
   };
 
-  /* ============ ٤) تفادي ============ */
+  /* ============ 4) تفادي ============ */
   G.dodge = {
     create: function (env) {
       var st = env.st, P = env.P, th = env.th, mul = env.mul;
@@ -1672,7 +1671,7 @@ footer .mk{font-weight:700;color:var(--ink);font-size:13px}
   'use strict';
   var G = g.GAMES = g.GAMES || {};
 
-  /* ============ ٥) مطاردة ============ */
+  /* ============ 5) مطاردة ============ */
   G.chase = {
     create: function (env) {
       var st = env.st, P = env.P, th = env.th, mul = env.mul;
@@ -1753,7 +1752,7 @@ footer .mk{font-weight:700;color:var(--ink);font-size:13px}
     }
   };
 
-  /* ============ ٦) ذاكرة ============ */
+  /* ============ 6) ذاكرة ============ */
   G.memory = {
     create: function (env) {
       var st = env.st, P = env.P, th = env.th;
@@ -1893,7 +1892,7 @@ footer .mk{font-weight:700;color:var(--ink);font-size:13px}
     }
   };
 
-  /* ============ ٧) تسلّق برج ============ */
+  /* ============ 7) تسلّق برج ============ */
   G.tower = {
     create: function (env) {
       var st = env.st, P = env.P, th = env.th, mul = env.mul;
