@@ -105,6 +105,26 @@
     { key: 2, name: 'سريعة', mul: 1.22 }
   ];
 
+
+  /* ---------- أهداف الجولات (التدرّج) ---------- */
+  var GOALS = {
+    run:     { unit: 'م',     base: 80,  step: 60, verb: 'اوصل' },
+    flip:    { unit: 'م',     base: 70,  step: 55, verb: 'اوصل' },
+    collect: { unit: 'عملة',  base: 10,  step: 6,  verb: 'اجمع' },
+    chase:   { unit: 'صيد',   base: 4,   step: 2,  verb: 'الحق' },
+    dodge:   { unit: 'ثانية', base: 15,  step: 8,  verb: 'اعِش' },
+    tower:   { unit: 'م',     base: 120, step: 90, verb: 'اطلع' },
+    memory:  { unit: 'زوج',   base: 6,   step: 0,  verb: 'وصّل' }
+  };
+  function goalOf(t, lv) {
+    var G = GOALS[t] || GOALS.run;
+    return G.base + G.step * Math.max(0, (lv || 1) - 1);
+  }
+  function goalText(t, lv) {
+    var G = GOALS[t] || GOALS.run;
+    return G.verb + ' ' + goalOf(t, lv) + ' ' + G.unit;
+  }
+
   /* ---------- أفكار جاهزة (دوسة واحدة تفتح الاستوديو) ---------- */
   var IDEAS = [
     { line: 'فانوس بيطير في ليل المدينة ويلم نجوم', t: 'collect', th: 'night', n: 'فانوس الليل', d: 1 },
@@ -139,6 +159,6 @@
 
   g.CATALOG = {
     THEMES: THEMES, TYPES: TYPES, TYPE_ORDER: TYPE_ORDER, THEME_ORDER: THEME_ORDER,
-    DIFFS: DIFFS, IDEAS: IDEAS, ARCADE: ARCADE, ICONS: ICONS, icon: icon
+    DIFFS: DIFFS, IDEAS: IDEAS, ARCADE: ARCADE, ICONS: ICONS, icon: icon, GOALS: GOALS, goalOf: goalOf, goalText: goalText
   };
 })(typeof window !== 'undefined' ? window : this);
