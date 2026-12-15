@@ -38,7 +38,7 @@
           tgt.vy = env.lerp(tgt.vy, (dy / d) * sp, Math.min(1, dt * 3.2));
           tgt.x += tgt.vx * dt; tgt.y += tgt.vy * dt;
           tgt.flap += dt * 9;
-          var mx = 26 * s, my = 56 * s;
+          var mx = 32 * s, my = 64 * s;
           if (tgt.x < mx) { tgt.x = mx; tgt.vx = Math.abs(tgt.vx); }
           if (tgt.x > w - mx) { tgt.x = w - mx; tgt.vx = -Math.abs(tgt.vx); }
           if (tgt.y < my) { tgt.y = my; tgt.vy = Math.abs(tgt.vy); }
@@ -77,9 +77,7 @@
           env.drawHero(0, ctx, px, py, pw, th, { look: px + pw / 2 < tgt.x ? 1.2 : -1.2 });
         },
         hud: function (ctx, W, H, S) {
-          ctx.font = '700 ' + Math.round(13 * S) + 'px "Noto Kufi Arabic",Tahoma,Arial';
-          ctx.fillStyle = th.ink; ctx.textAlign = 'center';
-          ctx.fillText('الوقت ' + Math.ceil(timeLeft), W / 2, 26 * S);
+          if (env.fx && env.fx.textPill) env.fx.textPill(ctx, 'الوقت ' + Math.ceil(timeLeft), W / 2, 25 * S, S, th, 13);
         },
         scoreLabel: function (v) { return Math.floor(v) + ' صيد'; }
       };
@@ -219,9 +217,7 @@
           }
         },
         hud: function (ctx, W, H, S) {
-          ctx.font = '700 ' + Math.round(13 * S) + 'px "Noto Kufi Arabic",Tahoma,Arial';
-          ctx.fillStyle = th.ink; ctx.textAlign = 'center';
-          ctx.fillText('أزواج ' + found + '/6 · حركات ' + moves + '/' + limit, W / 2, 26 * S);
+          if (env.fx && env.fx.textPill) env.fx.textPill(ctx, 'أزواج ' + found + '/6 · حركات ' + moves + '/' + limit, W / 2, 25 * S, S, th, 12);
         },
         scoreLabel: function (v) { return Math.floor(v) + ' نقطة'; }
       };
