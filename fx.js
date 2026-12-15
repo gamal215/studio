@@ -41,7 +41,27 @@
       x.globalAlpha = 1;
     } else if (th.pattern === 'dunes') {
       x.fillStyle = th.accent; x.globalAlpha = 0.5;
-      x.beginPath(); x.arc(W * 0.76, H * 0.16, Math.min(W, H) * 0.09, 0, 7); x.fill();
+      x.beginPath(); x.arc(W * 0.76, H * 0.16, Math.min(W, H) * 0.1, 0, 7); x.fill();
+      x.globalAlpha = 0.16;
+      x.beginPath(); x.arc(W * 0.76, H * 0.16, Math.min(W, H) * 0.19, 0, 7); x.fill();
+      x.globalAlpha = 1;
+      for (i = 0; i < 3; i++) {
+        var cx2 = W * (0.12 + i * 0.3), cy2 = H * (0.18 + (i % 2) * 0.09), cw2 = W * 0.16;
+        x.globalAlpha = 0.32; x.fillStyle = '#fff';
+        x.beginPath();
+        x.ellipse(cx2, cy2, cw2, cw2 * 0.24, 0, 0, 7);
+        x.ellipse(cx2 - cw2 * 0.45, cy2 + 2, cw2 * 0.5, cw2 * 0.18, 0, 0, 7);
+        x.ellipse(cx2 + cw2 * 0.42, cy2 + 1, cw2 * 0.46, cw2 * 0.16, 0, 0, 7);
+        x.fill();
+      }
+      x.globalAlpha = 0.5; x.strokeStyle = th.groundDark; x.lineWidth = 1.6;
+      for (i = 0; i < 4; i++) {
+        var bx2 = W * (0.2 + i * 0.18), by2 = H * (0.12 + (i % 3) * 0.05);
+        x.beginPath();
+        x.moveTo(bx2 - 6, by2); x.quadraticCurveTo(bx2 - 3, by2 - 4, bx2, by2);
+        x.quadraticCurveTo(bx2 + 3, by2 - 4, bx2 + 6, by2);
+        x.stroke();
+      }
       x.globalAlpha = 1;
       hill(x, W, H, H * 0.56, H * 0.035, 2, th.groundDark, 0.22, 1);
     } else if (th.pattern === 'palms') {
@@ -184,6 +204,27 @@
   }
   function clear() { P.length = 0; }
 
+  /* ---- شريط نص مقروء فوق أي حاجة ---- */
+  function textPill(ctx, text, cx, y, S, th, size) {
+    size = size || 13;
+    ctx.save();
+    ctx.font = '700 ' + Math.round(size * S) + 'px "Noto Kufi Arabic",Tahoma,Arial';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    var w = ctx.measureText(text).width + 20 * S, h = 26 * S;
+    ctx.fillStyle = 'rgba(0,0,0,.42)';
+    var x = cx - w / 2, yy = y - h / 2, r = h / 2;
+    ctx.beginPath();
+    ctx.moveTo(x + r, yy);
+    ctx.arcTo(x + w, yy, x + w, yy + h, r);
+    ctx.arcTo(x + w, yy + h, x, yy + h, r);
+    ctx.arcTo(x, yy + h, x, yy, r);
+    ctx.arcTo(x, yy, x + w, yy, r);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.fillText(text, cx, y + 1);
+    ctx.restore();
+  }
+
   /* ---- ظل تحت الشخصية ---- */
   function shadow(ctx, x, y, rw, alpha) {
     ctx.save();
@@ -205,6 +246,6 @@
         if (oy !== 0) ctx.drawImage(L[i], ox, oy + H, W, H);
       }
     },
-    burst: burst, update: update, draw: drawP, clear: clear, shadow: shadow
+    burst: burst, update: update, draw: drawP, clear: clear, shadow: shadow, textPill: textPill
   };
 })(typeof window !== 'undefined' ? window : this);
