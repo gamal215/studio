@@ -63,61 +63,10 @@
     var gr = x.createLinearGradient(0, 0, 0, H);
     gr.addColorStop(0, th.sky[0]); gr.addColorStop(1, th.sky[1]);
     x.fillStyle = gr; x.fillRect(0, 0, W, H);
-    var i, p;
-    if (th.pattern === 'stars') {
-      for (i = 0; i < 70; i++) {
-        p = { x: Math.random() * W, y: Math.random() * H * 0.75 };
-        x.globalAlpha = rnd(0.25, 0.95);
-        x.fillStyle = '#fff';
-        x.beginPath(); x.arc(p.x, p.y, rnd(0.6, 1.7), 0, 7); x.fill();
-      }
-      x.globalAlpha = 1;
-      x.fillStyle = th.accent;
-      x.beginPath(); x.arc(W * 0.82, H * 0.14, Math.min(W, H) * 0.055, 0, 7); x.fill();
-      x.fillStyle = th.sky[1];
-      x.beginPath(); x.arc(W * 0.845, H * 0.128, Math.min(W, H) * 0.048, 0, 7); x.fill();
-    } else if (th.pattern === 'dunes') {
-      x.fillStyle = th.ground; x.globalAlpha = 0.34;
-      for (i = 0; i < 3; i++) {
-        var base = H * (0.52 + i * 0.11), amp = H * (0.045 - i * 0.008);
-        x.beginPath(); x.moveTo(0, H);
-        for (var px = 0; px <= W; px += 8) {
-          x.lineTo(px, base + Math.sin(px / (90 + i * 40) + i) * amp);
-        }
-        x.lineTo(W, H); x.closePath(); x.fill();
-      }
-      x.globalAlpha = 1;
-    } else if (th.pattern === 'palms') {
-      x.fillStyle = th.groundDark; x.globalAlpha = 0.5;
-      for (i = 0; i < 5; i++) {
-        var bx = W * (0.08 + i * 0.21), by = H * 0.86, hh = H * 0.13;
-        x.fillRect(bx - 1.5, by - hh, 3, hh);
-        for (var f = -2; f <= 2; f++) {
-          x.beginPath(); x.ellipse(bx, by - hh, 16, 5, f * 0.5, 0, 7); x.fill();
-        }
-      }
-      x.globalAlpha = 1;
-    } else if (th.pattern === 'grid') {
-      x.strokeStyle = 'rgba(26,26,26,.09)'; x.lineWidth = 1;
-      for (i = 24; i < H; i += 26) { x.beginPath(); x.moveTo(0, i); x.lineTo(W, i); x.stroke(); }
-    } else if (th.pattern === 'waves') {
-      x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 2;
-      for (i = 0; i < 4; i++) {
-        x.beginPath();
-        for (var wx = 0; wx <= W; wx += 8) {
-          var wy = H * (0.3 + i * 0.13) + Math.sin(wx / 46 + i) * 7;
-          wx ? x.lineTo(wx, wy) : x.moveTo(wx, wy);
-        }
-        x.stroke();
-      }
-    } else if (th.pattern === 'petals') {
-      x.fillStyle = 'rgba(255,255,255,.55)';
-      for (i = 0; i < 26; i++) {
-        x.beginPath();
-        x.ellipse(Math.random() * W, Math.random() * H * 0.85, rnd(2, 4), rnd(1, 2.4), Math.random() * 3, 0, 7);
-        x.fill();
-      }
-    }
+    var glow = x.createRadialGradient(W * 0.78, H * 0.16, 2, W * 0.78, H * 0.16, H * 0.5);
+    glow.addColorStop(0, 'rgba(255,255,255,.22)');
+    glow.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = glow; x.fillRect(0, 0, W, H);
     return cv;
   }
 
@@ -126,9 +75,15 @@
     opts = opts || {};
     var ink = opts.ink || th.hero, accent = opts.accent || th.accent;
     var w = s, h = s * 1.15;
+    if (opts.ground != null) {
+      var lift = Math.max(0, (opts.ground - (py + h)) / (s * 3));
+      if (g.FX) g.FX.shadow(ctx, px + w / 2, opts.ground + s * 0.06, w * (0.46 - lift * 0.16), 0.26 - lift * 0.1);
+    }
     ctx.save();
-    ctx.translate(px + w / 2, py + h / 2);
+    ctx.translate(px + w / 2, py + h);
     if (opts.rot) ctx.rotate(opts.rot);
+    ctx.scale(opts.sx == null ? 1 : opts.sx, opts.sy == null ? 1 : opts.sy);
+    ctx.translate(0, -h / 2);
     ctx.fillStyle = ink;
     rr(ctx, -w / 2, -h / 2 + h * 0.26, w, h * 0.74, w * 0.32); ctx.fill();
     ctx.beginPath(); ctx.arc(0, -h * 0.16, w * 0.42, 0, 7); ctx.fill();
@@ -160,9 +115,9 @@
     var lv = Math.max(1, cfg.lv | 0 || 1);
     var mul = (C.DIFFS[cfg.d] || C.DIFFS[1]).mul * (1 + 0.12 * (lv - 1));
     var ctx = canvas.getContext('2d');
-    var W = 320, H = 480, dpr = 1, bg = null, S = 1;
+    var W = 320, H = 480, dpr = 1, bg = null, S = 1, layers = null, scrollX = 0, scrollY = 0;
     var st = { t: 0, score: 0, over: false, running: false, paused: false, won: false, lv: lv,
-      goal: (C.GOALS[cfg.t] || C.GOALS.run).step === 0 && cfg.t === 'memory' ? 0 : C.goalOf(cfg.t, lv) };
+      goal: cfg.t === 'memory' ? 0 : C.goalOf(cfg.t, lv) };
     var P = { x: 0.5, y: 0.5, down: false, just: false, downAt: 0, held: 0, moved: false };
     var raf = 0, last = 0, acc = 0, step = 1 / 60;
     var api = null, G = null;
@@ -177,6 +132,7 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       S = Math.min(W, H) / 400;
       bg = makeBg(th, W, H, dpr);
+      if (g.FX) layers = g.FX.makeLayers(th, W, H, dpr);
       if (G && G.resize) G.resize(W, H, S);
     }
 
@@ -217,6 +173,7 @@
       while (acc >= step && guard++ < 6) {
         acc -= step; st.t += step; P.held = P.down ? st.t - P.downAt : 0;
         G.step(step);
+        if (g.FX) g.FX.update(step);
         if (!st.over && G.goalCheck !== false && st.goal > 0 && st.score >= st.goal) { win(); }
         P.just = false;
       }
@@ -254,7 +211,9 @@
     function draw() {
       ctx.clearRect(0, 0, W, H);
       if (bg) ctx.drawImage(bg, 0, 0, W, H);
+      if (layers && g.FX) g.FX.drawLayers(ctx, layers, W, H, scrollX, scrollY);
       G.draw(ctx, W, H, S, th);
+      if (g.FX) g.FX.draw(ctx);
       hud();
       if (st.paused && !st.over) {
         ctx.fillStyle = 'rgba(20,14,9,.55)'; ctx.fillRect(0, 0, W, H);
@@ -285,12 +244,16 @@
       var T = (g.GAMES || {})[cfg.t];
       if (!T) { if (hooks.onError) hooks.onError('نوع اللعبة غير معروف'); return; }
       resize();
-      G = T.create({ W: W, H: H, S: S, th: th, mul: mul, st: st, sfx: g.SFX, lv: lv, P: P, end: end, rnd: rnd, clamp: clamp, lerp: lerp, hit: hit, rr: rr, drawHero: drawHero, drawStar: drawStar, pick: pick, cfg: cfg });
+      G = T.create({ W: W, H: H, S: S, th: th, mul: mul, st: st, sfx: g.SFX, lv: lv,
+        goal: C.goalOf(cfg.t, lv), fx: g.FX,
+        scroll: function (x, y) { scrollX = x || 0; scrollY = y || 0; }, P: P, end: end, rnd: rnd, clamp: clamp, lerp: lerp, hit: hit, rr: rr, drawHero: drawHero, drawStar: drawStar, pick: pick, cfg: cfg });
       canvas.addEventListener('pointerdown', onDown);
       canvas.addEventListener('pointermove', onMove);
       canvas.addEventListener('pointerup', onUp);
       canvas.addEventListener('pointercancel', onUp);
       st.running = true; st.over = false; st.paused = false; st.t = 0; st.score = 0; last = 0; acc = 0;
+      scrollX = 0; scrollY = 0;
+      if (g.FX) g.FX.clear();
       raf = requestAnimationFrame(frame);
       if (g.SFX) { g.SFX.init(); g.SFX.music(true); }
       if (hooks.onStart) hooks.onStart();
