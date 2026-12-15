@@ -45,7 +45,7 @@
           if (tgt.y > h * 0.84) { tgt.y = h * 0.84; tgt.vy = -Math.abs(tgt.vy); }
 
           if (d < pw * 0.55 + 15 * s) {
-            got++; pulse = 0.25;
+            got++; pulse = 0.25; if (env.sfx) env.sfx.catch();
             tgt.x = cx - dx / d * (w * 0.6); tgt.y = cy - dy / d * (h * 0.5);
             tgt.x = env.clamp(tgt.x, 30 * s, w - 30 * s);
             tgt.y = env.clamp(tgt.y, 30 * s, h * 0.8);
@@ -142,6 +142,7 @@
       }
 
       return {
+        goalCheck: false,
         resize: function (nw, nh, ns) { w = nw; h = nh; s = ns; layout(); },
         onDown: function () {
           if (lock > 0) return;
@@ -159,7 +160,8 @@
                   cards[first].done = cards[second].done = true;
                   found++; first = second = -1;
                   st.score = Math.max(0, 200 - moves * 8 - Math.floor(elapsed) * 2);
-                  if (found === 6) env.end();
+                  if (env.sfx) env.sfx.coin();
+                  if (found === 6) { st.score = Math.max(1, 200 - moves * 8 - Math.floor(elapsed) * 2); env.win(); }
                 } else lock = 0.7;
               }
               return;
@@ -250,7 +252,7 @@
               var p = plats[i];
               if (px + pw * 0.75 > p.x && px + pw * 0.25 < p.x + p.w) {
                 if (py + ph >= p.y && py + ph - vy * dt <= p.y + 4 * s) {
-                  py = p.y - ph; vy = -jump * s; break;
+                  py = p.y - ph; vy = -jump * s; if (env.sfx) env.sfx.bounce(); break;
                 }
               }
             }
