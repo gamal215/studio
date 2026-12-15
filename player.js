@@ -88,7 +88,8 @@
     $('ovGoal').textContent = 'الهدف: ' + C.goalText(cfg.t, lv) + ' · ' + C.THEMES[cfg.th].name;
     run();
   });
-  $('endCopy').addEventListener('click', function () { copyText(location.href, 'اللينك اتنسخ'); });
+    window.addEventListener('hashchange', function () { location.reload(); });
+$('endCopy').addEventListener('click', function () { copyText(location.href, 'اللينك اتنسخ'); });
   $('endSave').addEventListener('click', function () { if (cfg) saveMine(cfg); });
   $('ovPause').addEventListener('click', function () {
     if (!ctrl) return;
