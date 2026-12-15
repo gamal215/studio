@@ -4,6 +4,7 @@
 
   /* ---------- الطوابِع (أشكال وألوان) ---------- */
   var THEMES = {
+
     desert: {
       name: 'غروب الصحراء', short: 'صحراء',
       sky: ['#fbe3b8', '#eda36a'], ground: '#c98a3e', groundDark: '#a26a2b',
@@ -39,7 +40,31 @@
       sky: ['#fde8ee', '#f3c3d3'], ground: '#8a5a6a', groundDark: '#6b4352',
       ink: '#4a2b3a', accent: '#ffffff', danger: '#c2185b', hero: '#4a2b3a',
       pattern: 'petals'
-    }
+    },
+
+/* ---- طوابِع من مكتبة الستايلات ---- */
+    brushland: { name: 'Brushland', short: 'مرج', sky: ['#CCDCB8', '#a2c8ba'], ground: '#578a8e', groundDark: '#3d6163', ink: '#0d0c0b', accent: '#193539', danger: '#c2452a', hero: '#0d0c0b', pattern: 'palms' },
+    soundoffury: { name: 'The Sound of Fury', short: 'صمت', sky: ['#14100F', '#624d3e'], ground: '#5c483a', groundDark: '#403229', ink: '#f4eadd', accent: '#E8A33C', danger: '#c2452a', hero: '#f4eadd', pattern: 'dunes' },
+    ink: { name: 'ميدان الحبر', short: 'حبر', sky: ['#EDE7DA', '#dbdbcf'], ground: '#818583', groundDark: '#5a5d5c', ink: '#0d0c0b', accent: '#3a311e', danger: '#c2452a', hero: '#0d0c0b', pattern: 'dunes' },
+    noir: { name: 'strutf-noir', short: 'نوار', sky: ['#08080C', '#13131c'], ground: '#12121a', groundDark: '#0d0d12', ink: '#D7FF3B', accent: '#D7FF3B', danger: '#c2452a', hero: '#D7FF3B', pattern: 'stars' },
+    fishing: { name: 'لعبة الصيد', short: 'مرفأ', sky: ['#EAF6EF', '#9be2d0'], ground: '#5b977b', groundDark: '#406a56', ink: '#110f0c', accent: '#1b3a32', danger: '#c2452a', hero: '#110f0c', pattern: 'waves' },
+    animecel: { name: 'أنمي cel', short: 'أنمي', sky: ['#FFE9B0', '#ffd094'], ground: '#a67c65', groundDark: '#745747', ink: '#0d0c0b', accent: '#3d2d20', danger: '#c2452a', hero: '#0d0c0b', pattern: 'dunes' },
+    pixel: { name: 'بكسل آرت', short: 'بكسل', sky: ['#C84C0C', '#508305'], ground: '#5a7f05', groundDark: '#3f5904', ink: '#fdf8f0', accent: '#FCD800', danger: '#c2452a', hero: '#fdf8f0', pattern: 'dunes' },
+    flat: { name: 'فيكتور مسطّح', short: 'مسطّح', sky: ['#F5F0E6', '#86d7d0'], ground: '#2192a5', groundDark: '#176674', ink: '#0d0c0b', accent: '#3d310b', danger: '#c2452a', hero: '#0d0c0b', pattern: 'dunes' },
+    neon: { name: 'سايبربنك نيون', short: 'نيون', sky: ['#0A0616', '#9d1e5a'], ground: '#911c55', groundDark: '#66143c', ink: '#ffef77', accent: '#FFE93B', danger: '#c2452a', hero: '#ffef77', pattern: 'stars' },
+    gouache: { name: 'جوانش / ألوان مائية', short: 'جوانش', sky: ['#F2E8D5', '#c0ccc2'], ground: '#809f94', groundDark: '#5a6f68', ink: '#11110f', accent: '#52432d', danger: '#c2452a', hero: '#11110f', pattern: 'dunes' },
+    steampunk: { name: 'ستيم بنك', short: 'بخار', sky: ['#3A2A1E', '#46655c'], ground: '#456057', groundDark: '#30433d', ink: '#fdf7eb', accent: '#d0af79', danger: '#c2452a', hero: '#fdf7eb', pattern: 'dunes' },
+    crayon: { name: 'كرايون أطفال', short: 'كرايون', sky: ['#FFFDF5', '#bfdeb0'], ground: '#67834f', groundDark: '#485c37', ink: '#0d0c0b', accent: '#322610', danger: '#c2452a', hero: '#0d0c0b', pattern: 'dunes' },
+    witchbrook: { name: 'Witchbrook شتاء', short: 'شتا', sky: ['#342B31', '#7a7a86'], ground: '#74747f', groundDark: '#515159', ink: '#fdf8f0', accent: '#f4d8a6', danger: '#c2452a', hero: '#fdf8f0', pattern: 'palms' },
+    flatnight: { name: 'فيكتور ليلي', short: 'ليل مسطّح', sky: ['#071229', '#5f3e31'], ground: '#583a31', groundDark: '#3e2922', ink: '#F1F4F4', accent: '#cc9062', danger: '#c2452a', hero: '#F1F4F4', pattern: 'stars' },
+    clay: { name: 'Claymation', short: 'طين', sky: ['#3A2E2A', '#63705b'], ground: '#5f6a57', groundDark: '#424a3d', ink: '#fff8f0', accent: '#FFE9C9', danger: '#c2452a', hero: '#fff8f0', pattern: 'dunes' },
+    festival: { name: 'بوستر مهرجان سينما', short: 'مهرجان', sky: ['#1A1030', '#822640'], ground: '#7a243e', groundDark: '#55192b', ink: '#F2E6C8', accent: '#D9B24C', danger: '#c2452a', hero: '#F2E6C8', pattern: 'dunes' },
+    gameboy: { name: 'Game Boy', short: 'جيم بوي', sky: ['#0F380F', '#597e0f'], ground: '#53780f', groundDark: '#3a540a', ink: '#fdf8f0', accent: '#c8d875', danger: '#c2452a', hero: '#fdf8f0', pattern: 'dunes' },
+    cine50: { name: 'بوستر سينما مصري', short: 'سينما', sky: ['#2A2018', '#893626'], ground: '#813425', groundDark: '#5a241a', ink: '#f4ead8', accent: '#E8B23C', danger: '#c2452a', hero: '#f4ead8', pattern: 'stars' },
+    egypt: { name: 'مصري قديم', short: 'مصر', sky: ['#241C14', '#875e2d'], ground: '#7f582b', groundDark: '#593e1e', ink: '#fdf7ec', accent: '#e0b361', danger: '#c2452a', hero: '#fdf7ec', pattern: 'dunes' },
+    callig: { name: 'بوستر خط حر', short: 'خط', sky: ['#15120E', '#5b5040'], ground: '#554b3c', groundDark: '#3c342a', ink: '#F3EDE1', accent: '#d68d84', danger: '#c2452a', hero: '#F3EDE1', pattern: 'grid' },
+    album: { name: 'غلاف ألبوم', short: 'ألبوم', sky: ['#F5EFE2', '#eed08f'], ground: '#8d8448', groundDark: '#635c32', ink: '#0d0c0b', accent: '#372c14', danger: '#c2452a', hero: '#0d0c0b', pattern: 'dunes' },
+    ramadan: { name: 'بوستر رمضان', short: 'رمضان', sky: ['#061A14', '#7b6c1f'], ground: '#71651e', groundDark: '#4f4715', ink: '#fdf8f0', accent: '#dbbf6a', danger: '#c2452a', hero: '#fdf8f0', pattern: 'dunes' }
   };
 
   /* ---------- أنواع اللعب ---------- */
@@ -98,7 +123,8 @@
   }
 
   var TYPE_ORDER = ['run', 'collect', 'dodge', 'chase', 'memory', 'tower', 'flip'];
-  var THEME_ORDER = ['desert', 'night', 'oasis', 'paper', 'sea', 'sakura'];
+  var THEME_ORDER = ['desert', 'night', 'oasis', 'paper', 'sea', 'sakura',
+    'brushland', 'soundoffury', 'ink', 'noir', 'fishing', 'animecel', 'pixel', 'flat', 'neon', 'gouache', 'steampunk', 'crayon', 'witchbrook', 'flatnight', 'clay', 'festival', 'gameboy', 'cine50', 'egypt', 'callig', 'album', 'ramadan'];
   var DIFFS = [
     { key: 0, name: 'هادية', mul: 0.82 },
     { key: 1, name: 'عادية', mul: 1 },
@@ -120,9 +146,10 @@
     var G = GOALS[t] || GOALS.run;
     return G.base + G.step * Math.max(0, (lv || 1) - 1);
   }
+  function arDig(s) { return String(s).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
   function goalText(t, lv) {
     var G = GOALS[t] || GOALS.run;
-    return G.verb + ' ' + goalOf(t, lv) + ' ' + G.unit;
+    return arDig(G.verb + ' ' + goalOf(t, lv) + ' ' + G.unit);
   }
 
   /* ---------- أفكار جاهزة (دوسة واحدة تفتح الاستوديو) ---------- */
