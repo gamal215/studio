@@ -146,10 +146,9 @@
     var G = GOALS[t] || GOALS.run;
     return G.base + G.step * Math.max(0, (lv || 1) - 1);
   }
-  function arDig(s) { return String(s).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
   function goalText(t, lv) {
     var G = GOALS[t] || GOALS.run;
-    return arDig(G.verb + ' ' + goalOf(t, lv) + ' ' + G.unit);
+    return G.verb + ' ' + goalOf(t, lv) + ' ' + G.unit;
   }
 
   /* ---------- أفكار جاهزة (دوسة واحدة تفتح الاستوديو) ---------- */
