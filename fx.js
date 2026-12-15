@@ -2,6 +2,17 @@
 (function (g) {
   'use strict';
 
+  /* مستطيل مدوّر: يضيف المسار بس، اللي بينده يعمل beginPath/fill */
+  function rrect(x, ax, ay, aw, ah, ar) {
+    ar = Math.min(ar, aw / 2, ah / 2);
+    x.moveTo(ax + ar, ay);
+    x.arcTo(ax + aw, ay, ax + aw, ay + ah, ar);
+    x.arcTo(ax + aw, ay + ah, ax, ay + ah, ar);
+    x.arcTo(ax, ay + ah, ax, ay, ar);
+    x.arcTo(ax, ay, ax + aw, ay, ar);
+    x.closePath();
+  }
+
   function cv(W, H, dpr) {
     var c = document.createElement('canvas');
     c.width = Math.max(1, Math.round(W * dpr));
@@ -40,23 +51,27 @@
       x.beginPath(); x.arc(W * 0.8, H * 0.13, Math.min(W, H) * 0.1, 0, 7); x.fill();
       x.globalAlpha = 1;
     } else if (th.pattern === 'dunes') {
+      /* السحاب الأول (تحت الشمس) — مستطيلات مدوّرة متفاوتة، وبعيدة عن قرص الشمس */
+      var CL = [[0.10, 0.12, 0.115], [0.40, 0.215, 0.082], [0.205, 0.335, 0.072], [0.545, 0.30, 0.058], [0.055, 0.445, 0.05]];
+      x.fillStyle = '#fff';
+      for (i = 0; i < CL.length; i++) {
+        var ccx = W * CL[i][0], ccy = H * CL[i][1], cw2 = W * CL[i][2];
+        if (Math.abs(ccx - W * 0.76) < W * 0.23 && Math.abs(ccy - H * 0.16) < H * 0.14) continue;
+        x.globalAlpha = 0.30;
+        x.beginPath();
+        rrect(x, ccx - cw2, ccy, cw2 * 2, cw2 * 0.36, cw2 * 0.17);
+        rrect(x, ccx - cw2 * 0.55, ccy - cw2 * 0.22, cw2 * 1.15, cw2 * 0.3, cw2 * 0.14);
+        x.fill();
+      }
+      x.globalAlpha = 1;
       x.fillStyle = th.accent; x.globalAlpha = 0.5;
       x.beginPath(); x.arc(W * 0.76, H * 0.16, Math.min(W, H) * 0.1, 0, 7); x.fill();
       x.globalAlpha = 0.16;
       x.beginPath(); x.arc(W * 0.76, H * 0.16, Math.min(W, H) * 0.19, 0, 7); x.fill();
       x.globalAlpha = 1;
-      for (i = 0; i < 3; i++) {
-        var cx2 = W * (0.12 + i * 0.3), cy2 = H * (0.18 + (i % 2) * 0.09), cw2 = W * 0.16;
-        x.globalAlpha = 0.32; x.fillStyle = '#fff';
-        x.beginPath();
-        x.ellipse(cx2, cy2, cw2, cw2 * 0.24, 0, 0, 7);
-        x.ellipse(cx2 - cw2 * 0.45, cy2 + 2, cw2 * 0.5, cw2 * 0.18, 0, 0, 7);
-        x.ellipse(cx2 + cw2 * 0.42, cy2 + 1, cw2 * 0.46, cw2 * 0.16, 0, 0, 7);
-        x.fill();
-      }
       x.globalAlpha = 0.5; x.strokeStyle = th.groundDark; x.lineWidth = 1.6;
       for (i = 0; i < 4; i++) {
-        var bx2 = W * (0.2 + i * 0.18), by2 = H * (0.12 + (i % 3) * 0.05);
+        var bx2 = W * (0.14 + i * 0.13), by2 = H * (0.105 + (i % 3) * 0.055);
         x.beginPath();
         x.moveTo(bx2 - 6, by2); x.quadraticCurveTo(bx2 - 3, by2 - 4, bx2, by2);
         x.quadraticCurveTo(bx2 + 3, by2 - 4, bx2 + 6, by2);
