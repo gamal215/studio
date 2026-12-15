@@ -43,14 +43,36 @@
     o.start(t0); o.stop(t0 + dur + 0.02);
   }
 
-  /* لوب موسيقى بسيط: ٤ نوتات بتتكرر */
-  var SCALE = [0, 3, 5, 7, 5, 3, 0, -2], ROOT = 220;
+  /* لوب موسيقى: مقام حجاز + بيس + إيقاع خفيف */
+  var HIJAZ = [0, 1, 4, 5, 7, 8, 11, 12, 11, 8, 7, 5, 4, 1, 0, 7];
+  var ROOT = 196; /* G3 */
+  var STEP = 0;
+  function stepMs() { return 250; }
+  function freq(semi) { return ROOT * Math.pow(2, semi / 12); }
   function tick() {
     if (muted) return;
-    var semi = SCALE[step % SCALE.length];
-    note(ROOT * Math.pow(2, semi / 12), 0.30, 'sine', 0.045);
-    if (step % 4 === 0) note(ROOT / 2 * Math.pow(2, semi / 12), 0.42, 'triangle', 0.035);
-    step++;
+    var i = STEP % HIJAZ.length;
+    var semi = HIJAZ[i];
+    /* ميلودي */
+    note(freq(semi), 0.34, 'triangle', 0.042);
+    /* بيس كل ٤ خطوات */
+    if (i % 4 === 0) note(freq(HIJAZ[0]) / 2, 0.55, 'sine', 0.05);
+    /* طبقة عالية خفيفة كل ٨ خطوات */
+    if (i % 8 === 4) note(freq(semi + 12), 0.26, 'sine', 0.022);
+    /* إيقاع: تكّة خفيفة على الوترات */
+    if (i % 2 === 1) {
+      var c = AC();
+      if (c && !muted) {
+        var t0 = c.currentTime;
+        var o = c.createOscillator(), gn = c.createGain();
+        o.type = 'square'; o.frequency.setValueAtTime(1800, t0);
+        gn.gain.setValueAtTime(0.012, t0);
+        gn.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.05);
+        o.connect(gn); gn.connect(master);
+        o.start(t0); o.stop(t0 + 0.06);
+      }
+    }
+    STEP++;
   }
 
   var SFX = {
@@ -70,7 +92,7 @@
       note(233, 0.34, 'sawtooth', 0.07, 0.30);
     },
     music: function (on) {
-      if (on && !musicTimer && !muted) { step = 0; musicTimer = setInterval(tick, 430); musicOn = true; }
+      if (on && !musicTimer && !muted) { STEP = 0; musicTimer = setInterval(tick, stepMs()); musicOn = true; }
       if (!on && musicTimer) { clearInterval(musicTimer); musicTimer = null; musicOn = false; }
     },
     isMuted: function () { return muted; },
