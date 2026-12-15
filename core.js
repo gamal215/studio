@@ -282,8 +282,58 @@
     return api;
   }
 
+
+  /* ---------- كارت الأركيد: كادر حقيقي من اللعب ---------- */
+  function poster(o) {
+    var TY = C.TYPES[o.t], T = C.THEMES[o.th] || C.THEMES.desert;
+    var el = document.createElement('article');
+    el.className = 'gcard poster';
+
+    var a = document.createElement('a');
+    a.className = 'shot';
+    a.href = 'play.html#c=' + encode(o);
+    a.setAttribute('aria-label', o.n + ' — العب');
+
+    var fb = document.createElement('span');
+    fb.className = 'fallback';
+    fb.style.background = 'linear-gradient(180deg,' + T.sky[0] + ',' + T.sky[1] + ')';
+    fb.innerHTML = '<b>' + C.icon(o.t) + '</b>';
+    a.appendChild(fb);
+
+    var img = document.createElement('img');
+    img.alt = '';
+    img.loading = 'lazy'; img.decoding = 'async';
+    img.width = 360; img.height = 640;
+    img.src = (g.FRAMES && g.FRAMES[o.t]) ? g.FRAMES[o.t] : ('arc-' + o.t + '.jpg');
+    img.addEventListener('error', function () { img.className = 'miss'; });
+    a.appendChild(img);
+
+    var veil = document.createElement('span'); veil.className = 'veil'; a.appendChild(veil);
+    var go = document.createElement('span'); go.className = 'go'; go.textContent = '▶ العب'; a.appendChild(go);
+
+    var meta = document.createElement('span'); meta.className = 'meta';
+    var nb = document.createElement('b'); nb.textContent = o.n;
+    var pp = document.createElement('p'); pp.textContent = o.g || TY.line;
+    meta.appendChild(nb); meta.appendChild(pp);
+    a.appendChild(meta);
+    el.appendChild(a);
+
+    var cp = document.createElement('button');
+    cp.type = 'button'; cp.className = 'cp'; cp.textContent = 'لينك';
+    cp.setAttribute('aria-label', 'انسخ لينك ' + o.n);
+    cp.addEventListener('click', function (e) {
+      e.preventDefault();
+      var url = new URL(a.href, location.href).href;
+      function done() { cp.textContent = 'اتنسخ ✓'; setTimeout(function () { cp.textContent = 'لينك'; }, 1600); }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () {});
+      else done();
+    });
+    el.appendChild(cp);
+    return el;
+  }
+
   g.STUDIO = {
-    play: play, encode: encode, decode: decode, getBest: getBest,
+    play: play, encode: encode, decode: decode, getBest: getBest, poster: poster,
     gameUrl: function (cfg, base) {
       return (base || 'play.html') + '#c=' + encode(cfg);
     }
