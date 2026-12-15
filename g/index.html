@@ -1,0 +1,2096 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#241a12">
+<title>العب — استوديو جمال</title>
+<meta name="description" content="العب اللعبة اللي اتعملت في استوديو جمال: نفس اللعبة، نفس اللينك، على أي متصفح.">
+<script>
+(function(){
+  try {
+    if (location.hash && /c=/.test(location.hash)) return;
+    var p = location.pathname.replace(/\/+$/, '').split('/');
+    var seg = p[p.length - 1];
+    if (seg && seg !== 'g' && /^[A-Za-z0-9_-]{6,}$/.test(seg)) location.hash = 'c=' + seg;
+  } catch (e) {}
+})();
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233a2a1c'/%3E%3Crect x='22' y='22' width='20' height='20' rx='5' transform='rotate(45 32 32)' fill='none' stroke='%23e8c778' stroke-width='5'/%3E%3C/svg%3E">
+<style>
+/* استوديو جمال — ورقة ستايل واحدة للاستوديو والأركيد واللعب */
+:root{
+  --paper:#f8f0e2;
+  --paper2:#fffaf0;
+  --ink:#2e2118;
+  --ink2:#6b5a4a;
+  --gold:#c9962f;
+  --gold-soft:#e8c778;
+  --terra:#b0562f;
+  --line:rgba(60,40,22,.16);
+  --shadow:0 8px 24px rgba(70,45,18,.12);
+  --shadow-lg:0 16px 44px rgba(70,45,18,.18);
+  --r:18px;
+  --font:"Noto Kufi Arabic","Cairo","Tajawal",system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--font);
+  color:var(--ink);
+  background:var(--paper);
+  background-image:
+    radial-gradient(1200px 500px at 90% -10%, #fde9c4 0%, rgba(253,233,196,0) 60%),
+    radial-gradient(900px 400px at 0% 100%, #f6e2cb 0%, rgba(246,226,203,0) 55%);
+  line-height:1.65;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+img,svg,canvas{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:16px}
+
+/* ---------- header ---------- */
+.top{
+  position:sticky;top:0;z-index:30;
+  display:flex;align-items:center;gap:10px;
+  padding:10px 14px;
+  background:rgba(248,240,226,.88);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.mark{
+  width:34px;height:34px;border-radius:11px;flex:0 0 auto;
+  background:linear-gradient(160deg,#3a2a1c,#6b4a26);
+  display:grid;place-items:center;box-shadow:0 4px 12px rgba(60,35,12,.28)
+}
+.mark span{width:13px;height:13px;border:2.5px solid var(--gold-soft);border-radius:4px;transform:rotate(45deg)}
+.brand b{font-size:14.5px;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top nav{margin-inline-start:auto;display:flex;gap:4px;font-size:13.5px}
+.top nav a{padding:6px 9px;border-radius:11px;color:var(--ink2);white-space:nowrap}
+.top nav a[aria-current="page"]{background:#fff;color:var(--ink);box-shadow:var(--shadow);font-weight:600}
+
+/* ---------- layout ---------- */
+.wrap{max-width:880px;margin:0 auto;padding:0 14px}
+section{padding:26px 0}
+h1,h2,h3{margin:0;line-height:1.35;letter-spacing:-.2px}
+h1{font-size:clamp(25px,7.4vw,40px)}
+h2{font-size:clamp(19px,5vw,26px)}
+h3{font-size:16px}
+p{margin:0}
+.muted{color:var(--ink2)}
+.small{font-size:13.5px}
+.tiny{font-size:12px}
+
+/* ---------- hero ---------- */
+.hero{padding:22px 0 6px;text-align:center}
+.hero h1{font-weight:800}
+.hero .sub{margin-top:10px;font-size:15px;color:var(--ink2);max-width:34em;margin-inline:auto}
+.herobtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.herobtns .btn{flex:0 0 auto;min-width:148px;text-align:center}
+.hero .badge{
+  display:inline-flex;align-items:center;gap:7px;margin-bottom:12px;
+  background:#fff;border:1px solid var(--line);border-radius:999px;
+  padding:5px 12px;font-size:12.5px;color:var(--ink2);box-shadow:var(--shadow)
+}
+.dot{width:7px;height:7px;border-radius:50%;background:#3f8f5a;box-shadow:0 0 0 3px rgba(63,143,90,.16)}
+
+/* ---------- studio steps ---------- */
+.step{
+  background:var(--paper2);border:1px solid var(--line);border-radius:var(--r);
+  padding:14px;margin-bottom:12px;box-shadow:var(--shadow)
+}
+.step-head{display:flex;align-items:center;gap:9px;margin-bottom:11px}
+.num{
+  width:24px;height:24px;flex:0 0 auto;border-radius:8px;display:grid;place-items:center;
+  background:#3a2a1c;color:#f7e6c6;font-size:12.5px;font-weight:700
+}
+.step-head h2{font-size:15.5px;font-weight:700}
+.step-head .hint-in{margin-inline-start:auto;font-size:11.5px;color:var(--ink2)}
+
+.grid-types{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.tcard{
+  display:flex;align-items:center;gap:9px;text-align:start;
+  background:#fff;border:1.5px solid var(--line);border-radius:14px;
+  padding:10px;transition:transform .12s ease,border-color .12s,box-shadow .12s;
+}
+.tcard:active{transform:scale(.985)}
+.tcard .ico{flex:0 0 auto;width:21px;height:21px;color:#7a4b13}
+.tcard .ico svg{width:21px;height:21px}
+.tcard .tx{min-width:0}
+.tcard .tx b{display:block;font-size:13.5px;font-weight:700}
+.tcard .tx small{display:block;font-size:11px;color:var(--ink2);line-height:1.4}
+.tcard[aria-pressed="true"]{border-color:var(--gold);background:#fff8e6;box-shadow:0 0 0 3px rgba(201,150,47,.16)}
+.tcard[aria-pressed="true"] .tx b{color:#7a4b13}
+
+.grid-themes{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 8px;
+  scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.grid-themes::-webkit-scrollbar{display:none}
+.thcard{
+  background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:7px 5px 6px;
+  display:flex;flex-direction:column;align-items:center;gap:5px;flex:0 0 74px;scroll-snap-align:start;
+  transition:transform .16s ease,border-color .16s ease
+}
+.thcard[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,150,47,.16)}
+.sw{width:100%;height:40px;border-radius:10px;position:relative;overflow:hidden;border:1px solid rgba(0,0,0,.06)}
+.sw i{position:absolute;inset:auto 0 0 0;height:38%}
+.sw b{position:absolute;width:11px;height:11px;border-radius:50%;top:9px;inset-inline-start:9px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.thcard span{font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+.fields{display:grid;gap:9px}
+.field label{display:block;font-size:12.5px;color:var(--ink2);margin-bottom:5px;font-weight:600}
+.field input{
+  width:100%;padding:12px 13px;border-radius:13px;border:1.5px solid var(--line);
+  background:#fff;color:var(--ink);outline:none
+}
+.field input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,150,47,.15)}
+.diff{display:flex;gap:6px}
+.diff button{
+  flex:1;padding:9px 4px;border-radius:12px;border:1.5px solid var(--line);
+  background:#fff;font-size:12.5px;font-weight:600;color:var(--ink2)
+}
+.diff button[aria-pressed="true"]{background:#3a2a1c;color:#f7e6c6;border-color:#3a2a1c}
+
+.make{
+  width:100%;margin-top:4px;padding:16px;border-radius:16px;
+  background:linear-gradient(165deg,#3a2a1c,#5c3d1f);color:#fbeed3;
+  font-size:16.5px;font-weight:800;letter-spacing:.2px;
+  box-shadow:0 10px 26px rgba(58,42,28,.28);
+  display:flex;align-items:center;justify-content:center;gap:9px
+}
+.make:active{transform:translateY(1px)}
+.make small{font-weight:500;font-size:12px;opacity:.8}
+
+/* ---------- ideas ---------- */
+.ideas{display:grid;gap:7px}
+.idea{
+  display:flex;align-items:center;gap:9px;text-align:start;
+  background:#fff;border:1px solid var(--line);border-radius:13px;padding:10px 12px;
+  font-size:13px;line-height:1.5
+}
+.idea .arrow{margin-inline-start:auto;color:var(--gold);font-size:15px;flex:0 0 auto}
+.idea:active{background:#fff8e6}
+.idea .tag{
+  font-size:10.5px;background:#f4e7cf;color:#7a4b13;border-radius:7px;padding:2px 6px;flex:0 0 auto
+}
+
+/* ---------- arcade cards ---------- */
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.gcard{
+  display:flex;flex-direction:column;gap:0;overflow:hidden;
+  background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)
+}
+.gcard .art{height:74px;position:relative;overflow:hidden}
+.gcard .art i{position:absolute;inset:auto 0 0 0;height:42%}
+.gcard .art b{position:absolute;top:8px;inset-inline-start:8px;width:22px;height:22px;color:rgba(0,0,0,.55)}
+.gcard .art b svg{width:22px;height:22px}
+.gcard .body{padding:9px 10px 11px}
+.gcard .body b{display:block;font-size:13.5px;font-weight:700;margin-bottom:3px}
+.gcard .body p{font-size:11.5px;color:var(--ink2);line-height:1.45}
+.gcard .body .play{
+  display:inline-flex;align-items:center;gap:5px;margin-top:8px;
+  background:#3a2a1c;color:#fbeed3;border-radius:10px;padding:6px 11px;font-size:12px;font-weight:700
+}
+
+
+/* ---------- كارت البوستر: كادر حقيقي من اللعب ---------- */
+.gcard.poster{
+  display:block;position:relative;background:#1b120c;border:0;
+  border-radius:16px;overflow:hidden;box-shadow:var(--shadow)
+}
+.gcard.poster .shot{
+  display:block;position:relative;overflow:hidden;color:#fff;
+  aspect-ratio:3/4;background:#1b120c
+}
+.gcard.poster .shot img{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block
+}
+.gcard.poster .shot img.miss{display:none}
+.gcard.poster .fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.gcard.poster .fallback b{width:34%;display:block;opacity:.45;color:#fff}
+.gcard.poster .fallback b svg{width:100%;height:auto;display:block}
+.gcard.poster .veil{
+  position:absolute;inset:auto 0 0 0;height:66%;
+  background:linear-gradient(180deg,rgba(18,11,6,0),rgba(18,11,6,.5) 40%,rgba(14,9,4,.92))
+}
+.gcard.poster .go{
+  position:absolute;top:8px;inset-inline-start:8px;
+  background:rgba(14,9,4,.55);border:1px solid rgba(255,255,255,.3);color:#fff;
+  border-radius:99px;padding:4px 10px;font-size:11.5px;font-weight:700
+}
+.gcard.poster .meta{position:absolute;inset:auto 0 0 0;display:block;padding:8px 10px 10px}
+.gcard.poster .meta b{
+  display:block;font-size:13.5px;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)
+}
+.gcard.poster .meta p{
+  font-size:11px;line-height:1.45;color:rgba(255,255,255,.9);margin-top:3px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden
+}
+.gcard.poster .cp{
+  position:absolute;top:8px;inset-inline-end:8px;
+  background:rgba(14,9,4,.55);border:1px solid rgba(255,255,255,.3);color:#fff;
+  border-radius:99px;padding:4px 9px;font-size:11px;font-weight:700
+}
+.gcard.poster:active{transform:scale(.985)}
+
+/* ---------- player / overlay ---------- */
+.overlay{
+  position:fixed;inset:0;z-index:60;display:none;
+  background:#241a12;flex-direction:column
+}
+.overlay.on{display:flex}
+.obar{
+  display:flex;align-items:center;gap:8px;padding:9px 12px;
+  background:rgba(0,0,0,.28);color:#fbeed3;flex:0 0 auto
+}
+.obar .t{min-width:0;flex:1}
+.obar .t b{display:block;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.obar .t span{display:block;font-size:11px;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconbtn{
+  width:38px;height:38px;flex:0 0 auto;border-radius:11px;display:grid;place-items:center;
+  background:rgba(255,255,255,.12);color:#fbeed3;font-size:16px
+}
+.iconbtn:active{background:rgba(255,255,255,.22)}
+.iconbtn.off{opacity:.45}
+.top .iconbtn.hdr{width:34px;height:34px;background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow);font-size:15px;order:-1}
+.top .iconbtn.hdr:active{background:#fff8e6}
+.stage{position:relative;flex:1;min-height:0;background:#1a130d}
+.stage canvas{width:100%;height:100%;touch-action:none}
+.endcard{
+  position:absolute;inset:0;display:none;place-items:center;padding:16px;
+  background:rgba(26,19,13,.82);backdrop-filter:blur(3px)
+}
+.endcard.on{display:grid}
+.endcard .box{
+  width:100%;max-width:330px;background:var(--paper2);border-radius:20px;padding:18px;text-align:center;
+  box-shadow:var(--shadow-lg)
+}
+.endcard h3{font-size:19px;margin-bottom:4px}
+.endcard .score{font-size:34px;font-weight:800;color:#7a4b13;line-height:1.2;margin:6px 0 2px}
+.endcard .line{font-size:13px;color:var(--ink2);margin-bottom:14px}
+.endcard .row{display:grid;gap:8px}
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  padding:12px;border-radius:13px;font-size:14px;font-weight:700;
+  background:#fff;border:1.5px solid var(--line);color:var(--ink)
+}
+.btn.primary{background:#3a2a1c;border-color:#3a2a1c;color:#fbeed3}
+.btn.gold{background:#f7e6c6;border-color:#e0c48e;color:#6b4310}
+.sharebar{
+  display:none;flex-wrap:wrap;gap:8px;align-items:center;
+  background:#fff8e6;border:1px solid #e8d3a6;border-radius:14px;padding:10px;margin-top:10px
+}
+.sharebar.on{display:flex}
+.sharebar input{
+  flex:1;min-width:0;padding:9px 11px;border-radius:10px;border:1px solid var(--line);
+  background:#fff;font-size:12px;direction:ltr;color:var(--ink2)
+}
+
+/* ---------- misc ---------- */
+.note{
+  background:#fff;border:1px dashed #d9c4a1;border-radius:14px;padding:12px 13px;font-size:12.5px;
+  color:var(--ink2);line-height:1.7
+}
+.note b{color:var(--ink)}
+footer{
+  margin-top:22px;padding:20px 14px 30px;border-top:1px solid var(--line);
+  text-align:center;font-size:12px;color:var(--ink2)
+}
+footer .mk{font-weight:700;color:var(--ink);font-size:13px}
+.toast{
+  position:fixed;inset-inline:0;bottom:22px;z-index:90;display:flex;justify-content:center;
+  pointer-events:none;opacity:0;transition:opacity .22s ease
+}
+.toast.on{opacity:1}
+.toast span{
+  background:#2e2118;color:#fbeed3;border-radius:999px;padding:9px 16px;font-size:13px;
+  box-shadow:var(--shadow-lg)
+}
+@media (max-width:430px){
+  .top nav a:last-child{display:none}
+  .brand b{font-size:13.5px}
+  .top nav{font-size:12.5px}
+}
+@media (min-width:640px){
+  .grid-types{grid-template-columns:repeat(4,1fr)}
+  .grid-themes{grid-template-columns:repeat(6,1fr)}
+  .cards{grid-template-columns:repeat(3,1fr)}
+  .ideas{grid-template-columns:1fr 1fr}
+  .top{padding:12px 22px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---- كروت ألعابي في الأركيد ---- */
+.mmeta{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--ink2);padding:0 2px 2px}
+.mmeta .dot2{width:8px;height:8px;border-radius:50%;flex:0 0 auto;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.mmeta .cp2{margin-inline-start:auto;font-size:10.5px;font-weight:700;color:#7a4b13;background:#fff8e6;border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+/* ---- حقوق في صفحة اللعب ---- */
+.credit{position:fixed;inset-inline-start:10px;bottom:10px;z-index:5;font-size:10.5px;color:rgba(255,255,255,.62);
+  background:rgba(0,0,0,.28);padding:3px 9px;border-radius:999px;pointer-events:none;backdrop-filter:blur(2px)}
+
+</style>
+<style>body{height:100vh;display:flex;flex-direction:column;overflow:hidden;background:#241a12}</style>
+</head>
+<body>
+
+<div class="obar">
+  <a class="iconbtn" href="../arcade.html" aria-label="الأركيد">←</a>
+  <div class="t"><b id="ovName">لعبة</b><span id="ovGoal"></span></div>
+  <button class="iconbtn" data-mute type="button" aria-label="الصوت">♪</button>
+    <button class="iconbtn" id="ovPause" type="button" aria-label="وقف">⏸</button>
+</div>
+
+<div class="credit">© جمال أيمن ٢٠٢٦</div>
+<div class="stage" id="stage">
+  <canvas id="cv" aria-label="شاشة اللعبة"></canvas>
+
+  <div class="endcard" id="endcard">
+    <div class="box">
+      <h3 id="endTitle">خلصت الجولة</h3>
+      <div class="score" id="endScore">0</div>
+      <p class="line" id="endLine"></p>
+      <div class="row">
+        <button class="btn primary" id="againBtn" type="button">العب تاني</button>
+        <button class="btn gold" id="endCopy" type="button">انسخ لينك اللعبة</button>
+        <button class="btn" id="endSave" type="button">احفظها في الأركيد</button>
+        <a class="btn" href="../index.html">اعمل لعبتك انت</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="endcard" id="emptyCard" hidden>
+    <div class="box">
+      <h3>مفيش لعبة في اللينك</h3>
+      <p class="line">اللينك ناقص أو قديم. تقدر تعمل لعبة جديدة من الاستوديو في أقل من دقيقة.</p>
+      <div class="row">
+        <a class="btn primary" href="../index.html">افتح الاستوديو</a>
+        <a class="btn" href="../arcade.html">الأركيد</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span></span></div>
+
+<script>
+/* استوديو جمال — صوت بالكود (WebAudio، من غير أي ملف) */
+(function (g) {
+  'use strict';
+  var ctx = null, muted = false, musicOn = false, musicTimer = null, step = 0, master = null;
+  try { muted = localStorage.getItem('sg:mute') === '1'; } catch (e) {}
+
+  function AC() {
+    if (!ctx) {
+      var A = g.AudioContext || g.webkitAudioContext;
+      if (!A) return null;
+      try { ctx = new A(); } catch (e) { return null; }
+      master = ctx.createGain();
+      master.gain.value = 0.5;
+      master.connect(ctx.destination);
+    }
+    if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+    return ctx;
+  }
+  function note(freq, dur, type, vol, delay) {
+    if (muted) return;
+    var c = AC(); if (!c) return;
+    var t0 = c.currentTime + (delay || 0);
+    var o = c.createOscillator(), gn = c.createGain();
+    o.type = type || 'triangle';
+    o.frequency.setValueAtTime(freq, t0);
+    gn.gain.setValueAtTime(0.0001, t0);
+    gn.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol || 0.12), t0 + 0.012);
+    gn.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(gn); gn.connect(master);
+    o.start(t0); o.stop(t0 + dur + 0.03);
+  }
+  function slide(f1, f2, dur, type, vol) {
+    if (muted) return;
+    var c = AC(); if (!c) return;
+    var t0 = c.currentTime;
+    var o = c.createOscillator(), gn = c.createGain();
+    o.type = type || 'square';
+    o.frequency.setValueAtTime(f1, t0);
+    o.frequency.exponentialRampToValueAtTime(Math.max(40, f2), t0 + dur);
+    gn.gain.setValueAtTime(vol || 0.09, t0);
+    gn.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(gn); gn.connect(master);
+    o.start(t0); o.stop(t0 + dur + 0.02);
+  }
+
+  /* لوب موسيقى: مقام حجاز + بيس + إيقاع خفيف */
+  var HIJAZ = [0, 1, 4, 5, 7, 8, 11, 12, 11, 8, 7, 5, 4, 1, 0, 7];
+  var ROOT = 196; /* G3 */
+  var STEP = 0;
+  function stepMs() { return 250; }
+  function freq(semi) { return ROOT * Math.pow(2, semi / 12); }
+  function tick() {
+    if (muted) return;
+    var i = STEP % HIJAZ.length;
+    var semi = HIJAZ[i];
+    /* ميلودي */
+    note(freq(semi), 0.34, 'triangle', 0.042);
+    /* بيس كل ٤ خطوات */
+    if (i % 4 === 0) note(freq(HIJAZ[0]) / 2, 0.55, 'sine', 0.05);
+    /* طبقة عالية خفيفة كل ٨ خطوات */
+    if (i % 8 === 4) note(freq(semi + 12), 0.26, 'sine', 0.022);
+    /* إيقاع: تكّة خفيفة على الوترات */
+    if (i % 2 === 1) {
+      var c = AC();
+      if (c && !muted) {
+        var t0 = c.currentTime;
+        var o = c.createOscillator(), gn = c.createGain();
+        o.type = 'square'; o.frequency.setValueAtTime(1800, t0);
+        gn.gain.setValueAtTime(0.012, t0);
+        gn.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.05);
+        o.connect(gn); gn.connect(master);
+        o.start(t0); o.stop(t0 + 0.06);
+      }
+    }
+    STEP++;
+  }
+
+  var SFX = {
+    init: function () { AC(); },
+    click: function () { slide(420, 300, 0.06, 'square', 0.05); },
+    jump: function () { slide(330, 620, 0.13, 'triangle', 0.08); },
+    coin: function () { note(880, 0.09, 'square', 0.06); note(1180, 0.10, 'square', 0.05, 0.07); },
+    hit: function () { slide(200, 70, 0.22, 'sawtooth', 0.1); },
+    catch: function () { note(660, 0.08, 'triangle', 0.07); note(990, 0.09, 'triangle', 0.06, 0.06); },
+    bounce: function () { slide(260, 420, 0.08, 'sine', 0.05); },
+    win: function () {
+      note(523, 0.13, 'triangle', 0.1); note(659, 0.13, 'triangle', 0.1, 0.12);
+      note(784, 0.13, 'triangle', 0.1, 0.24); note(1046, 0.30, 'triangle', 0.1, 0.36);
+    },
+    fail: function () {
+      note(392, 0.16, 'sawtooth', 0.07); note(311, 0.18, 'sawtooth', 0.07, 0.14);
+      note(233, 0.34, 'sawtooth', 0.07, 0.30);
+    },
+    music: function (on) {
+      if (on && !musicTimer && !muted) { STEP = 0; musicTimer = setInterval(tick, stepMs()); musicOn = true; }
+      if (!on && musicTimer) { clearInterval(musicTimer); musicTimer = null; musicOn = false; }
+    },
+    isMuted: function () { return muted; },
+    setMuted: function (v) {
+      muted = !!v;
+      try { localStorage.setItem('sg:mute', muted ? '1' : '0'); } catch (e) {}
+      if (muted) { this.music(false); }
+      return muted;
+    },
+    toggle: function () { return this.setMuted(!muted); }
+  };
+
+  /* نقرة أي زرار = صوت، وأول لمسة بتفتح الصوت */
+  function wake() { AC(); }
+  document.addEventListener('pointerdown', wake, { passive: true });
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('button, .btn, .gcard, .idea, .tcard, .thcard') : null;
+    if (t) SFX.click();
+  }, true);
+
+  SFX.bind = function () {
+    var els = document.querySelectorAll('[data-mute]');
+    function paint() {
+      for (var i = 0; i < els.length; i++) {
+        els[i].classList.toggle('off', muted);
+        els[i].setAttribute('aria-pressed', muted ? 'false' : 'true');
+        els[i].setAttribute('title', muted ? 'الصوت مقفول' : 'الصوت شغال');
+      }
+    }
+    for (var i = 0; i < els.length; i++) {
+      els[i].addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        SFX.toggle(); paint();
+      });
+    }
+    paint();
+  };
+
+  g.SFX = SFX;
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+/* استوديو جمال — طبقات الخلفية، الجزيئات، والظلال (كلها بالكود) */
+(function (g) {
+  'use strict';
+
+  /* مستطيل مدوّر: يضيف المسار بس، اللي بينده يعمل beginPath/fill */
+  function rrect(x, ax, ay, aw, ah, ar) {
+    ar = Math.min(ar, aw / 2, ah / 2);
+    x.moveTo(ax + ar, ay);
+    x.arcTo(ax + aw, ay, ax + aw, ay + ah, ar);
+    x.arcTo(ax + aw, ay + ah, ax, ay + ah, ar);
+    x.arcTo(ax, ay + ah, ax, ay, ar);
+    x.arcTo(ax, ay, ax + aw, ay, ar);
+    x.closePath();
+  }
+
+  function cv(W, H, dpr) {
+    var c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(W * dpr));
+    c.height = Math.max(1, Math.round(H * dpr));
+    var x = c.getContext('2d');
+    x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { c: c, x: x };
+  }
+  function hill(x, W, H, base, amp, cycles, color, alpha, phase) {
+    x.globalAlpha = alpha; x.fillStyle = color;
+    x.beginPath(); x.moveTo(-2, H);
+    for (var px = -2; px <= W + 2; px += 4) {
+      x.lineTo(px, base + Math.sin((px / W) * Math.PI * 2 * (cycles || 2) + (phase || 0)) * amp);
+    }
+    x.lineTo(W + 2, H); x.closePath(); x.fill();
+    x.globalAlpha = 1;
+  }
+
+  /* ثلاث طبقات لكل طابع، بتتحرك بسرعات مختلفة */
+  function makeLayers(th, W, H, dpr) {
+    var L = [], i, k, x, p;
+
+    /* ---- طبقة بعيدة ---- */
+    var far = cv(W, H, dpr); x = far.x;
+    if (th.pattern === 'stars') {
+      for (i = 0; i < 60; i++) {
+        p = { x: Math.random() * W, y: Math.random() * H * 0.7 };
+        x.globalAlpha = 0.25 + Math.random() * 0.7;
+        x.fillStyle = '#fff';
+        x.beginPath(); x.arc(p.x, p.y, Math.random() * 1.4 + 0.5, 0, 7); x.fill();
+      }
+      x.globalAlpha = 1;
+      x.fillStyle = th.accent;
+      x.beginPath(); x.arc(W * 0.8, H * 0.13, Math.min(W, H) * 0.06, 0, 7); x.fill();
+      x.globalAlpha = 0.35; x.fillStyle = th.accent;
+      x.beginPath(); x.arc(W * 0.8, H * 0.13, Math.min(W, H) * 0.1, 0, 7); x.fill();
+      x.globalAlpha = 1;
+    } else if (th.pattern === 'dunes') {
+      /* السحاب الأول (تحت الشمس) — مستطيلات مدوّرة متفاوتة، وبعيدة عن قرص الشمس */
+      var CL = [[0.10, 0.12, 0.115], [0.40, 0.215, 0.082], [0.205, 0.335, 0.072], [0.545, 0.30, 0.058], [0.055, 0.445, 0.05]];
+      x.fillStyle = '#fff';
+      for (i = 0; i < CL.length; i++) {
+        var ccx = W * CL[i][0], ccy = H * CL[i][1], cw2 = W * CL[i][2];
+        if (Math.abs(ccx - W * 0.76) < W * 0.23 && Math.abs(ccy - H * 0.16) < H * 0.14) continue;
+        x.globalAlpha = 0.30;
+        x.beginPath();
+        rrect(x, ccx - cw2, ccy, cw2 * 2, cw2 * 0.36, cw2 * 0.17);
+        rrect(x, ccx - cw2 * 0.55, ccy - cw2 * 0.22, cw2 * 1.15, cw2 * 0.3, cw2 * 0.14);
+        x.fill();
+      }
+      x.globalAlpha = 1;
+      x.fillStyle = th.accent; x.globalAlpha = 0.5;
+      x.beginPath(); x.arc(W * 0.76, H * 0.16, Math.min(W, H) * 0.1, 0, 7); x.fill();
+      x.globalAlpha = 0.16;
+      x.beginPath(); x.arc(W * 0.76, H * 0.16, Math.min(W, H) * 0.19, 0, 7); x.fill();
+      x.globalAlpha = 1;
+      x.globalAlpha = 0.5; x.strokeStyle = th.groundDark; x.lineWidth = 1.6;
+      for (i = 0; i < 4; i++) {
+        var bx2 = W * (0.14 + i * 0.13), by2 = H * (0.105 + (i % 3) * 0.055);
+        x.beginPath();
+        x.moveTo(bx2 - 6, by2); x.quadraticCurveTo(bx2 - 3, by2 - 4, bx2, by2);
+        x.quadraticCurveTo(bx2 + 3, by2 - 4, bx2 + 6, by2);
+        x.stroke();
+      }
+      x.globalAlpha = 1;
+      hill(x, W, H, H * 0.56, H * 0.035, 2, th.groundDark, 0.22, 1);
+    } else if (th.pattern === 'palms') {
+      x.fillStyle = '#ffffff'; x.globalAlpha = 0.55;
+      x.beginPath(); x.arc(W * 0.22, H * 0.14, Math.min(W, H) * 0.05, 0, 7); x.fill();
+      x.globalAlpha = 1;
+      hill(x, W, H, H * 0.6, H * 0.03, 1, th.groundDark, 0.2, 2);
+    } else if (th.pattern === 'grid') {
+      x.strokeStyle = 'rgba(26,26,26,.07)'; x.lineWidth = 1;
+      for (i = 18; i < H; i += 24) { x.beginPath(); x.moveTo(0, i); x.lineTo(W, i); x.stroke(); }
+      x.strokeStyle = 'rgba(196,69,42,.18)'; x.lineWidth = 1.5;
+      x.beginPath(); x.moveTo(W * 0.1, 0); x.lineTo(W * 0.1, H); x.stroke();
+    } else if (th.pattern === 'waves') {
+      for (i = 0; i < 3; i++) {
+        x.strokeStyle = 'rgba(255,255,255,.45)'; x.lineWidth = 2;
+        x.beginPath();
+        for (k = 0; k <= W; k += 8) {
+          var wy = H * (0.22 + i * 0.1) + Math.sin(k / 52 + i) * 8;
+          k ? x.lineTo(k, wy) : x.moveTo(k, wy);
+        }
+        x.stroke();
+      }
+    } else {
+      for (i = 0; i < 22; i++) {
+        x.globalAlpha = 0.5; x.fillStyle = '#fff';
+        x.beginPath();
+        x.ellipse(Math.random() * W, Math.random() * H * 0.8, 3, 1.8, Math.random() * 3, 0, 7);
+        x.fill();
+      }
+      x.globalAlpha = 1;
+    }
+    L.push(far.c);
+
+    /* ---- طبقة متوسطة ---- */
+    var mid = cv(W, H, dpr); x = mid.x;
+    if (th.pattern === 'night') {
+      x.fillStyle = th.groundDark;
+      for (i = 0; i < 9; i++) {
+        var bw = 18 + Math.random() * 26, bh = H * (0.08 + Math.random() * 0.12);
+        var bx = (i / 9) * W + Math.random() * 10;
+        x.fillRect(bx, H * 0.78 - bh, bw, bh);
+        x.fillStyle = 'rgba(255,233,59,.5)';
+        for (k = 0; k < 4; k++) if (Math.random() < 0.7) x.fillRect(bx + 3 + (k % 2) * 8, H * 0.78 - bh + 5 + Math.floor(k / 2) * 9, 3, 4);
+        x.fillStyle = th.groundDark;
+      }
+    } else if (th.pattern === 'palms') {
+      for (i = 0; i < 6; i++) {
+        var px2 = (i + 0.5) * (W / 6), ph = H * (0.1 + Math.random() * 0.05), by = H * 0.82;
+        x.strokeStyle = th.groundDark; x.globalAlpha = 0.75; x.lineWidth = 2.5;
+        x.beginPath(); x.moveTo(px2, by); x.quadraticCurveTo(px2 + 4, by - ph * 0.6, px2 + 2, by - ph); x.stroke();
+        x.fillStyle = th.groundDark;
+        for (k = -2; k <= 2; k++) {
+          x.beginPath(); x.ellipse(px2 + 2, by - ph, 13, 3.6, k * 0.55, 0, 7); x.fill();
+        }
+      }
+      x.globalAlpha = 1;
+    } else if (th.pattern === 'dunes') {
+      hill(x, W, H, H * 0.7, H * 0.05, 2, th.groundDark, 0.3, 3);
+    } else if (th.pattern === 'grid') {
+      for (i = 0; i < 5; i++) {
+        x.globalAlpha = 0.07; x.fillStyle = '#1a1a1a';
+        x.beginPath();
+        x.ellipse(Math.random() * W, Math.random() * H * 0.7, 14 + Math.random() * 22, 10 + Math.random() * 14, Math.random(), 0, 7);
+        x.fill();
+      }
+      x.globalAlpha = 1;
+    } else if (th.pattern === 'waves') {
+      hill(x, W, H, H * 0.74, H * 0.04, 3, th.groundDark, 0.28, 1);
+    } else {
+      for (i = 0; i < 5; i++) {
+        x.globalAlpha = 0.12; x.fillStyle = th.danger;
+        x.beginPath();
+        x.ellipse(Math.random() * W, Math.random() * H * 0.75, 18, 8, 0, 0, 7);
+        x.fill();
+      }
+      x.globalAlpha = 1;
+    }
+    L.push(mid.c);
+
+    /* ---- طبقة قريبة ---- */
+    var near = cv(W, H, dpr); x = near.x;
+    if (th.pattern === 'dunes' || th.pattern === 'paper') {
+      x.fillStyle = 'rgba(0,0,0,.05)';
+      for (i = 0; i < 26; i++) {
+        x.beginPath(); x.ellipse(Math.random() * W, H * (0.8 + Math.random() * 0.18), 2 + Math.random() * 4, 1 + Math.random(), 0, 0, 7); x.fill();
+      }
+    } else if (th.pattern === 'oasis') {
+      x.strokeStyle = th.groundDark; x.globalAlpha = 0.5; x.lineWidth = 1.5;
+      for (i = 0; i < 40; i++) {
+        var gx = Math.random() * W, gy2 = H * (0.83 + Math.random() * 0.15);
+        x.beginPath(); x.moveTo(gx, gy2); x.lineTo(gx + 1.5, gy2 - 5 - Math.random() * 4); x.stroke();
+      }
+      x.globalAlpha = 1;
+    } else if (th.pattern === 'sea' || th.pattern === 'sakura') {
+      x.fillStyle = 'rgba(255,255,255,.5)';
+      for (i = 0; i < 18; i++) {
+        x.beginPath(); x.arc(Math.random() * W, H * (0.8 + Math.random() * 0.2), 1 + Math.random() * 2, 0, 7); x.fill();
+      }
+    } else {
+      x.fillStyle = 'rgba(255,255,255,.18)';
+      for (i = 0; i < 22; i++) x.fillRect(Math.random() * W, H * (0.8 + Math.random() * 0.2), 2, 2);
+    }
+    L.push(near.c);
+    return L;
+  }
+
+  /* ---- جزيئات ---- */
+  var P = [];
+  function burst(x, y, color, n, opt) {
+    opt = opt || {};
+    n = n || 8;
+    for (var i = 0; i < n; i++) {
+      var a = opt.angle != null ? opt.angle + (Math.random() - 0.5) * (opt.spread || 1.6) : Math.random() * 6.28;
+      var sp = (opt.speed || 90) * (0.4 + Math.random());
+      P.push({
+        x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (opt.lift || 0),
+        life: opt.life || 0.5, t: 0, r: opt.r || (1.6 + Math.random() * 2.4),
+        color: color, grav: opt.grav == null ? 220 : opt.grav
+      });
+    }
+    if (P.length > 240) P.splice(0, P.length - 240);
+  }
+  function update(dt) {
+    for (var i = P.length - 1; i >= 0; i--) {
+      var p = P[i];
+      p.t += dt;
+      if (p.t >= p.life) { P.splice(i, 1); continue; }
+      p.vy += p.grav * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+    }
+  }
+  function drawP(ctx) {
+    for (var i = 0; i < P.length; i++) {
+      var p = P[i], k = 1 - p.t / p.life;
+      ctx.globalAlpha = Math.max(0, k * 0.9);
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.5 + k * 0.7), 0, 7); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  function clear() { P.length = 0; }
+
+  /* ---- شريط نص مقروء فوق أي حاجة ---- */
+  function textPill(ctx, text, cx, y, S, th, size) {
+    size = size || 13;
+    ctx.save();
+    ctx.font = '700 ' + Math.round(size * S) + 'px "Noto Kufi Arabic",Tahoma,Arial';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    var w = ctx.measureText(text).width + 20 * S, h = 26 * S;
+    ctx.fillStyle = 'rgba(0,0,0,.42)';
+    var x = cx - w / 2, yy = y - h / 2, r = h / 2;
+    ctx.beginPath();
+    ctx.moveTo(x + r, yy);
+    ctx.arcTo(x + w, yy, x + w, yy + h, r);
+    ctx.arcTo(x + w, yy + h, x, yy + h, r);
+    ctx.arcTo(x, yy + h, x, yy, r);
+    ctx.arcTo(x, yy, x + w, yy, r);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.fillText(text, cx, y + 1);
+    ctx.restore();
+  }
+
+  /* ---- ظل تحت الشخصية ---- */
+  function shadow(ctx, x, y, rw, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha == null ? 0.22 : alpha;
+    ctx.fillStyle = '#000';
+    ctx.beginPath(); ctx.ellipse(x, y, rw, rw * 0.32, 0, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+
+  g.FX = {
+    makeLayers: makeLayers,
+    drawLayers: function (ctx, L, W, H, offX, offY) {
+      var sp = [0.18, 0.42, 0.75];
+      for (var i = 0; i < L.length; i++) {
+        var ox = -((offX * sp[i]) % W);
+        var oy = -((offY * sp[i]) % H);
+        ctx.drawImage(L[i], ox, oy, W, H);
+        if (ox !== 0) ctx.drawImage(L[i], ox + W, oy, W, H);
+        if (oy !== 0) ctx.drawImage(L[i], ox, oy + H, W, H);
+      }
+    },
+    burst: burst, update: update, draw: drawP, clear: clear, shadow: shadow, textPill: textPill
+  };
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+/* استوديو جمال — الكتالوج: أنواع اللعب، الطوابِع، الأفكار، ألعاب الأركيد */
+(function (g) {
+  'use strict';
+
+  /* ---------- الطوابِع (أشكال وألوان) ---------- */
+  var THEMES = {
+
+    desert: {
+      name: 'غروب الصحراء', short: 'صحراء',
+      sky: ['#fbe3b8', '#eda36a'], ground: '#c98a3e', groundDark: '#a26a2b',
+      ink: '#3b2b1c', accent: '#ffd94a', danger: '#c2452a', hero: '#3b2b1c',
+      pattern: 'dunes'
+    },
+    night: {
+      name: 'ليل المدينة', short: 'ليل',
+      sky: ['#171424', '#2b2f4a'], ground: '#3a3550', groundDark: '#262236',
+      ink: '#f2eee6', accent: '#ffe93b', danger: '#e4572e', hero: '#f2eee6',
+      pattern: 'stars'
+    },
+    oasis: {
+      name: 'واحة النخل', short: 'واحة',
+      sky: ['#e2f1e5', '#a9d8b5'], ground: '#2f6b3a', groundDark: '#1f4a28',
+      ink: '#0f380f', accent: '#c9a227', danger: '#b9452c', hero: '#0f380f',
+      pattern: 'palms'
+    },
+    paper: {
+      name: 'ورق وحبر', short: 'ورق',
+      sky: ['#f8f0dd', '#efe2c6'], ground: '#1a1a1a', groundDark: '#1a1a1a',
+      ink: '#1a1a1a', accent: '#e4572e', danger: '#2e5c8a', hero: '#1a1a1a',
+      pattern: 'grid'
+    },
+    sea: {
+      name: 'بحر الغرقى', short: 'بحر',
+      sky: ['#e6f4f7', '#9fd0e0'], ground: '#2e5c8a', groundDark: '#1d3f60',
+      ink: '#12303f', accent: '#f2c14e', danger: '#d1495b', hero: '#12303f',
+      pattern: 'waves'
+    },
+    sakura: {
+      name: 'سماء الساكورا', short: 'ساكورا',
+      sky: ['#fde8ee', '#f3c3d3'], ground: '#8a5a6a', groundDark: '#6b4352',
+      ink: '#4a2b3a', accent: '#ffffff', danger: '#c2185b', hero: '#4a2b3a',
+      pattern: 'petals'
+    },
+
+/* ---- طوابِع من مكتبة الستايلات ---- */
+    brushland: { name: 'Brushland', short: 'مرج', sky: ['#CCDCB8', '#a2c8ba'], ground: '#578a8e', groundDark: '#3d6163', ink: '#0d0c0b', accent: '#193539', danger: '#c2452a', hero: '#0d0c0b', pattern: 'palms' },
+    soundoffury: { name: 'The Sound of Fury', short: 'صمت', sky: ['#14100F', '#624d3e'], ground: '#5c483a', groundDark: '#403229', ink: '#f4eadd', accent: '#E8A33C', danger: '#c2452a', hero: '#f4eadd', pattern: 'dunes' },
+    ink: { name: 'ميدان الحبر', short: 'حبر', sky: ['#EDE7DA', '#dbdbcf'], ground: '#818583', groundDark: '#5a5d5c', ink: '#0d0c0b', accent: '#3a311e', danger: '#c2452a', hero: '#0d0c0b', pattern: 'dunes' },
+    noir: { name: 'strutf-noir', short: 'نوار', sky: ['#08080C', '#13131c'], ground: '#12121a', groundDark: '#0d0d12', ink: '#D7FF3B', accent: '#D7FF3B', danger: '#c2452a', hero: '#D7FF3B', pattern: 'stars' },
+    fishing: { name: 'لعبة الصيد', short: 'مرفأ', sky: ['#EAF6EF', '#9be2d0'], ground: '#5b977b', groundDark: '#406a56', ink: '#110f0c', accent: '#1b3a32', danger: '#c2452a', hero: '#110f0c', pattern: 'waves' },
+    animecel: { name: 'أنمي cel', short: 'أنمي', sky: ['#FFE9B0', '#ffd094'], ground: '#a67c65', groundDark: '#745747', ink: '#0d0c0b', accent: '#3d2d20', danger: '#c2452a', hero: '#0d0c0b', pattern: 'dunes' },
+    pixel: { name: 'بكسل آرت', short: 'بكسل', sky: ['#C84C0C', '#508305'], ground: '#5a7f05', groundDark: '#3f5904', ink: '#fdf8f0', accent: '#FCD800', danger: '#c2452a', hero: '#fdf8f0', pattern: 'dunes' },
+    flat: { name: 'فيكتور مسطّح', short: 'مسطّح', sky: ['#F5F0E6', '#86d7d0'], ground: '#2192a5', groundDark: '#176674', ink: '#0d0c0b', accent: '#3d310b', danger: '#c2452a', hero: '#0d0c0b', pattern: 'dunes' },
+    neon: { name: 'سايبربنك نيون', short: 'نيون', sky: ['#0A0616', '#9d1e5a'], ground: '#911c55', groundDark: '#66143c', ink: '#ffef77', accent: '#FFE93B', danger: '#c2452a', hero: '#ffef77', pattern: 'stars' },
+    gouache: { name: 'جوانش / ألوان مائية', short: 'جوانش', sky: ['#F2E8D5', '#c0ccc2'], ground: '#809f94', groundDark: '#5a6f68', ink: '#11110f', accent: '#52432d', danger: '#c2452a', hero: '#11110f', pattern: 'dunes' },
+    steampunk: { name: 'ستيم بنك', short: 'بخار', sky: ['#3A2A1E', '#46655c'], ground: '#456057', groundDark: '#30433d', ink: '#fdf7eb', accent: '#d0af79', danger: '#c2452a', hero: '#fdf7eb', pattern: 'dunes' },
+    crayon: { name: 'كرايون أطفال', short: 'كرايون', sky: ['#FFFDF5', '#bfdeb0'], ground: '#67834f', groundDark: '#485c37', ink: '#0d0c0b', accent: '#322610', danger: '#c2452a', hero: '#0d0c0b', pattern: 'dunes' },
+    witchbrook: { name: 'Witchbrook شتاء', short: 'شتا', sky: ['#342B31', '#7a7a86'], ground: '#74747f', groundDark: '#515159', ink: '#fdf8f0', accent: '#f4d8a6', danger: '#c2452a', hero: '#fdf8f0', pattern: 'palms' },
+    flatnight: { name: 'فيكتور ليلي', short: 'ليل مسطّح', sky: ['#071229', '#5f3e31'], ground: '#583a31', groundDark: '#3e2922', ink: '#F1F4F4', accent: '#cc9062', danger: '#c2452a', hero: '#F1F4F4', pattern: 'stars' },
+    clay: { name: 'Claymation', short: 'طين', sky: ['#3A2E2A', '#63705b'], ground: '#5f6a57', groundDark: '#424a3d', ink: '#fff8f0', accent: '#FFE9C9', danger: '#c2452a', hero: '#fff8f0', pattern: 'dunes' },
+    festival: { name: 'بوستر مهرجان سينما', short: 'مهرجان', sky: ['#1A1030', '#822640'], ground: '#7a243e', groundDark: '#55192b', ink: '#F2E6C8', accent: '#D9B24C', danger: '#c2452a', hero: '#F2E6C8', pattern: 'dunes' },
+    gameboy: { name: 'Game Boy', short: 'جيم بوي', sky: ['#0F380F', '#597e0f'], ground: '#53780f', groundDark: '#3a540a', ink: '#fdf8f0', accent: '#c8d875', danger: '#c2452a', hero: '#fdf8f0', pattern: 'dunes' },
+    cine50: { name: 'بوستر سينما مصري', short: 'سينما', sky: ['#2A2018', '#893626'], ground: '#813425', groundDark: '#5a241a', ink: '#f4ead8', accent: '#E8B23C', danger: '#c2452a', hero: '#f4ead8', pattern: 'stars' },
+    egypt: { name: 'مصري قديم', short: 'مصر', sky: ['#241C14', '#875e2d'], ground: '#7f582b', groundDark: '#593e1e', ink: '#fdf7ec', accent: '#e0b361', danger: '#c2452a', hero: '#fdf7ec', pattern: 'dunes' },
+    callig: { name: 'بوستر خط حر', short: 'خط', sky: ['#15120E', '#5b5040'], ground: '#554b3c', groundDark: '#3c342a', ink: '#F3EDE1', accent: '#d68d84', danger: '#c2452a', hero: '#F3EDE1', pattern: 'grid' },
+    album: { name: 'غلاف ألبوم', short: 'ألبوم', sky: ['#F5EFE2', '#eed08f'], ground: '#8d8448', groundDark: '#635c32', ink: '#0d0c0b', accent: '#372c14', danger: '#c2452a', hero: '#0d0c0b', pattern: 'dunes' },
+    ramadan: { name: 'بوستر رمضان', short: 'رمضان', sky: ['#061A14', '#7b6c1f'], ground: '#71651e', groundDark: '#4f4715', ink: '#fdf8f0', accent: '#dbbf6a', danger: '#c2452a', hero: '#fdf8f0', pattern: 'dunes' }
+  };
+
+  /* ---------- أنواع اللعب ---------- */
+  var TYPES = {
+    run: {
+      name: 'جري وقفز', icon: '🏃',
+      line: 'بتجري وتنقّز فوق العوائق',
+      how: 'دوس في أي مكان على الشاشة تنقّز. دوّس مطوّل تنطّ أعلى.'
+    },
+    collect: {
+      name: 'جمع عملات', icon: '🪙',
+      line: 'لمّ اللي بينزل وابعد عن الشرار',
+      how: 'حرّك إيدك يمين وشمال، والشخصية بتتحرك معاك. خد بالك من الشرار.'
+    },
+    dodge: {
+      name: 'تفادي', icon: '🌀',
+      line: 'اتحرك وابعد عن اللي بينزل',
+      how: 'حرّك إيدك يمين وشمال. أول خبطة بتخلص الجولة.'
+    },
+    chase: {
+      name: 'مطاردة', icon: '🐦',
+      line: 'الحق الهدف اللي بيهرب منك',
+      how: 'حرّك إيدك ناحية الهدف لحد ما تلمسه. كل مرة بيهرب أسرع.'
+    },
+    memory: {
+      name: 'ذاكرة', icon: '🃏',
+      line: 'افتكر مكان كل كارت ووصّل الأزواج',
+      how: 'دوس على كرتين. لو زي بعض بيفضلوا مقلوبين، ولو مختلفين بيرجعوا.'
+    },
+    tower: {
+      name: 'تسلّق برج', icon: '🏯',
+      line: 'اطلع فوق برج واقفز على المنصات',
+      how: 'حرّك إيدك يمين وشمال. النطة بتحصل لوحدها لما تنزل على منصة.'
+    },
+    flip: {
+      name: 'اقلب الجاذبية', icon: '🙃',
+      line: 'بلمسة واحدة تمشي على السقف',
+      how: 'دوس تنقّل بين الأرض والسقف. فوّت العوائق من الناحية الصح.'
+    }
+  };
+
+
+  /* ---------- أيقونات مرسومة (SVG) ---------- */
+  var ICONS = {
+    run: '<circle cx="14.5" cy="4.8" r="2.3"/><path d="M12.6 8.4l3.2 1.9.9 4.3-3.1 1.5-2.3 4.1M12.6 8.4L8.4 10.6M13.6 16.1l3.5 3.2"/>',
+    collect: '<ellipse cx="12" cy="6.6" rx="6.2" ry="2.7"/><path d="M5.8 6.6v4.2c0 1.5 2.8 2.7 6.2 2.7s6.2-1.2 6.2-2.7V6.6"/><path d="M5.8 10.8v4.2c0 1.5 2.8 2.7 6.2 2.7s6.2-1.2 6.2-2.7v-4.2"/>',
+    dodge: '<path d="M12 3l7.2 3v6.1c0 4.1-3.1 7.2-7.2 9-4.1-1.8-7.2-4.9-7.2-9V6z"/><path d="M9.2 12.2l2.1 2.1 3.6-4"/>',
+    chase: '<circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="3"/><path d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3"/>',
+    memory: '<rect x="3" y="5" width="7.6" height="10.4" rx="2"/><rect x="13.4" y="8.6" width="7.6" height="10.4" rx="2"/>',
+    tower: '<path d="M6 21V6.4L12 3l6 3.4V21"/><path d="M6 11.6h12M6 16.6h12"/><path d="M9.6 21v-4.4h4.8V21"/>',
+    flip: '<path d="M12 2.6v18.8"/><path d="M7.4 7.6L3.8 12l3.6 4.4M16.6 7.6L20.2 12l-3.6 4.4"/><circle cx="12" cy="12" r="2.2"/>'
+  };
+  function icon(k) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[k] || '') + '</svg>';
+  }
+
+  var TYPE_ORDER = ['run', 'collect', 'dodge', 'chase', 'memory', 'tower', 'flip'];
+  var THEME_ORDER = ['desert', 'night', 'oasis', 'paper', 'sea', 'sakura',
+    'brushland', 'soundoffury', 'ink', 'noir', 'fishing', 'animecel', 'pixel', 'flat', 'neon', 'gouache', 'steampunk', 'crayon', 'witchbrook', 'flatnight', 'clay', 'festival', 'gameboy', 'cine50', 'egypt', 'callig', 'album', 'ramadan'];
+  var DIFFS = [
+    { key: 0, name: 'هادية', mul: 0.82 },
+    { key: 1, name: 'عادية', mul: 1 },
+    { key: 2, name: 'سريعة', mul: 1.22 }
+  ];
+
+
+  /* ---------- أهداف الجولات (التدرّج) ---------- */
+  var GOALS = {
+    run:     { unit: 'م',     base: 80,  step: 60, verb: 'أوصل' },
+    flip:    { unit: 'م',     base: 70,  step: 55, verb: 'أوصل' },
+    collect: { unit: 'عملة',  base: 10,  step: 6,  verb: 'اجمع' },
+    chase:   { unit: 'صيد',   base: 4,   step: 2,  verb: 'الحق' },
+    dodge:   { unit: 'ثانية', base: 15,  step: 8,  verb: 'اعِش' },
+    tower:   { unit: 'م',     base: 120, step: 90, verb: 'اطلع' },
+    memory:  { unit: 'حركة',  base: 20,  step: -2, verb: 'خلّص في' }
+  };
+  function goalOf(t, lv) {
+    var G = GOALS[t] || GOALS.run;
+    return G.base + G.step * Math.max(0, (lv || 1) - 1);
+  }
+  function arDig(s) { return String(s).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function goalText(t, lv) {
+    var G = GOALS[t] || GOALS.run;
+    return arDig(G.verb + ' ' + goalOf(t, lv) + ' ' + G.unit);
+  }
+
+  /* ---------- أفكار جاهزة (دوسة واحدة تفتح الاستوديو) ---------- */
+  var IDEAS = [
+    { line: 'فانوس بيطير في ليل المدينة ويلم نجوم', t: 'collect', th: 'night', n: 'فانوس الليل', d: 1 },
+    { line: 'غزالة بتجري في واحة والغبار وراها', t: 'chase', th: 'oasis', n: 'هرب الغزالة', d: 1 },
+    { line: 'ولد بينطّ فوق حجارة طريق الملح', t: 'run', th: 'desert', n: 'طريق الملح', d: 1 },
+    { line: 'سمكة صغيرة بتفادي شباك الصيادين', t: 'dodge', th: 'sea', n: 'سمكة وشبكة', d: 1 },
+    { line: 'صفحة كلمات بتتقلب وتلاقي أزواجها', t: 'memory', th: 'paper', n: 'صفحة الكلمات', d: 0 },
+    { line: 'قطة بتطلع برج قديم والطوب بيتناثر', t: 'tower', th: 'desert', n: 'قطة البرج', d: 1 },
+    { line: 'عالم مقلوب: تمشي على السقف وتنطّ للحوش', t: 'flip', th: 'night', n: 'العالم المقلوب', d: 1 },
+    { line: 'حصّالة فوانيس في بازار قديم', t: 'collect', th: 'desert', n: 'حصّالة البازار', d: 0 },
+    { line: 'طالب بيهرب من الجرس قبل ما يرن', t: 'chase', th: 'paper', n: 'قبل الجرس', d: 2 },
+    { line: 'شمعة في ليل طويل، خليها شغّالة لأطول وقت', t: 'dodge', th: 'night', n: 'شمعة الليل', d: 2 }
+  ];
+
+  /* ---------- ألعاب الأركيد الجاهزة ---------- */
+  var ARCADE = [
+    { n: 'فوانيس الحوش', t: 'collect', th: 'night', d: 1,
+      g: 'حوش بالليل: لمّ الفوانيس وابعد عن الشرار' },
+    { n: 'طريق الملح', t: 'run', th: 'desert', d: 1,
+      g: 'جري على الملح وقت الغروب، نطّ فوق الحجر' },
+    { n: 'هرب الغزالة', t: 'chase', th: 'oasis', d: 1,
+      g: 'غزالة في الواحة، كل ما تقرب تجري أسرع' },
+    { n: 'برج الطوب', t: 'tower', th: 'desert', d: 1,
+      g: 'اطلع فوق برج الطوب لحد السما' },
+    { n: 'صفحة وذاكرة', t: 'memory', th: 'paper', d: 0,
+      g: 'ستة أزواج على صفحة ورق، افتكر مكانها' },
+    { n: 'مطر الحجر', t: 'dodge', th: 'oasis', d: 1,
+      g: 'حجر بينزل من النخل، اتحرك وعِيش أطول' },
+    { n: 'العالم المقلوب', t: 'flip', th: 'night', d: 1,
+      g: 'الجاذبية بتتقلب: امشي على السقف' }
+  ];
+
+  g.CATALOG = {
+    THEMES: THEMES, TYPES: TYPES, TYPE_ORDER: TYPE_ORDER, THEME_ORDER: THEME_ORDER,
+    DIFFS: DIFFS, IDEAS: IDEAS, ARCADE: ARCADE, ICONS: ICONS, icon: icon, GOALS: GOALS, goalOf: goalOf, goalText: goalText
+  };
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+/* استوديو جمال — قلب المحرك: شاشة، لمس، رسم، نتيجة */
+(function (g) {
+  'use strict';
+  var C = g.CATALOG;
+
+  /* ---------- أدوات ---------- */
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function pick(a) { return a[(Math.random() * a.length) | 0]; }
+  function hit(a, b, pad) {
+    pad = pad || 0;
+    return a.x + pad < b.x + b.w && a.x + a.w - pad > b.x &&
+           a.y + pad < b.y + b.h && a.y + a.h - pad > b.y;
+  }
+  function rr(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  /* ---------- ترميز اللعبة في اللينك ---------- */
+  function b64e(s) {
+    return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function b64d(s) {
+    s = s.replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    return decodeURIComponent(escape(atob(s)));
+  }
+  function encode(cfg) {
+    return b64e(JSON.stringify({ v: 1, t: cfg.t, th: cfg.th, d: cfg.d | 0, n: cfg.n || '', g: cfg.g || '' }));
+  }
+  function decode(str) {
+    try {
+      var o = JSON.parse(b64d(str));
+      if (!o || !o.t || !C.TYPES[o.t]) return null;
+      return { t: o.t, th: C.THEMES[o.th] ? o.th : 'desert', d: o.d | 0, lv: Math.max(1, o.lv | 0 || 1), n: o.n || '', g: o.g || '' };
+    } catch (e) { return null; }
+  }
+  function bestKey(cfg) { return 'sg:best:' + cfg.t + ':' + cfg.th + ':' + (cfg.d | 0); }
+  function getBest(cfg) { try { return parseInt(localStorage.getItem(bestKey(cfg)) || '0', 10) || 0; } catch (e) { return 0; } }
+  function setBest(cfg, v) {
+    var k = bestKey(cfg);
+    try {
+      var old = parseInt(localStorage.getItem(k) || '0', 10) || 0;
+      if (v > old) { localStorage.setItem(k, String(v)); return true; }
+    } catch (e) {}
+    return false;
+  }
+
+  /* ---------- خلفيات ---------- */
+  function makeBg(th, W, H, dpr) {
+    var cv = document.createElement('canvas');
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    var x = cv.getContext('2d');
+    x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var gr = x.createLinearGradient(0, 0, 0, H);
+    gr.addColorStop(0, th.sky[0]); gr.addColorStop(1, th.sky[1]);
+    x.fillStyle = gr; x.fillRect(0, 0, W, H);
+    var glow = x.createRadialGradient(W * 0.78, H * 0.16, 2, W * 0.78, H * 0.16, H * 0.5);
+    glow.addColorStop(0, 'rgba(255,255,255,.22)');
+    glow.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = glow; x.fillRect(0, 0, W, H);
+    return cv;
+  }
+
+  /* ---------- الشخصية ---------- */
+  function drawHero(x, ctx, px, py, s, th, opts) {
+    opts = opts || {};
+    var ink = opts.ink || th.hero, accent = opts.accent || th.accent;
+    var w = s, h = s * 1.15;
+    if (opts.ground != null) {
+      var lift = Math.max(0, (opts.ground - (py + h)) / (s * 3));
+      if (g.FX) g.FX.shadow(ctx, px + w / 2, opts.ground + s * 0.06, w * (0.46 - lift * 0.16), 0.26 - lift * 0.1);
+    }
+    ctx.save();
+    ctx.translate(px + w / 2, py + h);
+    if (opts.rot) ctx.rotate(opts.rot);
+    ctx.scale(opts.sx == null ? 1 : opts.sx, opts.sy == null ? 1 : opts.sy);
+    ctx.translate(0, -h / 2);
+    ctx.fillStyle = ink;
+    rr(ctx, -w / 2, -h / 2 + h * 0.26, w, h * 0.74, w * 0.32); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, -h * 0.16, w * 0.42, 0, 7); ctx.fill();
+    ctx.fillStyle = accent;
+    rr(ctx, -w * 0.34, -h * 0.02, w * 0.68, h * 0.1, 3); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(-w * 0.15, -h * 0.2, w * 0.1, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(w * 0.15, -h * 0.2, w * 0.1, 0, 7); ctx.fill();
+    ctx.fillStyle = ink;
+    ctx.beginPath(); ctx.arc(-w * 0.15 + (opts.look || 0), -h * 0.2, w * 0.045, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(w * 0.15 + (opts.look || 0), -h * 0.2, w * 0.045, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawStar(ctx, cx, cy, r, color, rot) {
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot || 0);
+    ctx.fillStyle = color; ctx.beginPath();
+    for (var i = 0; i < 10; i++) {
+      var rad = i % 2 ? r * 0.45 : r, a = (Math.PI / 5) * i - Math.PI / 2;
+      i ? ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad) : ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+    }
+    ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+
+  /* ---------- المحرك ---------- */
+  function play(canvas, cfg, hooks) {
+    hooks = hooks || {};
+    var th = C.THEMES[cfg.th] || C.THEMES.desert;
+    var lv = Math.max(1, cfg.lv | 0 || 1);
+    var mul = (C.DIFFS[cfg.d] || C.DIFFS[1]).mul * (1 + 0.12 * (lv - 1));
+    var ctx = canvas.getContext('2d');
+    var W = 320, H = 480, dpr = 1, bg = null, S = 1, layers = null, scrollX = 0, scrollY = 0;
+    var st = { t: 0, score: 0, over: false, running: false, paused: false, won: false, lv: lv,
+      goal: cfg.t === 'memory' ? 0 : C.goalOf(cfg.t, lv) };
+    var P = { x: 0.5, y: 0.5, down: false, just: false, downAt: 0, held: 0, moved: false };
+    var raf = 0, last = 0, acc = 0, step = 1 / 60;
+    var api = null, G = null;
+
+    function resize() {
+      var r = canvas.getBoundingClientRect();
+      dpr = Math.min(g.devicePixelRatio || 1, 2);
+      W = Math.max(240, Math.round(r.width));
+      H = Math.max(300, Math.round(r.height));
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      S = Math.min(W, H) / 400;
+      bg = makeBg(th, W, H, dpr);
+      if (g.FX) layers = g.FX.makeLayers(th, W, H, dpr);
+      if (G && G.resize) G.resize(W, H, S);
+    }
+
+    function pos(e) {
+      var r = canvas.getBoundingClientRect();
+      return {
+        x: clamp((e.clientX - r.left) / r.width, 0, 1),
+        y: clamp((e.clientY - r.top) / r.height, 0, 1)
+      };
+    }
+    function onDown(e) {
+      if (st.over || st.paused) return;
+      var p = pos(e);
+      P.x = p.x; P.y = p.y; P.down = true; P.just = true; P.downAt = st.t; P.held = 0;
+      canvas.setPointerCapture && e.pointerId != null && canvas.setPointerCapture(e.pointerId);
+      if (e.cancelable) e.preventDefault();
+      if (G && G.onDown) G.onDown();
+    }
+    function onMove(e) {
+      var p = pos(e);
+      P.x = p.x; P.y = p.y;
+      if (e.cancelable) e.preventDefault();
+    }
+    function onUp(e) {
+      P.down = false; P.just = false;
+      if (G && G.onUp) G.onUp();
+    }
+
+    function frame(ts) {
+      if (!st.running) return;
+      raf = requestAnimationFrame(frame);
+      if (!last) last = ts;
+      var dt = Math.min((ts - last) / 1000, 0.1);
+      last = ts;
+      if (st.paused || st.over) { draw(); return; }
+      acc += dt;
+      var guard = 0;
+      while (acc >= step && guard++ < 6) {
+        acc -= step; st.t += step; P.held = P.down ? st.t - P.downAt : 0;
+        G.step(step);
+        if (g.FX) g.FX.update(step);
+        if (!st.over && G.goalCheck !== false && st.goal > 0 && st.score >= st.goal) { win(); }
+        P.just = false;
+      }
+      draw();
+    }
+
+    function hud() {
+      var GL = C.GOALS[cfg.t] || C.GOALS.run;
+      var now = G.scoreLabel ? G.scoreLabel(st.score) : String(Math.floor(st.score));
+      var nowBare = now.replace(new RegExp('\\s*' + GL.unit + '$'), '');
+      var label = (st.goal > 0 ? nowBare + ' من ' + st.goal + ' ' + GL.unit : now);
+      ctx.save();
+      ctx.font = '700 ' + Math.round(14 * S) + 'px ' + '"Noto Kufi Arabic","Cairo",Tahoma,Arial,sans-serif';
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      var w = ctx.measureText(label).width + 24 * S;
+      ctx.fillStyle = 'rgba(0,0,0,.34)';
+      rr(ctx, W - w - 12 * S, 9 * S, w, 34 * S, 17 * S); ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.fillText(label, W - 24 * S, 27 * S);
+      if (st.lv > 1) {
+        var lt = 'جولة ' + st.lv;
+        ctx.font = '700 ' + Math.round(11 * S) + 'px "Noto Kufi Arabic",Tahoma,Arial';
+        var lw = ctx.measureText(lt).width + 14 * S;
+        ctx.fillStyle = 'rgba(0,0,0,.22)';
+        rr(ctx, W - lw - 12 * S, 44 * S, lw, 20 * S, 10 * S); ctx.fill();
+        ctx.fillStyle = th.ink;
+        ctx.textAlign = 'center';
+        ctx.fillText(lt, W - 12 * S - lw / 2, 55 * S);
+        ctx.textAlign = 'right';
+        ctx.font = '700 ' + Math.round(15 * S) + 'px "Noto Kufi Arabic",Cairo,Tahoma,Arial,sans-serif';
+      }
+      if (G.hud) G.hud(ctx, W, H, S, th);
+      ctx.restore();
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      if (bg) ctx.drawImage(bg, 0, 0, W, H);
+      if (layers && g.FX) g.FX.drawLayers(ctx, layers, W, H, scrollX, scrollY);
+      G.draw(ctx, W, H, S, th);
+      if (g.FX) g.FX.draw(ctx);
+      hud();
+      if (st.paused && !st.over) {
+        ctx.fillStyle = 'rgba(20,14,9,.55)'; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = '700 ' + Math.round(18 * S) + 'px "Noto Kufi Arabic",Tahoma,Arial';
+        ctx.fillText('متوقف · دوس تكمّل', W / 2, H / 2);
+      }
+    }
+
+    function win() {
+      if (st.over) return;
+      st.over = true; st.won = true;
+      var score = Math.floor(st.score);
+      var isNew = setBest(cfg, score);
+      if (g.SFX) g.SFX.win();
+      if (hooks.onWin) hooks.onWin({ score: score, best: Math.max(score, getBest(cfg)), isNew: isNew, lv: st.lv, goal: st.goal, label: G.scoreLabel ? G.scoreLabel(score) : String(score) });
+    }
+    function end() {
+      if (st.over) return;
+      st.over = true;
+      if (g.SFX) g.SFX.fail();
+      var score = Math.floor(st.score);
+      var isNew = setBest(cfg, score);
+      if (hooks.onEnd) hooks.onEnd({ score: score, best: Math.max(score, getBest(cfg)), isNew: isNew, label: G.scoreLabel ? G.scoreLabel(score) : String(score) });
+    }
+
+    function start() {
+      var T = (g.GAMES || {})[cfg.t];
+      if (!T) { if (hooks.onError) hooks.onError('نوع اللعبة غير معروف'); return; }
+      resize();
+      G = T.create({ W: W, H: H, S: S, th: th, mul: mul, st: st, sfx: g.SFX, lv: lv,
+        goal: C.goalOf(cfg.t, lv), fx: g.FX,
+        scroll: function (x, y) { scrollX = x || 0; scrollY = y || 0; }, P: P, end: end, rnd: rnd, clamp: clamp, lerp: lerp, hit: hit, rr: rr, drawHero: drawHero, drawStar: drawStar, pick: pick, cfg: cfg });
+      canvas.addEventListener('pointerdown', onDown);
+      canvas.addEventListener('pointermove', onMove);
+      canvas.addEventListener('pointerup', onUp);
+      canvas.addEventListener('pointercancel', onUp);
+      st.running = true; st.over = false; st.paused = false; st.t = 0; st.score = 0; last = 0; acc = 0;
+      scrollX = 0; scrollY = 0;
+      if (g.FX) g.FX.clear();
+      raf = requestAnimationFrame(frame);
+      if (g.SFX) { g.SFX.init(); g.SFX.music(true); }
+      if (hooks.onStart) hooks.onStart();
+    }
+
+    api = {
+      start: start,
+      stop: function () {
+        st.running = false;
+        if (g.SFX) g.SFX.music(false);
+        cancelAnimationFrame(raf);
+        canvas.removeEventListener('pointerdown', onDown);
+        canvas.removeEventListener('pointermove', onMove);
+        canvas.removeEventListener('pointerup', onUp);
+        canvas.removeEventListener('pointercancel', onUp);
+      },
+      pause: function (v) {
+        st.paused = v !== false; last = 0;
+        if (g.SFX) g.SFX.music(!st.paused && !st.over);
+      },
+      isPaused: function () { return st.paused; },
+      isOver: function () { return st.over; },
+      end: end
+    };
+    g.addEventListener('resize', function () { if (st.running) resize(); });
+    return api;
+  }
+
+
+  /* ---------- كارت الأركيد: كادر حقيقي من اللعب ---------- */
+  function poster(o) {
+    var TY = C.TYPES[o.t], T = C.THEMES[o.th] || C.THEMES.desert;
+    var el = document.createElement('article');
+    el.className = 'gcard poster';
+
+    var a = document.createElement('a');
+    a.className = 'shot';
+    a.href = 'play.html#c=' + encode(o);
+    a.setAttribute('aria-label', o.n + ' · العب');
+
+    var fb = document.createElement('span');
+    fb.className = 'fallback';
+    fb.style.background = 'linear-gradient(180deg,' + T.sky[0] + ',' + T.sky[1] + ')';
+    fb.innerHTML = '<b>' + C.icon(o.t) + '</b>';
+    a.appendChild(fb);
+
+    var img = document.createElement('img');
+    img.alt = '';
+    img.loading = 'lazy'; img.decoding = 'async';
+    img.width = 360; img.height = 640;
+    img.src = (g.FRAMES && g.FRAMES[o.t]) ? g.FRAMES[o.t] : ('arc-' + o.t + '.jpg');
+    img.addEventListener('error', function () { img.className = 'miss'; });
+    a.appendChild(img);
+
+    var veil = document.createElement('span'); veil.className = 'veil'; a.appendChild(veil);
+    var go = document.createElement('span'); go.className = 'go'; go.textContent = '▶ العب'; a.appendChild(go);
+
+    var meta = document.createElement('span'); meta.className = 'meta';
+    var nb = document.createElement('b'); nb.textContent = o.n;
+    var pp = document.createElement('p'); pp.textContent = o.g || TY.line;
+    meta.appendChild(nb); meta.appendChild(pp);
+    a.appendChild(meta);
+    el.appendChild(a);
+
+    var cp = document.createElement('button');
+    cp.type = 'button'; cp.className = 'cp'; cp.textContent = 'لينك';
+    cp.setAttribute('aria-label', 'انسخ لينك ' + o.n);
+    cp.addEventListener('click', function (e) {
+      e.preventDefault();
+      var url = new URL(a.href, location.href).href;
+      function done() { cp.textContent = 'اتنسخ ✓'; setTimeout(function () { cp.textContent = 'لينك'; }, 1600); }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () {});
+      else done();
+    });
+    el.appendChild(cp);
+    return el;
+  }
+
+  g.STUDIO = {
+    play: play, encode: encode, decode: decode, getBest: getBest, poster: poster,
+    gameUrl: function (cfg, base) {
+      return (base || 'play.html') + '#c=' + encode(cfg);
+    }
+  };
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+/* استوديو جمال — أنواع اللعب: جري، مقلوب، جمع، تفادي */
+(function (g) {
+  'use strict';
+  var G = g.GAMES = g.GAMES || {};
+
+  /* ============ ١) جري وقفز ============ */
+  G.run = {
+    create: function (env) {
+      var st = env.st, P = env.P, th = env.th, mul = env.mul;
+      var w = env.W, h = env.H, s = env.S;
+      var gy, pw, ph, px, py, vy = 0, onG = true, coy = 0, obs = [], coins = [], speed = 0, dist = 0, spawn = 1.8, run = 0, bonus = 0, sq = 0, trail = 0;
+
+      function resize(nw, nh, ns) {
+        w = nw; h = nh; s = ns;
+        gy = h * 0.84;
+        pw = Math.min(40 * s, w * 0.15); ph = pw * 1.15;
+        px = w * 0.64;
+        py = gy - ph; onG = true; vy = 0;
+      }
+      resize(w, h, s);
+      speed = 250 * s * mul;
+
+      function spawnOne() {
+        var ow = env.rnd(16, 34) * s, oh = env.rnd(26, 58) * s;
+        obs.push({ x: -ow - 6, y: gy - oh, w: ow, h: oh, tall: oh > 44 * s });
+        if (Math.random() < 0.6) {
+          var n = 3, base = -ow - 40 * s;
+          for (var k = 0; k < n; k++) {
+            coins.push({ x: base - k * 26 * s, y: gy - 52 * s - Math.sin(k / (n - 1) * Math.PI) * 46 * s, r: 9 * s });
+          }
+        }
+      }
+
+      return {
+        resize: resize,
+        onDown: function () {
+          if (onG || coy > 0) { vy = -790 * s; onG = false; coy = 0; sq = 0.18; if (env.sfx) env.sfx.jump(); }
+        },
+        onUp: function () { if (vy < -260 * s) vy *= 0.55; },
+        step: function (dt) {
+          st.t += 0;
+          run += dt;
+          speed = (250 + Math.min(run, 70) * 5.5) * s * mul;
+          dist += speed * dt;
+          st.score = dist / (22 * s) + bonus;
+
+          if (!onG) {
+            vy += 2500 * s * dt;
+            py += vy * dt;
+            if (py >= gy - ph) {
+              py = gy - ph; vy = 0; onG = true; sq = -0.2;
+              if (env.fx) env.fx.burst(px + pw / 2, gy - 2, th.groundDark, 7, { angle: -Math.PI / 2, spread: 2.6, speed: 70, grav: 120, life: 0.45, r: 2.2 * s });
+            }
+          } else { coy = 0.09; }
+          if (!onG && coy > 0) coy -= dt;
+          if (P.down && vy < -260 * s) vy *= 0.985;
+
+          sq -= sq * Math.min(1, dt * 9);
+          trail += dt;
+          if (trail > 0.09 && env.fx) { trail = 0; env.fx.burst(px + pw * 0.15, gy - 4 * s, th.ground, 1, { angle: Math.PI, spread: 0.9, speed: 30, grav: -10, life: 0.35, r: 1.8 * s }); }
+          spawn -= dt;
+          if (spawn <= 0) { spawnOne(); spawn = Math.max(0.62, env.rnd(0.8, 1.3) * (340 * s / speed)); }
+          var me = { x: px, y: py, w: pw, h: ph };
+          for (var i = obs.length - 1; i >= 0; i--) {
+            var o = obs[i];
+            o.x += speed * dt;
+            if (o.x > w + 20) { obs.splice(i, 1); continue; }
+            if (env.hit(me, o, 5 * s)) { if (env.sfx) env.sfx.hit(); env.end(); return; }
+          }
+          for (var c2 = coins.length - 1; c2 >= 0; c2--) {
+            var cn = coins[c2];
+            cn.x += speed * dt;
+            if (cn.x > w + 20) { coins.splice(c2, 1); continue; }
+            if (env.hit(me, { x: cn.x - cn.r, y: cn.y - cn.r, w: cn.r * 2, h: cn.r * 2 })) {
+              coins.splice(c2, 1); bonus += 2; if (env.sfx) env.sfx.coin();
+            }
+          }
+        },
+        draw: function (ctx) {
+          if (env.scroll) env.scroll(dist * 0.35, 0);
+          ctx.fillStyle = th.ground; ctx.fillRect(0, gy, w, h - gy);
+          var grd = ctx.createLinearGradient(0, gy, 0, h);
+          grd.addColorStop(0, 'rgba(0,0,0,.10)'); grd.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = grd; ctx.fillRect(0, gy, w, h - gy);
+          ctx.fillStyle = th.groundDark; ctx.fillRect(0, gy, w, 3 * s);
+          var off = dist % (44 * s);
+          ctx.fillStyle = 'rgba(255,255,255,.35)';
+          for (var d = -44 * s + off; d < w; d += 44 * s) ctx.fillRect(d, gy + 12 * s, 18 * s, 2.5 * s);
+          for (var i = 0; i < obs.length; i++) {
+            var o = obs[i];
+            ctx.fillStyle = th.groundDark;
+            env.rr(ctx, o.x, o.y, o.w, o.h, 5 * s); ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,.18)';
+            env.rr(ctx, o.x + 3 * s, o.y + 3 * s, o.w * 0.4, o.h * 0.3, 3 * s); ctx.fill();
+          }
+          for (var ci = 0; ci < coins.length; ci++) {
+            var c3 = coins[ci];
+            var spin = Math.abs(Math.cos(st.t * 4 + c3.x * 0.02));
+            ctx.save(); ctx.translate(c3.x, c3.y); ctx.scale(0.35 + 0.65 * spin, 1);
+            ctx.fillStyle = th.accent;
+            ctx.beginPath(); ctx.arc(0, 0, c3.r, 0, 7); ctx.fill();
+            ctx.strokeStyle = 'rgba(40,25,10,.45)'; ctx.lineWidth = 1.6 * s; ctx.stroke();
+            ctx.restore();
+            ctx.fillStyle = 'rgba(255,255,255,.6)';
+            ctx.beginPath(); ctx.arc(c3.x - c3.r * 0.3, c3.y - c3.r * 0.3, c3.r * 0.3, 0, 7); ctx.fill();
+          }
+          env.drawHero(0, ctx, px, py, pw, th, { rot: onG ? 0 : Math.min(vy / (2400 * s), 0.25), sx: 1 - sq, sy: 1 + sq, ground: gy });
+        },
+        scoreLabel: function (v) { return Math.floor(v) + ' م'; }
+      };
+    }
+  };
+
+  /* ============ ٢) اقلب الجاذبية ============ */
+  G.flip = {
+    create: function (env) {
+      var st = env.st, P = env.P, th = env.th, mul = env.mul;
+      var w = env.W, h = env.H, s = env.S;
+      var fy, cy, pw, ph, px, py, vy = 0, dir = 1, obs = [], dist = 0, spawn = 1.8, speed = 0, run = 0, flipT = 0, sq = 0;
+
+      function resize(nw, nh, ns) {
+        w = nw; h = nh; s = ns;
+        fy = h * 0.86; cy = h * 0.1;
+        pw = Math.min(32 * s, w * 0.12); ph = pw * 1.15;
+        px = w * 0.66;
+        py = fy - ph; vy = 0;
+      }
+      resize(w, h, s);
+
+      return {
+        resize: resize,
+        onDown: function () {
+          dir = -dir; vy = 0; flipT = 0.18; sq = 0.2; if (env.sfx) env.sfx.jump();
+          if (env.fx) env.fx.burst(px + pw / 2, dir > 0 ? cy : fy, th.accent, 6, { speed: 70, grav: 0, life: 0.4, r: 2 * s });
+        },
+        step: function (dt) {
+          run += dt; flipT = Math.max(0, flipT - dt);
+          speed = (250 + Math.min(run, 70) * 5) * s * mul;
+          dist += speed * dt;
+          st.score = dist / (24 * s);
+
+          vy += 2200 * s * dt * dir;
+          py += vy * dt;
+          sq -= sq * Math.min(1, dt * 9);
+          if (dir > 0 && py > fy - ph) { py = fy - ph; vy = 0; }
+          if (dir < 0 && py < cy) { py = cy; vy = 0; }
+
+          spawn -= dt;
+          if (spawn <= 0) {
+            var fromFloor = Math.random() < 0.5;
+            var ow = env.rnd(22, 40) * s, oh = env.rnd(30, 64) * s;
+            obs.push({ x: -ow - 6, w: ow, h: oh, y: fromFloor ? fy - oh : cy, up: !fromFloor });
+            spawn = Math.max(0.62, env.rnd(0.85, 1.35) * (330 * s / speed));
+          }
+          var me = { x: px, y: py, w: pw, h: ph };
+          for (var i = obs.length - 1; i >= 0; i--) {
+            var o = obs[i];
+            o.x += speed * dt;
+            if (o.x > w + 20) { obs.splice(i, 1); continue; }
+            if (env.hit(me, o, 5 * s)) { if (env.sfx) env.sfx.hit(); env.end(); return; }
+          }
+        },
+        draw: function (ctx) {
+          if (env.scroll) env.scroll(dist * 0.35, 0);
+          ctx.fillStyle = th.ground; ctx.fillRect(0, fy, w, h - fy);
+          var grd2 = ctx.createLinearGradient(0, fy, 0, h);
+          grd2.addColorStop(0, 'rgba(0,0,0,.10)'); grd2.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = grd2; ctx.fillRect(0, fy, w, h - fy);
+          ctx.fillStyle = th.groundDark; ctx.fillRect(0, cy - 3 * s, w, 3 * s);
+          ctx.fillStyle = th.groundDark; ctx.fillRect(0, fy, w, 3 * s);
+          for (var i = 0; i < obs.length; i++) {
+            var o = obs[i];
+            ctx.fillStyle = th.danger;
+            env.rr(ctx, o.x, o.y, o.w, o.h, 5 * s); ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,.22)';
+            env.rr(ctx, o.x + 3 * s, o.y + (o.up ? o.h - 8 * s : 3 * s), o.w * 0.45, 4 * s, 2 * s); ctx.fill();
+          }
+          ctx.globalAlpha = 0.35;
+          ctx.strokeStyle = th.accent; ctx.lineWidth = 1.5 * s;
+          ctx.beginPath(); ctx.moveTo(px + pw / 2, py + ph / 2); ctx.lineTo(px + pw / 2, dir > 0 ? fy : cy); ctx.stroke();
+          ctx.globalAlpha = 1;
+          env.drawHero(0, ctx, px, py, pw, th, { rot: dir > 0 ? 0 : Math.PI, look: 0, sx: 1 - sq, sy: 1 + sq, ground: dir > 0 ? fy : cy });
+        },
+        scoreLabel: function (v) { return Math.floor(v) + ' م'; }
+      };
+    }
+  };
+
+  /* ============ ٣) جمع عملات ============ */
+  G.collect = {
+    create: function (env) {
+      var st = env.st, P = env.P, th = env.th, mul = env.mul;
+      var w = env.W, h = env.H, s = env.S;
+      var pw, ph, px, py, items = [], spawn = 0.4, hearts = 3, flash = 0, timeLeft = 75, got = 0;
+
+      function resize(nw, nh, ns) {
+        w = nw; h = nh; s = ns;
+        pw = Math.min(34 * s, w * 0.14); ph = pw * 1.15;
+        py = h * 0.8;
+        px = px == null ? w / 2 - pw / 2 : Math.min(px, w - pw);
+      }
+      resize(w, h, s);
+
+      return {
+        resize: resize,
+        step: function (dt) {
+          timeLeft -= dt; st.score = got;
+          if (timeLeft <= 0) { env.end(); return; }
+          var target = P.x * w - pw / 2;
+          px = env.lerp(px, env.clamp(target, 2, w - pw - 2), Math.min(1, dt * 14));
+          spawn -= dt;
+          if (spawn <= 0) {
+            var isSpark = Math.random() < 0.34;
+            var r = env.rnd(12, 17) * s;
+            items.push({
+              x: env.rnd(r + 6, w - r - 6), y: -r * 2, r: r,
+              v: (150 + Math.min(st.t, 60) * 3.2) * s * mul * (isSpark ? 1.12 : 1),
+              spark: isSpark, rot: 0
+            });
+            spawn = env.rnd(0.34, 0.62) / mul;
+          }
+          var me = { x: px, y: py, w: pw, h: ph };
+          for (var i = items.length - 1; i >= 0; i--) {
+            var it = items[i];
+            it.y += it.v * dt; it.rot += dt * 2;
+            if (it.y - it.r > h + 10) { items.splice(i, 1); continue; }
+            var box = { x: it.x - it.r, y: it.y - it.r, w: it.r * 2, h: it.r * 2 };
+            if (env.hit(me, box, 2)) {
+              items.splice(i, 1);
+              if (it.spark) {
+                hearts--; flash = 0.35; if (env.sfx) env.sfx.hit();
+                if (env.fx) env.fx.burst(it.x, it.y, th.danger, 10, { speed: 130, life: 0.45, r: 2.4 * s });
+                if (hearts <= 0) { env.end(); return; }
+              } else {
+                got++; if (env.sfx) env.sfx.coin();
+                if (env.fx) env.fx.burst(it.x, it.y, th.accent, 7, { speed: 90, grav: 60, life: 0.4, r: 2 * s });
+              }
+            }
+          }
+          if (flash > 0) flash -= dt;
+        },
+        draw: function (ctx) {
+          if (env.scroll) env.scroll(st.t * 16, 0);
+          ctx.fillStyle = 'rgba(0,0,0,.10)'; ctx.fillRect(0, h * 0.88, w, h * 0.12);
+          for (var i = 0; i < items.length; i++) {
+            var it = items[i];
+            if (it.spark) {
+              ctx.fillStyle = th.danger;
+              env.drawStar(ctx, it.x, it.y, it.r, th.danger, it.rot);
+            } else {
+              var sp2 = Math.abs(Math.cos(it.rot));
+              ctx.save(); ctx.translate(it.x, it.y); ctx.scale(0.3 + 0.7 * sp2, 1);
+              ctx.fillStyle = th.accent;
+              ctx.beginPath(); ctx.arc(0, 0, it.r, 0, 7); ctx.fill();
+              ctx.strokeStyle = 'rgba(40,25,10,.45)'; ctx.lineWidth = 1.6 * s; ctx.stroke();
+              ctx.fillStyle = 'rgba(255,255,255,.55)';
+              ctx.beginPath(); ctx.arc(-it.r * 0.3, -it.r * 0.3, it.r * 0.3, 0, 7); ctx.fill();
+              ctx.restore();
+            }
+          }
+          if (flash > 0) { ctx.fillStyle = 'rgba(200,60,40,' + (flash * 0.9) + ')'; ctx.fillRect(0, 0, w, h); }
+          env.drawHero(0, ctx, px, py, pw, th, { ground: h * 0.88 });
+        },
+        hud: function (ctx, W, H, S) {
+          var i;
+          for (i = 0; i < 3; i++) {
+            ctx.globalAlpha = i < hearts ? 1 : 0.25;
+            ctx.fillStyle = th.danger;
+            ctx.beginPath(); ctx.arc(16 * S + i * 18 * S, 25 * S, 6 * S, 0, 7); ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+          if (env.fx && env.fx.textPill) env.fx.textPill(ctx, 'الوقت ' + Math.ceil(timeLeft), W / 2, 25 * S, S, th, 13);
+        },
+        scoreLabel: function (v) { return Math.floor(v) + ' عملة'; }
+      };
+    }
+  };
+
+  /* ============ ٤) تفادي ============ */
+  G.dodge = {
+    create: function (env) {
+      var st = env.st, P = env.P, th = env.th, mul = env.mul;
+      var w = env.W, h = env.H, s = env.S;
+      var pw, ph, px, py, obs = [], spawn = 0.6, shake = 0;
+
+      function resize(nw, nh, ns) {
+        w = nw; h = nh; s = ns;
+        pw = Math.min(32 * s, w * 0.13); ph = pw * 1.15;
+        py = h * 0.8;
+        px = px == null ? w / 2 - pw / 2 : Math.min(px, w - pw);
+      }
+      resize(w, h, s);
+
+      return {
+        resize: resize,
+        step: function (dt) {
+          st.score = st.t;
+          var target = P.x * w - pw / 2;
+          px = env.lerp(px, env.clamp(target, 2, w - pw - 2), Math.min(1, dt * 15));
+          spawn -= dt;
+          if (spawn <= 0) {
+            var r = env.rnd(13, 26) * s;
+            obs.push({
+              x: env.rnd(r + 4, w - r - 4), y: -r * 2, r: r,
+              v: (165 + Math.min(st.t, 80) * 7) * s * mul, rot: Math.random() * 6, spin: env.rnd(-2, 2)
+            });
+            spawn = Math.max(0.2, env.rnd(0.42, 0.8) / mul - st.t * 0.004);
+          }
+          var me = { x: px + 3 * s, y: py + 3 * s, w: pw - 6 * s, h: ph - 6 * s };
+          for (var i = obs.length - 1; i >= 0; i--) {
+            var o = obs[i];
+            o.y += o.v * dt; o.rot += o.spin * dt;
+            if (o.y - o.r > h + 10) { obs.splice(i, 1); continue; }
+            if (env.hit(me, { x: o.x - o.r * 0.85, y: o.y - o.r * 0.85, w: o.r * 1.7, h: o.r * 1.7 })) {
+              if (env.sfx) env.sfx.hit();
+              if (env.fx) env.fx.burst(o.x, o.y, th.danger, 14, { speed: 170, life: 0.5, r: 2.6 * s });
+              env.end(); return;
+            }
+          }
+        },
+        draw: function (ctx) {
+          if (env.scroll) env.scroll(st.t * 12, 0);
+          ctx.fillStyle = 'rgba(0,0,0,.08)'; ctx.fillRect(0, h * 0.9, w, h * 0.1);
+          for (var i = 0; i < obs.length; i++) {
+            var o = obs[i];
+            ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(o.rot);
+            ctx.fillStyle = th.danger;
+            ctx.beginPath();
+            for (var k = 0; k < 6; k++) {
+              var a = (Math.PI / 3) * k;
+              k ? ctx.lineTo(Math.cos(a) * o.r, Math.sin(a) * o.r) : ctx.moveTo(Math.cos(a) * o.r, Math.sin(a) * o.r);
+            }
+            ctx.closePath(); ctx.fill();
+            ctx.restore();
+          }
+          env.drawHero(0, ctx, px, py, pw, th, { ground: h * 0.9 });
+        },
+        scoreLabel: function (v) { return v.toFixed(1) + ' ث'; }
+      };
+    }
+  };
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+/* استوديو جمال — أنواع اللعب: مطاردة، ذاكرة، برج */
+(function (g) {
+  'use strict';
+  var G = g.GAMES = g.GAMES || {};
+
+  /* ============ ٥) مطاردة ============ */
+  G.chase = {
+    create: function (env) {
+      var st = env.st, P = env.P, th = env.th, mul = env.mul;
+      var w = env.W, h = env.H, s = env.S;
+      var pw, ph, px, py, tgt, got = 0, timeLeft = 45, speedBase = 130, pulse = 0;
+
+      function resize(nw, nh, ns) {
+        w = nw; h = nh; s = ns;
+        pw = Math.min(32 * s, w * 0.12); ph = pw * 1.15;
+        px = px == null ? w / 2 - pw / 2 : Math.min(px, w - pw);
+        py = Math.min(py == null ? h * 0.6 : py, h - ph);
+      }
+      function place() {
+        var m = 34 * s;
+        tgt = { x: env.rnd(m, w - m), y: env.rnd(m, h * 0.8), vx: 0, vy: 0, flap: 0 };
+      }
+      resize(w, h, s); place();
+
+      return {
+        resize: resize,
+        step: function (dt) {
+          timeLeft -= dt; st.score = got;
+          if (timeLeft <= 0) { env.end(); return; }
+          var tx = P.x * w - pw / 2, ty = P.y * h - ph / 2;
+          px = env.lerp(px, env.clamp(tx, 0, w - pw), Math.min(1, dt * 12));
+          py = env.lerp(py, env.clamp(ty, 0, h - ph), Math.min(1, dt * 12));
+
+          var cx = px + pw / 2, cy = py + ph / 2;
+          var dx = tgt.x - cx, dy = tgt.y - cy, d = Math.sqrt(dx * dx + dy * dy) || 1;
+          var sp = speedBase * s * mul * (1 + got * 0.14);
+          tgt.vx = env.lerp(tgt.vx, (dx / d) * sp, Math.min(1, dt * 3.2));
+          tgt.vy = env.lerp(tgt.vy, (dy / d) * sp, Math.min(1, dt * 3.2));
+          tgt.x += tgt.vx * dt; tgt.y += tgt.vy * dt;
+          tgt.flap += dt * 9;
+          var mx = 32 * s, my = 64 * s;
+          if (tgt.x < mx) { tgt.x = mx; tgt.vx = Math.abs(tgt.vx); }
+          if (tgt.x > w - mx) { tgt.x = w - mx; tgt.vx = -Math.abs(tgt.vx); }
+          if (tgt.y < my) { tgt.y = my; tgt.vy = Math.abs(tgt.vy); }
+          if (tgt.y > h * 0.84) { tgt.y = h * 0.84; tgt.vy = -Math.abs(tgt.vy); }
+
+          if (d < pw * 0.55 + 15 * s) {
+            got++; pulse = 0.25; if (env.sfx) env.sfx.catch();
+            if (env.fx) env.fx.burst(tgt.x, tgt.y, th.accent, 9, { speed: 120, grav: 40, life: 0.5, r: 2.2 * s });
+            tgt.x = cx - dx / d * (w * 0.6); tgt.y = cy - dy / d * (h * 0.5);
+            tgt.x = env.clamp(tgt.x, 30 * s, w - 30 * s);
+            tgt.y = env.clamp(tgt.y, 30 * s, h * 0.8);
+            tgt.vx = 0; tgt.vy = 0;
+          }
+          if (pulse > 0) pulse -= dt;
+        },
+        draw: function (ctx) {
+          if (env.scroll) env.scroll(st.t * 10, 0);
+          if (pulse > 0) {
+            ctx.strokeStyle = 'rgba(255,255,255,' + pulse * 1.6 + ')';
+            ctx.lineWidth = 3 * s;
+            ctx.beginPath(); ctx.arc(px + pw / 2, py + ph / 2, 40 * s * (0.4 + pulse), 0, 7); ctx.stroke();
+          }
+          var f = Math.sin(tgt.flap) * 7 * s;
+          if (env.fx) env.fx.shadow(ctx, tgt.x, tgt.y + 13 * s, 13 * s, 0.16);
+          ctx.fillStyle = th.accent;
+          ctx.strokeStyle = 'rgba(40,25,10,.5)'; ctx.lineWidth = 1.8 * s;
+          ctx.beginPath(); ctx.ellipse(tgt.x, tgt.y, 15 * s, 11 * s, 0, 0, 7); ctx.fill(); ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(tgt.x - 2 * s, tgt.y); ctx.lineTo(tgt.x - 20 * s, tgt.y - 9 * s - f); ctx.lineTo(tgt.x - 14 * s, tgt.y + 4 * s);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(tgt.x + 2 * s, tgt.y); ctx.lineTo(tgt.x + 20 * s, tgt.y - 9 * s + f); ctx.lineTo(tgt.x + 14 * s, tgt.y + 4 * s);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = th.ink;
+          ctx.beginPath(); ctx.arc(tgt.x + 6 * s, tgt.y - 3 * s, 1.8 * s, 0, 7); ctx.fill();
+          env.drawHero(0, ctx, px, py, pw, th, { look: px + pw / 2 < tgt.x ? 1.2 : -1.2 });
+        },
+        hud: function (ctx, W, H, S) {
+          if (env.fx && env.fx.textPill) env.fx.textPill(ctx, 'الوقت ' + Math.ceil(timeLeft), W / 2, 25 * S, S, th, 13);
+        },
+        scoreLabel: function (v) { return Math.floor(v) + ' صيد'; }
+      };
+    }
+  };
+
+  /* ============ ٦) ذاكرة ============ */
+  G.memory = {
+    create: function (env) {
+      var st = env.st, P = env.P, th = env.th;
+      var w = env.W, h = env.H, s = env.S;
+      var COLS = 3, ROWS = 4, cards = [], first = -1, second = -1, lock = 0, moves = 0, found = 0, started = false, elapsed = 0;
+      var limit = env.goal || 20, done = false;
+
+      function layout() {
+        var m = 12 * s, gap = 8 * s;
+        var top = h * 0.16, avail = h * 0.74;
+        var cw = (w - m * 2 - gap * (COLS - 1)) / COLS;
+        var ch = Math.min((avail - gap * (ROWS - 1)) / ROWS, cw * 1.25);
+        var oy = top + (avail - (ch * ROWS + gap * (ROWS - 1))) / 2;
+        for (var i = 0; i < cards.length; i++) {
+          var r = Math.floor(i / COLS), c = i % COLS;
+          cards[i].x = m + c * (cw + gap);
+          cards[i].y = oy + r * (ch + gap);
+          cards[i].w = cw; cards[i].h = ch;
+        }
+      }
+      function build() {
+        var deck = [], i;
+        for (i = 0; i < 6; i++) { deck.push(i); deck.push(i); }
+        for (i = deck.length - 1; i > 0; i--) {
+          var j = (Math.random() * (i + 1)) | 0, t = deck[i]; deck[i] = deck[j]; deck[j] = t;
+        }
+        cards = deck.map(function (gid) { return { gid: gid, open: false, done: false, x: 0, y: 0, w: 10, h: 10, f: 0 }; });
+      }
+      build(); layout();
+
+      function glyph(ctx, id, cx, cy, r, col) {
+        ctx.save(); ctx.translate(cx, cy); ctx.fillStyle = col;
+        if (id === 0) {
+          env.drawStar(ctx, 0, 0, r, col, 0);
+        } else if (id === 1) {
+          ctx.beginPath(); ctx.arc(0, 0, r, 0.5, 5.6); ctx.arc(r * 0.35, 0, r * 0.78, 5.6, 0.5, true); ctx.fill();
+        } else if (id === 2) {
+          ctx.beginPath(); ctx.ellipse(0, 0, r * 0.5, r, 0, 0, 7); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(0, r); ctx.lineTo(0, r * 1.25); ctx.lineWidth = r * 0.18;
+          ctx.strokeStyle = col; ctx.stroke();
+        } else if (id === 3) {
+          ctx.beginPath(); ctx.ellipse(0, 0, r, r * 0.55, 0, 0, 7); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(r, 0); ctx.lineTo(r * 1.45, -r * 0.4); ctx.lineTo(r * 1.45, r * 0.4);
+          ctx.closePath(); ctx.fill();
+        } else if (id === 4) {
+          env.rr(ctx, -r * 0.6, -r * 0.7, r * 1.2, r * 1.4, r * 0.25); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,.6)';
+          env.rr(ctx, -r * 0.25, -r * 0.4, r * 0.5, r * 0.8, r * 0.2); ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(0, r * 0.9);
+          ctx.bezierCurveTo(-r * 1.5, -r * 0.2, -r * 0.5, -r * 1.1, 0, -r * 0.45);
+          ctx.bezierCurveTo(r * 0.5, -r * 1.1, r * 1.5, -r * 0.2, 0, r * 0.9);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      return {
+        goalCheck: false,
+        resize: function (nw, nh, ns) { w = nw; h = nh; s = ns; layout(); },
+        onDown: function () {
+          if (lock > 0) return;
+          if (!started) started = true;
+          var mx = P.x * w, my = P.y * h;
+          for (var i = 0; i < cards.length; i++) {
+            var c = cards[i];
+            if (c.done || c.open) continue;
+            if (mx >= c.x && mx <= c.x + c.w && my >= c.y && my <= c.y + c.h) {
+              c.open = true;
+              if (first < 0) first = i;
+              else if (second < 0) {
+                second = i; moves++;
+                if (moves > limit && found < 6) { lock = 0.001; }
+                if (cards[first].gid === cards[second].gid) {
+                  cards[first].done = cards[second].done = true;
+                  found++; first = second = -1;
+                  st.score = Math.max(0, 200 - moves * 8 - Math.floor(elapsed) * 2);
+                  if (env.sfx) env.sfx.coin();
+                  if (found === 6) {
+                    done = true;
+                    st.score = Math.max(1, 200 - moves * 8 - Math.floor(elapsed) * 2);
+                    if (moves <= limit) env.win(); else env.end();
+                  }
+                } else lock = 0.7;
+              }
+              return;
+            }
+          }
+        },
+        step: function (dt) {
+          if (started) elapsed += dt;
+          for (var ci = 0; ci < cards.length; ci++) {
+            var cc = cards[ci], tgtA = (cc.open || cc.done) ? 1 : 0;
+            cc.f += (tgtA - cc.f) * Math.min(1, dt * 14);
+          }
+          if (!done && moves > limit) { env.end(); return; }
+          if (lock > 0) {
+            lock -= dt;
+            if (lock <= 0) {
+              if (first >= 0) cards[first].open = false;
+              if (second >= 0) cards[second].open = false;
+              first = second = -1;
+            }
+          }
+        },
+        draw: function (ctx) {
+          if (env.scroll) env.scroll(elapsed * 6, 0);
+          for (var i = 0; i < cards.length; i++) {
+            var c = cards[i], show = c.f > 0.5;
+            var kx = Math.max(0.06, Math.abs(Math.cos(c.f * Math.PI)));
+            ctx.save();
+            ctx.translate(c.x + c.w / 2, c.y + c.h / 2);
+            ctx.scale(kx, 1);
+            ctx.translate(-c.w / 2, -c.h / 2);
+            ctx.fillStyle = show ? '#fffdf6' : th.accent;
+            env.rr(ctx, 0, 0, c.w, c.h, 10 * s); ctx.fill();
+            ctx.strokeStyle = 'rgba(0,0,0,.14)'; ctx.lineWidth = 1.5 * s; ctx.stroke();
+            if (show) {
+              glyph(ctx, c.gid, c.w / 2, c.h / 2, Math.min(c.w, c.h) * 0.26, th.danger);
+              if (c.done) {
+                ctx.fillStyle = 'rgba(63,143,90,.16)';
+                env.rr(ctx, 0, 0, c.w, c.h, 10 * s); ctx.fill();
+              }
+            } else {
+              ctx.fillStyle = 'rgba(0,0,0,.16)';
+              ctx.beginPath(); ctx.arc(c.w / 2, c.h / 2, Math.min(c.w, c.h) * 0.12, 0, 7); ctx.fill();
+            }
+            ctx.restore();
+          }
+        },
+        hud: function (ctx, W, H, S) {
+          if (env.fx && env.fx.textPill) env.fx.textPill(ctx, 'أزواج ' + found + ' من 6 · حركات ' + moves + ' من ' + limit, W / 2, 25 * S, S, th, 12);
+        },
+        scoreLabel: function (v) { return Math.floor(v) + ' نقطة'; }
+      };
+    }
+  };
+
+  /* ============ ٧) تسلّق برج ============ */
+  G.tower = {
+    create: function (env) {
+      var st = env.st, P = env.P, th = env.th, mul = env.mul;
+      var w = env.W, h = env.H, s = env.S;
+      var pw, ph, px, py, vy = 0, plats = [], camY = 0, nextY = 0, jump = 700, top = 0;
+
+      function resize(nw, nh, ns) {
+        w = nw; h = nh; s = ns;
+        pw = Math.min(30 * s, w * 0.12); ph = pw * 1.15;
+        px = w / 2 - pw / 2;
+        if (py == null) py = h * 0.7;
+      }
+      function plat(x, y, ww) { return { x: x, y: y, w: ww || env.rnd(52, 78) * s, h: 9 * s, hit: false }; }
+      function seed() {
+        plats = [plat(w / 2 - 40 * s, h * 0.86, 80 * s)];
+        nextY = h * 0.86;
+        while (nextY > -h) {
+          nextY -= env.rnd(62, 92) * s;
+          plats.push(plat(env.rnd(10 * s, w - 78 * s), nextY));
+        }
+        py = h * 0.86 - ph - 1;
+      }
+      resize(w, h, s); seed();
+
+      return {
+        resize: function (nw, nh, ns) {
+          var k = ns / s; w = nw; h = nh; s = ns;
+          pw = Math.min(30 * s, w * 0.12); ph = pw * 1.15;
+          for (var i = 0; i < plats.length; i++) { plats[i].x *= k; plats[i].y *= k; }
+          py *= k;
+        },
+        step: function (dt) {
+          var target = P.x * w - pw / 2;
+          px = env.lerp(px, target, Math.min(1, dt * 10));
+          if (px < -pw) px = w; if (px > w) px = -pw;
+
+          vy += 1900 * s * dt;
+          py += vy * dt;
+
+          if (vy > 0) {
+            for (var i = 0; i < plats.length; i++) {
+              var p = plats[i];
+              if (px + pw * 0.75 > p.x && px + pw * 0.25 < p.x + p.w) {
+                if (py + ph >= p.y && py + ph - vy * dt <= p.y + 4 * s) {
+                  py = p.y - ph; vy = -jump * s; if (env.sfx) env.sfx.bounce();
+                  if (env.fx) env.fx.burst(px + pw / 2, p.y, th.groundDark, 6, { angle: -Math.PI / 2, spread: 2.4, speed: 65, grav: 140, life: 0.4, r: 2 * s });
+                  break;
+                }
+              }
+            }
+          }
+          if (py < h * 0.42) {
+            var d = h * 0.42 - py;
+            py = h * 0.42; camY += d;
+            for (var j = 0; j < plats.length; j++) plats[j].y += d;
+          }
+          top = Math.max(top, camY);
+          st.score = Math.floor(top / (10 * s));
+
+          for (var q = plats.length - 1; q >= 0; q--) if (plats[q].y > h + 90 * s) plats.splice(q, 1);
+          var topY = h;
+          for (var r = 0; r < plats.length; r++) if (plats[r].y < topY) topY = plats[r].y;
+          while (topY > -h * 0.5 && plats.length < 40) {
+            topY -= env.rnd(62, 92) * s;
+            plats.push(plat(env.rnd(10 * s, Math.max(12 * s, w - 78 * s)), topY));
+          }
+          if (py > h + 40 * s) env.end();
+        },
+        draw: function (ctx) {
+          if (env.scroll) env.scroll(0, camY * 0.45);
+          ctx.fillStyle = 'rgba(0,0,0,.10)';
+          ctx.fillRect(0, 0, w, h);
+          for (var i = 0; i < plats.length; i++) {
+            var p = plats[i];
+            if (p.y > h + 20 || p.y < -20) continue;
+            ctx.fillStyle = th.ground;
+            env.rr(ctx, p.x, p.y, p.w, p.h, 4 * s); ctx.fill();
+            ctx.fillStyle = th.groundDark;
+            env.rr(ctx, p.x, p.y + p.h - 3 * s, p.w, 3 * s, 2 * s); ctx.fill();
+          }
+          env.drawHero(0, ctx, px, py, pw, th, { rot: vy < 0 ? -0.1 : 0.05, sx: vy < 0 ? 0.92 : 1.04, sy: vy < 0 ? 1.08 : 0.96 });
+        },
+        scoreLabel: function (v) { return Math.floor(v) + ' م'; }
+      };
+    }
+  };
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+/* استوديو جمال — صفحة اللعب المستقلة (لينك المشاركة) */
+(function () {
+  'use strict';
+  var C = window.CATALOG, S = window.STUDIO;
+  var ctrl = null, cfg = null, url = location.href, endMode = 'fail';
+
+  function $(id) { return document.getElementById(id); }
+  var toastT = 0;
+  function toast(msg) {
+    var t = $('toast');
+    t.querySelector('span').textContent = msg;
+    t.classList.add('on');
+    clearTimeout(toastT);
+    toastT = setTimeout(function () { t.classList.remove('on'); }, 2200);
+  }
+  function copyText(txt, ok) {
+    function done() { toast(ok); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fb);
+    else fb();
+    function fb() {
+      var i = document.createElement('textarea');
+      i.value = txt; i.style.position = 'fixed'; i.style.opacity = '0';
+      document.body.appendChild(i); i.select();
+      try { document.execCommand('copy'); done(); } catch (e) { toast('انسخ اللينك من شريط العنوان'); }
+      document.body.removeChild(i);
+    }
+  }
+  function saveMine(c) {
+    var key = 'sg:mine', list = [];
+    try { list = JSON.parse(localStorage.getItem(key) || '[]') || []; } catch (e) { list = []; }
+    var code = S.encode(c);
+    if (!list.some(function (o) { return S.encode(o) === code; })) {
+      list.unshift({ t: c.t, th: c.th, d: c.d, n: c.n, g: c.g, ts: Date.now() });
+      try { localStorage.setItem(key, JSON.stringify(list.slice(0, 60))); } catch (e) {}
+      toast('اتحفظت في الأركيد');
+    } else toast('محفوظة عندك أصلاً');
+  }
+
+  function run() {
+    if (ctrl) { ctrl.stop(); ctrl = null; }
+    $('endcard').classList.remove('on');
+    ctrl = S.play($('cv'), cfg, {
+      onWin: function (r) {
+        endMode = 'win';
+        $('endTitle').textContent = 'خلصت الهدف';
+        $('endScore').textContent = r.label;
+        $('endLine').textContent = (r.isNew && r.score > 0 ? 'أحسن نتيجة جديدة! · ' : '') + 'الجولة ' + (r.lv + 1) + ' أصعب شوية';
+        $('againBtn').textContent = 'الجولة الجاية';
+        $('endcard').classList.add('on');
+      },
+      onEnd: function (r) {
+        endMode = 'fail';
+        $('againBtn').textContent = 'العب تاني';
+        $('endTitle').textContent = cfg.t === 'memory' ? 'خلصت كل الأزواج' : 'خلصت الجولة';
+        $('endScore').textContent = r.label;
+        var line = 'أحسن نتيجة عندك: ' + r.best;
+        if (r.isNew && r.score > 0) line = 'نتيجة جديدة! أحسن من قبل';
+        $('endLine').textContent = r.score > 0 ? line : C.TYPES[cfg.t].how;
+        $('endcard').classList.add('on');
+      }
+    });
+    ctrl.start();
+  }
+
+  function boot() {
+    var hash = location.hash.replace(/^#/, '');
+    var m = /(?:^|&)c=([^&]+)/.exec(hash);
+    cfg = m ? S.decode(m[1]) : null;
+    if (!cfg) {
+      $('emptyCard').hidden = false;
+      $('emptyCard').classList.add('on');
+      $('ovName').textContent = 'استوديو جمال';
+      $('ovGoal').textContent = '';
+      return;
+    }
+    document.title = (cfg.n || 'لعبة') + ' — استوديو جمال';
+    $('ovName').textContent = cfg.n || ('لعبة ' + C.TYPES[cfg.t].name);
+    $('ovGoal').textContent = 'الهدف: ' + C.goalText(cfg.t, cfg.lv || 1) + ' · ' + C.THEMES[cfg.th].name;
+    run();
+  }
+
+  $('againBtn').addEventListener('click', function () {
+    if (!cfg) return;
+    var lv = cfg.lv || 1;
+    if (endMode === 'win') lv += 1;
+    cfg.lv = lv;
+    try { history.replaceState(null, '', '#c=' + S.encode(cfg)); } catch (e) {}
+    $('ovGoal').textContent = 'الهدف: ' + C.goalText(cfg.t, lv) + ' · ' + C.THEMES[cfg.th].name;
+    run();
+  });
+    window.addEventListener('hashchange', function () { location.reload(); });
+$('endCopy').addEventListener('click', function () { copyText(location.href, 'اللينك اتنسخ'); });
+  $('endSave').addEventListener('click', function () { if (cfg) saveMine(cfg); });
+  $('ovPause').addEventListener('click', function () {
+    if (!ctrl) return;
+    var p = ctrl.isPaused();
+    ctrl.pause(!p);
+    this.textContent = p ? '⏸' : '▶';
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && ctrl && !ctrl.isOver()) { ctrl.pause(true); $('ovPause').textContent = '▶'; }
+  });
+
+  if (window.SFX) SFX.bind();
+  boot();
+})();
+
+</script>
+</body>
+</html>
