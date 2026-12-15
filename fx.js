@@ -10,11 +10,11 @@
     x.setTransform(dpr, 0, 0, dpr, 0, 0);
     return { c: c, x: x };
   }
-  function hill(x, W, H, base, amp, freq, color, alpha, phase) {
+  function hill(x, W, H, base, amp, cycles, color, alpha, phase) {
     x.globalAlpha = alpha; x.fillStyle = color;
     x.beginPath(); x.moveTo(-2, H);
-    for (var px = -2; px <= W + 2; px += 6) {
-      x.lineTo(px, base + Math.sin(px / freq + (phase || 0)) * amp);
+    for (var px = -2; px <= W + 2; px += 4) {
+      x.lineTo(px, base + Math.sin((px / W) * Math.PI * 2 * (cycles || 2) + (phase || 0)) * amp);
     }
     x.lineTo(W + 2, H); x.closePath(); x.fill();
     x.globalAlpha = 1;
@@ -43,12 +43,12 @@
       x.fillStyle = th.accent; x.globalAlpha = 0.5;
       x.beginPath(); x.arc(W * 0.76, H * 0.16, Math.min(W, H) * 0.09, 0, 7); x.fill();
       x.globalAlpha = 1;
-      hill(x, W, H, H * 0.56, H * 0.035, 120, th.groundDark, 0.22, 1);
+      hill(x, W, H, H * 0.56, H * 0.035, 2, th.groundDark, 0.22, 1);
     } else if (th.pattern === 'palms') {
       x.fillStyle = '#ffffff'; x.globalAlpha = 0.55;
       x.beginPath(); x.arc(W * 0.22, H * 0.14, Math.min(W, H) * 0.05, 0, 7); x.fill();
       x.globalAlpha = 1;
-      hill(x, W, H, H * 0.6, H * 0.03, 150, th.groundDark, 0.2, 2);
+      hill(x, W, H, H * 0.6, H * 0.03, 1, th.groundDark, 0.2, 2);
     } else if (th.pattern === 'grid') {
       x.strokeStyle = 'rgba(26,26,26,.07)'; x.lineWidth = 1;
       for (i = 18; i < H; i += 24) { x.beginPath(); x.moveTo(0, i); x.lineTo(W, i); x.stroke(); }
@@ -99,7 +99,7 @@
       }
       x.globalAlpha = 1;
     } else if (th.pattern === 'dunes') {
-      hill(x, W, H, H * 0.7, H * 0.05, 90, th.groundDark, 0.3, 3);
+      hill(x, W, H, H * 0.7, H * 0.05, 2, th.groundDark, 0.3, 3);
     } else if (th.pattern === 'grid') {
       for (i = 0; i < 5; i++) {
         x.globalAlpha = 0.07; x.fillStyle = '#1a1a1a';
@@ -109,7 +109,7 @@
       }
       x.globalAlpha = 1;
     } else if (th.pattern === 'waves') {
-      hill(x, W, H, H * 0.74, H * 0.04, 70, th.groundDark, 0.28, 1);
+      hill(x, W, H, H * 0.74, H * 0.04, 3, th.groundDark, 0.28, 1);
     } else {
       for (i = 0; i < 5; i++) {
         x.globalAlpha = 0.12; x.fillStyle = th.danger;
