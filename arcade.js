@@ -86,7 +86,7 @@
   function mineCard(o) {
     var cfg = { t: o.t, th: o.th, d: o.d | 0, lv: 1, n: o.n || '', g: o.g || '' };
     var code = S.encode(cfg);
-    var url = new URL('g/' + code, location.href).href;
+    var url = new URL('g/#c=' + code, location.href).href;
     var el = S.poster({ t: cfg.t, th: cfg.th, d: cfg.d, n: cfg.n || 'لعبة', g: cfg.g });
     el.setAttribute('href', url);
     el.setAttribute('target', '_blank');
@@ -95,7 +95,7 @@
     meta.className = 'mmeta';
     var th = C.THEMES[cfg.th] || C.THEMES.desert;
     var when = '';
-    if (o.ts) { try { when = new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'short' }).format(new Date(o.ts)); } catch (e) {} }
+    if (o.ts) { try { when = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'short' }).format(new Date(o.ts)); } catch (e) {} }
     var lbl = document.createElement('span');
     lbl.innerHTML = '<i class="dot2" style="background:' + th.ground + '"></i>' + th.short + (when ? ' · ' + when : '');
     var cp = document.createElement('button');
