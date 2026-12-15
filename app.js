@@ -95,8 +95,7 @@
 
   /* ---------- اللعب ---------- */
   function absUrl(cfg) {
-    var u = new URL('play.html', location.href).href;
-    return u + '#c=' + S.encode(cfg);
+    return new URL('g/' + S.encode(cfg), location.href).href;
   }
   function openGame(cfg) {
     lastCfg = cfg;
@@ -115,6 +114,7 @@
     var sb = $('sharebar');
     sb.classList.add('on');
     $('shareUrl').value = lastUrl;
+    var og = $('openGame'); if (og) og.href = lastUrl;
   }
   function closeGame() {
     if (ctrl) { ctrl.stop(); ctrl = null; }
