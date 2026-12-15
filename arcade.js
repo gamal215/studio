@@ -68,6 +68,7 @@
     return el;
   }
 
+  if (window.SFX) SFX.bind();
   var box = $('arcadeCards');
   C.ARCADE.forEach(function (o) { box.appendChild(card(o)); });
 
