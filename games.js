@@ -3,7 +3,7 @@
   'use strict';
   var G = g.GAMES = g.GAMES || {};
 
-  /* ============ ١) جري وقفز ============ */
+  /* ============ 1) جري وقفز ============ */
   G.run = {
     create: function (env) {
       var st = env.st, P = env.P, th = env.th, mul = env.mul;
@@ -111,7 +111,7 @@
     }
   };
 
-  /* ============ ٢) اقلب الجاذبية ============ */
+  /* ============ 2) اقلب الجاذبية ============ */
   G.flip = {
     create: function (env) {
       var st = env.st, P = env.P, th = env.th, mul = env.mul;
@@ -186,7 +186,7 @@
     }
   };
 
-  /* ============ ٣) جمع عملات ============ */
+  /* ============ 3) جمع عملات ============ */
   G.collect = {
     create: function (env) {
       var st = env.st, P = env.P, th = env.th, mul = env.mul;
@@ -276,7 +276,7 @@
     }
   };
 
-  /* ============ ٤) تفادي ============ */
+  /* ============ 4) تفادي ============ */
   G.dodge = {
     create: function (env) {
       var st = env.st, P = env.P, th = env.th, mul = env.mul;
