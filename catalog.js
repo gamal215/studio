@@ -114,7 +114,7 @@
     chase:   { unit: 'صيد',   base: 4,   step: 2,  verb: 'الحق' },
     dodge:   { unit: 'ثانية', base: 15,  step: 8,  verb: 'اعِش' },
     tower:   { unit: 'م',     base: 120, step: 90, verb: 'اطلع' },
-    memory:  { unit: 'زوج',   base: 6,   step: 0,  verb: 'وصّل' }
+    memory:  { unit: 'حركة',  base: 20,  step: -2, verb: 'خلّص في' }
   };
   function goalOf(t, lv) {
     var G = GOALS[t] || GOALS.run;
