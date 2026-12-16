@@ -68,7 +68,7 @@
     ramadan: { name: 'بوستر رمضان', short: 'رمضان', sky: ['#061A14', '#7b6c1f'], ground: '#71651e', groundDark: '#4f4715', ink: '#fdf8f0', accent: '#dbbf6a', danger: '#c2452a', hero: '#fdf8f0', pattern: 'dunes' },
 
     /* ---- طوابِع جديدة من المكتبة ---- */
-    meadow: { name: 'مرج نهار', short: 'مرج2', sky: ['#D5DBD7', '#b8bf9b'], ground: '#9b6e4a', groundDark: '#6c4d34', ink: '#0d0c0b', accent: '#47191a', danger: '#c2452a', hero: '#0d0c0b', pattern: 'palms' },
+    meadow: { name: 'مرج نهار', short: 'مروج', sky: ['#D5DBD7', '#b8bf9b'], ground: '#9b6e4a', groundDark: '#6c4d34', ink: '#0d0c0b', accent: '#47191a', danger: '#c2452a', hero: '#0d0c0b', pattern: 'palms' },
     neonracer: { name: 'سباق نيون ليلي', short: 'سباق', sky: ['#040A14', '#9b3a34'], ground: '#8e3632', groundDark: '#632623', ink: '#fdf5d5', accent: '#FDE047', danger: '#c2452a', hero: '#fdf5d5', pattern: 'stars' },
     cineposter: { name: 'ملصق سينما', short: 'ملصق', sky: ['#0E0C0B', '#453e39'], ground: '#413a35', groundDark: '#2e2925', ink: '#EDE3CE', accent: '#C9A227', danger: '#c2452a', hero: '#EDE3CE', pattern: 'grid' },
     brandguide: { name: 'دليل هوية', short: 'هوية', sky: ['#101010', '#7f681e'], ground: '#76601d', groundDark: '#534314', ink: '#fcf7ef', accent: '#d9bc62', danger: '#c2452a', hero: '#fcf7ef', pattern: 'grid' },
