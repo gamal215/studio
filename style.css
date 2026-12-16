@@ -398,3 +398,17 @@ footer .mk{font-size:var(--t-sm)}
 .gcard.poster{overflow:hidden}
 .gcard.poster .mmeta{padding:0 9px 9px;background:#fffdf8}
 .gcard.poster .mmeta .cp2{background:#fff8e6}
+
+/* شريط كارت «ألعابي»: الاسم والتاريخ في سطر، والزرار تحتهم */
+.gcard.poster .mmeta{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:0 9px 9px;background:#fffdf8}
+.gcard.poster .mmeta > span{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gcard.poster .mmeta .cp2{margin:0;text-align:center;padding:6px 9px;border-radius:999px}
+/* الهيدر على ٣٦٠px: من غير قص */
+@media(max-width:400px){
+  .top{gap:6px;padding:8px 10px}
+  .brand b{font-size:13px}
+  .top nav{gap:2px}
+  .top nav a{padding:5px 9px;font-size:12px}
+  .top .iconbtn.hdr{width:34px;height:34px}
+  .mark{width:24px;height:24px}
+}
