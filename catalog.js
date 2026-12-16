@@ -5,6 +5,7 @@
   /* ---------- الطوابِع (أشكال وألوان) ---------- */
   var THEMES = {
 
+
     desert: {
       name: 'غروب الصحراء', short: 'صحراء',
       sky: ['#fbe3b8', '#eda36a'], ground: '#c98a3e', groundDark: '#a26a2b',
@@ -64,7 +65,18 @@
     egypt: { name: 'مصري قديم', short: 'مصر', sky: ['#241C14', '#875e2d'], ground: '#7f582b', groundDark: '#593e1e', ink: '#fdf7ec', accent: '#e0b361', danger: '#c2452a', hero: '#fdf7ec', pattern: 'dunes' },
     callig: { name: 'بوستر خط', short: 'خط', sky: ['#15120E', '#5b5040'], ground: '#554b3c', groundDark: '#3c342a', ink: '#F3EDE1', accent: '#d68d84', danger: '#c2452a', hero: '#F3EDE1', pattern: 'grid' },
     album: { name: 'غلاف ألبوم', short: 'ألبوم', sky: ['#F5EFE2', '#eed08f'], ground: '#8d8448', groundDark: '#635c32', ink: '#0d0c0b', accent: '#372c14', danger: '#c2452a', hero: '#0d0c0b', pattern: 'dunes' },
-    ramadan: { name: 'بوستر رمضان', short: 'رمضان', sky: ['#061A14', '#7b6c1f'], ground: '#71651e', groundDark: '#4f4715', ink: '#fdf8f0', accent: '#dbbf6a', danger: '#c2452a', hero: '#fdf8f0', pattern: 'dunes' }
+    ramadan: { name: 'بوستر رمضان', short: 'رمضان', sky: ['#061A14', '#7b6c1f'], ground: '#71651e', groundDark: '#4f4715', ink: '#fdf8f0', accent: '#dbbf6a', danger: '#c2452a', hero: '#fdf8f0', pattern: 'dunes' },
+
+    /* ---- طوابِع جديدة من المكتبة ---- */
+    meadow: { name: 'مرج نهار', short: 'مرج2', sky: ['#D5DBD7', '#b8bf9b'], ground: '#9b6e4a', groundDark: '#6c4d34', ink: '#0d0c0b', accent: '#47191a', danger: '#c2452a', hero: '#0d0c0b', pattern: 'palms' },
+    neonracer: { name: 'سباق نيون ليلي', short: 'سباق', sky: ['#040A14', '#9b3a34'], ground: '#8e3632', groundDark: '#632623', ink: '#fdf5d5', accent: '#FDE047', danger: '#c2452a', hero: '#fdf5d5', pattern: 'stars' },
+    cineposter: { name: 'ملصق سينما', short: 'ملصق', sky: ['#0E0C0B', '#453e39'], ground: '#413a35', groundDark: '#2e2925', ink: '#EDE3CE', accent: '#C9A227', danger: '#c2452a', hero: '#EDE3CE', pattern: 'grid' },
+    brandguide: { name: 'دليل هوية', short: 'هوية', sky: ['#101010', '#7f681e'], ground: '#76601d', groundDark: '#534314', ink: '#fcf7ef', accent: '#d9bc62', danger: '#c2452a', hero: '#fcf7ef', pattern: 'grid' },
+    restprofile: { name: 'بروفايل مطعم', short: 'مطعم', sky: ['#0F2A22', '#5c756b'], ground: '#556f65', groundDark: '#3c4e47', ink: '#fdf8f0', accent: '#dfc679', danger: '#c2452a', hero: '#fdf8f0', pattern: 'grid' },
+    tilemap: { name: 'خريطة 16-bit', short: 'خريطة', sky: ['#040807', '#263627'], ground: '#233224', groundDark: '#182319', ink: '#b5cba2', accent: '#82AA6C', danger: '#c2452a', hero: '#b5cba2', pattern: 'dunes' },
+    pastelpalace: { name: 'قصر باستيل', short: 'باستيل', sky: ['#ECEDEE', '#dcdee4'], ground: '#bebfc1', groundDark: '#858687', ink: '#2d2c29', accent: '#785866', danger: '#c2452a', hero: '#2d2c29', pattern: 'palms' },
+    animehud: { name: 'HUD أنمي', short: 'هود', sky: ['#4E2F1B', '#445f7d'], ground: '#455b75', groundDark: '#304052', ink: '#fcf7ef', accent: '#E8A33D', danger: '#c2452a', hero: '#fcf7ef', pattern: 'grid' },
+    elattar: { name: 'العطار', short: 'عطار', sky: ['#251114', '#7f4f3a'], ground: '#784a37', groundDark: '#543426', ink: '#faf7ef', accent: '#c3aca5', danger: '#c2452a', hero: '#faf7ef', pattern: 'palms' }
   };
 
   /* ---------- أنواع اللعب ---------- */
@@ -124,7 +136,8 @@
 
   var TYPE_ORDER = ['run', 'collect', 'dodge', 'chase', 'memory', 'tower', 'flip'];
   var THEME_ORDER = ['desert', 'night', 'oasis', 'paper', 'sea', 'sakura',
-    'brushland', 'soundoffury', 'ink', 'noir', 'fishing', 'animecel', 'pixel', 'flat', 'neon', 'gouache', 'steampunk', 'crayon', 'witchbrook', 'flatnight', 'clay', 'festival', 'gameboy', 'cine50', 'egypt', 'callig', 'album', 'ramadan'];
+    'brushland', 'soundoffury', 'ink', 'noir', 'fishing', 'animecel', 'pixel', 'flat', 'neon', 'gouache', 'steampunk', 'crayon', 'witchbrook', 'flatnight', 'clay', 'festival', 'gameboy', 'cine50', 'egypt', 'callig', 'album', 'ramadan',
+    'meadow', 'neonracer', 'cineposter', 'brandguide', 'restprofile', 'tilemap', 'pastelpalace', 'animehud', 'elattar'];
   var DIFFS = [
     { key: 0, name: 'هادية', mul: 0.82 },
     { key: 1, name: 'عادية', mul: 1 },
