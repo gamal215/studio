@@ -393,3 +393,8 @@ footer .mk{font-size:var(--t-sm)}
 /* أزرار كروت الأركيد: خلفية صلبة عشان تبان فوق أي كادر */
 .gcard.poster .go{background:rgba(46,33,24,.9);color:#fdf3dd;border-radius:999px}
 .gcard.poster .cp{background:rgba(255,250,240,.94);color:#5c4326;border-radius:999px}
+
+/* كارت «ألعابي»: زرار اللينك جوه حدود الكارت */
+.gcard.poster{overflow:hidden}
+.gcard.poster .mmeta{padding:0 9px 9px;background:#fffdf8}
+.gcard.poster .mmeta .cp2{background:#fff8e6}
