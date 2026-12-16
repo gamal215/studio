@@ -88,6 +88,8 @@
     var code = S.encode(cfg);
     var url = new URL('g/#c=' + code, location.href).href;
     var el = S.poster({ t: cfg.t, th: cfg.th, d: cfg.d, n: cfg.n || 'لعبة', g: cfg.g });
+    var extra = el.querySelector('.cp');
+    if (extra) extra.remove();
     el.setAttribute('href', url);
     el.setAttribute('target', '_blank');
     el.setAttribute('rel', 'noopener');
