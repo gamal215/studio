@@ -389,3 +389,7 @@ footer .mk{font-size:var(--t-sm)}
   .step{padding:var(--s5)}
   .hero{padding:var(--s6) 0 var(--s5)}
 }
+
+/* أزرار كروت الأركيد: خلفية صلبة عشان تبان فوق أي كادر */
+.gcard.poster .go{background:rgba(46,33,24,.9);color:#fdf3dd;border-radius:999px}
+.gcard.poster .cp{background:rgba(255,250,240,.94);color:#5c4326;border-radius:999px}
