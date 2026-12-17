@@ -2128,9 +2128,9 @@ footer .mk{font-size:var(--t-sm)}
     create: function (env) {
       var st = env.st, th = env.th, mul = env.mul;
       var w = env.W, h = env.H, s = env.S;
-      var pos = 0.5, dir = 1, speed = 0.40 * mul;
+      var pos = 0.5, dir = 1, speed = 0.30 * mul;
       var hits = 0, lives = 3, combo = 0, top = 0;
-      var zone = { c: 0.5, w: 0.36 }, zk = 0, flash = 0, bad = 0, beat = 0, rings = [], ended = false;
+      var zone = { c: 0.5, w: 0.50 }, zk = 0, flash = 0, bad = 0, beat = 0, rings = [], ended = false;
 
       function place() {
         var half = zone.w / 2, lo = half + 0.05, hi = 1 - half - 0.05, c = 0.5, n = 0;
@@ -2167,16 +2167,23 @@ footer .mk{font-size:var(--t-sm)}
             hits++; combo++; if (combo > top) top = combo;
             st.score = hits;
             flash = 0.3;
-            speed = Math.min(1.6 * mul, speed + 0.04);
-            zone.w = Math.max(0.15, zone.w * 0.96);
+            var learn = hits <= 3;
+            speed = Math.min(1.6 * mul, speed + (learn ? 0.03 : 0.045));
+            zone.w = Math.max(0.15, learn ? Math.max(0.36, zone.w - 0.045) : zone.w * 0.95);
             if (env.sfx) env.sfx.coin();
             rings.push({ x: mx, y: G2.cy, t: 0, life: 0.42 });
             if (env.fx) env.fx.burst(mx, G2.cy, th.accent, 10, { speed: 150, grav: 70, life: 0.5, r: 2.2 * s });
             place();
           } else {
-            combo = 0; lives--; bad = 0.34;
+            combo = 0; bad = 0.34;
             if (env.sfx) env.sfx.hit();
-            if (lives <= 0) { ended = true; st.score = hits; env.end(); return; }
+            if (hits < 3) {
+              /* مرحلة التعلّم: الغلط بيخصم نقطة بس، من غير قلب */
+              if (hits > 0) { hits--; st.score = hits; }
+            } else {
+              lives--;
+              if (lives <= 0) { ended = true; st.score = hits; env.end(); return; }
+            }
           }
         },
 
@@ -2342,7 +2349,7 @@ footer .mk{font-size:var(--t-sm)}
             ctx.bezierCurveTo(-11, -1, -5, -9, 0, -3.5);
             ctx.bezierCurveTo(5, -9, 11, -1, 0, 7);
             ctx.closePath();
-            ctx.fillStyle = hi < lives ? '#ffffff' : 'rgba(255,255,255,.20)';
+            ctx.fillStyle = hi < lives ? (hits < 3 ? 'rgba(255,255,255,.5)' : '#ffffff') : 'rgba(255,255,255,.20)';
             ctx.fill();
             ctx.restore();
           }
@@ -2355,13 +2362,14 @@ footer .mk{font-size:var(--t-sm)}
             env.rr(ctx, x0 + tw / 2 - 27 * s, cy + tk * 1.25, 54 * s, 24 * s, 12 * s); ctx.fill();
             ctx.fillStyle = '#ffffff';
             ctx.fillText('×' + combo, x0 + tw / 2, cy + tk * 1.25 + 12 * s);
-          } else if (hits === 0 && lives === 3) {
+          } else if (hits < 3) {
+            var hint = hits === 0 ? 'دوس لما الشرطة تبقى جوه المنطقة' : 'مرحلة تعلّم · الغلط مش بياخد قلب';
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             ctx.font = '700 ' + Math.round(12 * s) + 'px "Noto Kufi Arabic",Tahoma,Arial';
             ctx.fillStyle = 'rgba(0,0,0,.30)';
             env.rr(ctx, x0, cy + tk * 1.25, tw, 26 * s, 13 * s); ctx.fill();
             ctx.fillStyle = 'rgba(255,255,255,.95)';
-            ctx.fillText('دوس لما الشرطة تبقى جوه المنطقة', x0 + tw / 2, cy + tk * 1.25 + 13 * s);
+            ctx.fillText(hint, x0 + tw / 2, cy + tk * 1.25 + 13 * s);
           }
 
           /* مقياس إيقاع تحت */
@@ -2503,4 +2511,4 @@ $('endCopy').addEventListener('click', function () { copyText(location.href, 'ا
 
 </script>
 </body>
-</html>
+        </html>
