@@ -125,6 +125,11 @@
       name: 'اقلب الجاذبية', icon: '🙃',
       line: 'بلمسة واحدة تمشي على السقف',
       how: 'دوس تنقّل بين الأرض والسقف. فوّت العوائق من الناحية الصح.'
+    },
+    beat: {
+      name: 'إيقاع', icon: '🥁',
+      line: 'دوس في اللحظة اللي الشرطة فيها على المنطقة',
+      how: 'الشرطة بتلف على الشريط. دوس وهي جوه المنطقة الفاتحة. تلات دوسات غلط بتخلّص الجولة.'
     }
   };
 
@@ -137,6 +142,7 @@
     chase: '<circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="3"/><path d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3"/>',
     memory: '<rect x="3" y="5" width="7.6" height="10.4" rx="2"/><rect x="13.4" y="8.6" width="7.6" height="10.4" rx="2"/>',
     tower: '<path d="M6 21V6.4L12 3l6 3.4V21"/><path d="M6 11.6h12M6 16.6h12"/><path d="M9.6 21v-4.4h4.8V21"/>',
+    beat: '<circle cx="8.6" cy="16.4" r="3.5"/><circle cx="17.4" cy="14" r="2.9"/><path d="M12.1 16.4V5.2l8.2-1.9v10.7"/>',
     flip: '<path d="M12 2.6v18.8"/><path d="M7.4 7.6L3.8 12l3.6 4.4M16.6 7.6L20.2 12l-3.6 4.4"/><circle cx="12" cy="12" r="2.2"/>'
   };
   function icon(k) {
@@ -144,7 +150,7 @@
       'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[k] || '') + '</svg>';
   }
 
-  var TYPE_ORDER = ['run', 'collect', 'dodge', 'chase', 'memory', 'tower', 'flip'];
+  var TYPE_ORDER = ['run', 'collect', 'dodge', 'chase', 'memory', 'tower', 'flip', 'beat'];
   var THEME_ORDER = ['desert', 'night', 'oasis', 'paper', 'sea', 'sakura',
     'brushland', 'soundoffury', 'ink', 'noir', 'fishing', 'animecel', 'pixel', 'flat', 'neon', 'gouache', 'steampunk', 'crayon', 'witchbrook', 'flatnight', 'clay', 'festival', 'gameboy', 'cine50', 'egypt', 'callig', 'album', 'ramadan',
     'meadow', 'neonracer', 'cineposter', 'brandguide', 'restprofile', 'tilemap', 'pastelpalace', 'animehud', 'elattar',
@@ -164,7 +170,8 @@
     chase:   { unit: 'صيد',   base: 4,   step: 2,  verb: 'الحق' },
     dodge:   { unit: 'ثانية', base: 15,  step: 8,  verb: 'اعِش' },
     tower:   { unit: 'م',     base: 120, step: 90, verb: 'اطلع لـ' },
-    memory:  { unit: 'حركة',  base: 20,  step: -2, verb: 'خلّص في' }
+    memory:  { unit: 'حركة',  base: 20,  step: -2, verb: 'خلّص في' },
+    beat:    { unit: 'ضربة صح', base: 8, step: 5,  verb: 'خد' }
   };
   function goalOf(t, lv) {
     var G = GOALS[t] || GOALS.run;
@@ -186,7 +193,8 @@
     { line: 'عالم مقلوب: تمشي على السقف وتنطّ للحوش', t: 'flip', th: 'night', n: 'العالم المقلوب', d: 1 },
     { line: 'حصّالة فوانيس في بازار قديم', t: 'collect', th: 'desert', n: 'حصّالة البازار', d: 0 },
     { line: 'طالب بيهرب من الجرس قبل ما يرن', t: 'chase', th: 'paper', n: 'قبل الجرس', d: 2 },
-    { line: 'شمعة في ليل طويل، خليها شغّالة لأطول وقت', t: 'dodge', th: 'night', n: 'شمعة الليل', d: 2 }
+    { line: 'شمعة في ليل طويل، خليها شغّالة لأطول وقت', t: 'dodge', th: 'night', n: 'شمعة الليل', d: 2 },
+    { line: 'طبل في فرح شعبي، دوس على الإيقاع', t: 'beat', th: 'festival', n: 'طبل الفرح', d: 1 }
   ];
 
   /* ---------- ألعاب الأركيد الجاهزة ---------- */
@@ -204,7 +212,9 @@
     { n: 'مطر الحجر', t: 'dodge', th: 'oasis', d: 1,
       g: 'حجر بينزل من النخل، اتحرك وعِيش أطول' },
     { n: 'العالم المقلوب', t: 'flip', th: 'night', d: 1,
-      g: 'الجاذبية بتتقلب: امشي على السقف' }
+      g: 'الجاذبية بتتقلب: امشي على السقف' },
+    { n: 'طبل الفرح', t: 'beat', th: 'festival', d: 1,
+      g: 'الشرطة بتلف على الشريط: دوس في اللحظة الصح' }
   ];
 
   g.CATALOG = {
