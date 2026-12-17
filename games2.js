@@ -311,4 +311,279 @@
       };
     }
   };
-})(typeof window !== 'undefined' ? window : this);
+
+  /* ============ 8) إيقاع ============ */
+  function rgba(hex, a) {
+    var h = (hex || '#ffffff').replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    var n = parseInt(h, 16) || 0;
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+
+  G.beat = {
+    create: function (env) {
+      var st = env.st, th = env.th, mul = env.mul;
+      var w = env.W, h = env.H, s = env.S;
+      var pos = 0.5, dir = 1, speed = 0.40 * mul;
+      var hits = 0, lives = 3, combo = 0, top = 0;
+      var zone = { c: 0.5, w: 0.36 }, zk = 0, flash = 0, bad = 0, beat = 0, rings = [], ended = false;
+
+      function place() {
+        var half = zone.w / 2, lo = half + 0.05, hi = 1 - half - 0.05, c = 0.5, n = 0;
+        do { c = env.rnd(lo, hi); n++; } while (n < 30 && Math.abs(c - pos) < 0.26);
+        zone.c = c;
+      }
+      place();
+
+      function geom() {
+        var m = 16 * s, tw = Math.max(120, w - m * 2);
+        var tk = Math.max(24 * s, Math.min(40 * s, w * 0.1));
+        var ty = h * 0.62 - tk / 2;
+        return { m: m, tw: tw, tk: tk, ty: ty, cy: ty + tk / 2 };
+      }
+
+      function drum() {
+        var r = Math.min(w * 0.21, h * 0.115);
+        return { cx: w / 2, cy: h * 0.3 + Math.sin(beat * 0.5) * 2 * s, r: r };
+      }
+
+      if (typeof location !== 'undefined' && /[?&]dbg=1/.test(location.search)) {
+        g.__beat = function () {
+          return { pos: pos, zone: zone.c, zw: zone.w, hits: hits, lives: lives, speed: speed, over: ended };
+        };
+      }
+
+      return {
+        resize: function (nw, nh, ns) { w = nw; h = nh; s = ns; },
+
+        onDown: function () {
+          if (ended) return;
+          var G2 = geom(), mx = G2.m + pos * G2.tw;
+          if (Math.abs(pos - zone.c) <= zone.w / 2 + 0.015) {
+            hits++; combo++; if (combo > top) top = combo;
+            st.score = hits;
+            flash = 0.3;
+            speed = Math.min(1.6 * mul, speed + 0.04);
+            zone.w = Math.max(0.15, zone.w * 0.96);
+            if (env.sfx) env.sfx.coin();
+            rings.push({ x: mx, y: G2.cy, t: 0, life: 0.42 });
+            if (env.fx) env.fx.burst(mx, G2.cy, th.accent, 10, { speed: 150, grav: 70, life: 0.5, r: 2.2 * s });
+            place();
+          } else {
+            combo = 0; lives--; bad = 0.34;
+            if (env.sfx) env.sfx.hit();
+            if (lives <= 0) { ended = true; st.score = hits; env.end(); return; }
+          }
+        },
+
+        step: function (dt) {
+          pos += dir * speed * dt;
+          if (pos >= 1) { pos = 1; dir = -1; }
+          else if (pos <= 0) { pos = 0; dir = 1; }
+          beat += dt * 3.0;
+          if (flash > 0) { flash -= dt; zk = Math.max(0, Math.min(1, flash / 0.3)); }
+          else zk += (0 - zk) * Math.min(1, dt * 8);
+          if (bad > 0) bad -= dt;
+          for (var i = rings.length - 1; i >= 0; i--) {
+            rings[i].t += dt;
+            if (rings[i].t >= rings[i].life) rings.splice(i, 1);
+          }
+        },
+
+        draw: function (ctx) {
+          var G2 = geom(), x0 = G2.m, tw = G2.tw, tk = G2.tk, ty = G2.ty, cy = G2.cy;
+          var mx = x0 + pos * tw;
+          var D = drum(), r = D.r;
+
+          ctx.save();
+          if (bad > 0) {
+            var k = bad / 0.34;
+            ctx.translate(Math.sin(bad * 95) * 5 * s * k, 0);
+          }
+
+          /* ===== الطبلة ===== */
+          ctx.save();
+          ctx.translate(D.cx, D.cy);
+          /* حلقات النبض */
+          for (var bi = 0; bi < 3; bi++) {
+            var ph = ((beat * 0.14 + bi / 3) % 1);
+            ctx.beginPath();
+            ctx.arc(0, 0, r * (1.15 + ph * 1.5), 0, 7);
+            ctx.strokeStyle = rgba(th.accent, (1 - ph) * 0.22);
+            ctx.lineWidth = Math.max(1, 2.2 * s * (1 - ph));
+            ctx.stroke();
+          }
+          /* ظل */
+          ctx.beginPath();
+          ctx.ellipse(0, r * 0.92, r * 1.05, r * 0.16, 0, 0, 7);
+          ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fill();
+          /* جسم الطبلة */
+          var dg = ctx.createLinearGradient(0, -r * 0.6, 0, r);
+          dg.addColorStop(0, rgba(th.accent, 0.95));
+          dg.addColorStop(0.55, rgba(th.accent, 0.72));
+          dg.addColorStop(1, 'rgba(0,0,0,.42)');
+          ctx.fillStyle = dg;
+          env.rr(ctx, -r, -r * 0.42, r * 2, r * 1.32, r * 0.34); ctx.fill();
+          /* وش الطبلة */
+          var sg = ctx.createRadialGradient(-r * 0.25, -r * 0.5, r * 0.1, 0, -r * 0.3, r * 1.1);
+          sg.addColorStop(0, '#fffdf6');
+          sg.addColorStop(0.6, rgba(th.ink, 0.94));
+          sg.addColorStop(1, rgba(th.ink, 0.72));
+          ctx.fillStyle = sg;
+          ctx.beginPath(); ctx.ellipse(0, -r * 0.42, r, r * 0.42, 0, 0, 7); ctx.fill();
+          /* إطار */
+          ctx.strokeStyle = rgba(th.accent, 0.9);
+          ctx.lineWidth = Math.max(1.5, 3 * s);
+          ctx.beginPath(); ctx.ellipse(0, -r * 0.42, r, r * 0.42, 0, 0, 7); ctx.stroke();
+          /* وميض الضربة */
+          if (zk > 0.01) {
+            ctx.fillStyle = 'rgba(255,255,255,' + (zk * 0.55) + ')';
+            ctx.beginPath(); ctx.ellipse(0, -r * 0.42, r, r * 0.42, 0, 0, 7); ctx.fill();
+          }
+          /* براغي الإطار */
+          ctx.fillStyle = rgba(th.accent, 0.85);
+          for (var si = 0; si < 8; si++) {
+            var a2 = si / 8 * Math.PI * 2;
+            ctx.beginPath();
+            ctx.arc(Math.cos(a2) * r * 0.9, -r * 0.42 + Math.sin(a2) * r * 0.36, Math.max(1.2, 1.8 * s), 0, 7);
+            ctx.fill();
+          }
+          /* العصايتين */
+          var sw = Math.max(0.28, 0.5 + Math.sin(beat * 2) * 0.26);
+          var sw2 = Math.max(0.28, 0.5 + Math.sin(beat * 2 + Math.PI) * 0.26);
+          [-1, 1].forEach(function (sd, i) {
+            var ang = (i === 0 ? sw : sw2) * sd;
+            ctx.save();
+            ctx.translate(sd * r * 0.72, -r * 0.95);
+            ctx.rotate(ang * 0.7);
+            ctx.strokeStyle = '#fdf8f0';
+            ctx.lineWidth = Math.max(2, 3.4 * s);
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(0, r * 0.95);
+            ctx.stroke();
+            ctx.fillStyle = rgba(th.accent, 0.95);
+            ctx.beginPath(); ctx.arc(0, r * 0.95, Math.max(2, 3 * s), 0, 7); ctx.fill();
+            ctx.restore();
+          });
+          ctx.restore();
+
+          /* ===== الشريط ===== */
+          var halo = ctx.createRadialGradient(x0 + tw / 2, cy, 2, x0 + tw / 2, cy, tw * 0.6);
+          halo.addColorStop(0, rgba(th.accent, 0.14 + 0.03 * Math.sin(beat)));
+          halo.addColorStop(0.55, rgba(th.accent, 0.06));
+          halo.addColorStop(1, rgba(th.accent, 0));
+          ctx.fillStyle = halo;
+          ctx.fillRect(x0 - 20 * s, cy - tw * 0.42, tw + 40 * s, tw * 0.84);
+
+          ctx.fillStyle = 'rgba(0,0,0,.32)';
+          env.rr(ctx, x0, ty, tw, tk, tk / 2); ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,.16)';
+          ctx.lineWidth = Math.max(1, 1.5 * s);
+          env.rr(ctx, x0 + 0.75, ty + 0.75, tw - 1.5, tk - 1.5, tk / 2); ctx.stroke();
+
+          ctx.save();
+          env.rr(ctx, x0, ty, tw, tk, tk / 2); ctx.clip();
+          ctx.fillStyle = 'rgba(255,255,255,.11)';
+          for (var i = 1; i < 15; i++) {
+            ctx.fillRect(x0 + tw * i / 15 - 0.5, ty + tk * 0.24, 1, tk * 0.52);
+          }
+          ctx.restore();
+
+          var zw = zone.w * tw, zx = x0 + zone.c * tw - zw / 2;
+          var zg = ctx.createLinearGradient(zx, 0, zx + zw, 0);
+          zg.addColorStop(0, rgba(th.accent, 0.5));
+          zg.addColorStop(0.5, rgba(th.accent, 0.96));
+          zg.addColorStop(1, rgba(th.accent, 0.5));
+          ctx.fillStyle = zg;
+          ctx.shadowColor = rgba(th.accent, 0.85);
+          ctx.shadowBlur = (10 + 14 * zk) * s;
+          env.rr(ctx, zx, ty, zw, tk, tk / 2); ctx.fill();
+          ctx.shadowBlur = 0;
+
+          var mw = Math.max(9 * s, tk * 0.34), mh = tk * 1.9;
+          var mg = ctx.createLinearGradient(0, cy - mh / 2, 0, cy + mh / 2);
+          mg.addColorStop(0, '#ffffff');
+          mg.addColorStop(0.55, '#fdf8f0');
+          mg.addColorStop(1, rgba(th.accent, 0.85));
+          ctx.fillStyle = mg;
+          ctx.shadowColor = 'rgba(0,0,0,.45)';
+          ctx.shadowBlur = 10 * s; ctx.shadowOffsetY = 2 * s;
+          env.rr(ctx, mx - mw / 2, cy - mh / 2, mw, mh, mw / 2); ctx.fill();
+          ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+          ctx.beginPath();
+          ctx.moveTo(mx, cy - mh / 2 - 6 * s);
+          ctx.lineTo(mx - 5.5 * s, cy - mh / 2 - 13 * s);
+          ctx.lineTo(mx + 5.5 * s, cy - mh / 2 - 13 * s);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(255,255,255,.92)';
+          ctx.fill();
+
+          for (var ri = 0; ri < rings.length; ri++) {
+            var rg = rings[ri], kk = rg.t / rg.life;
+            ctx.strokeStyle = rgba(th.accent, (1 - kk) * 0.85);
+            ctx.lineWidth = Math.max(1, 4 * s * (1 - kk));
+            ctx.beginPath(); ctx.arc(rg.x, rg.y, (14 + 64 * kk) * s, 0, 7); ctx.stroke();
+          }
+
+          /* القلوب */
+          var hs = 12 * s;
+          for (var hi = 0; hi < 3; hi++) {
+            ctx.save();
+            ctx.translate(18 * s + hi * (hs * 1.7), 20 * s);
+            ctx.scale(hs / 10, hs / 10);
+            ctx.beginPath();
+            ctx.moveTo(0, 7);
+            ctx.bezierCurveTo(-11, -1, -5, -9, 0, -3.5);
+            ctx.bezierCurveTo(5, -9, 11, -1, 0, 7);
+            ctx.closePath();
+            ctx.fillStyle = hi < lives ? '#ffffff' : 'rgba(255,255,255,.20)';
+            ctx.fill();
+            ctx.restore();
+          }
+
+          /* عدّاد التتابع */
+          if (combo >= 2) {
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.font = '700 ' + Math.round(16 * s) + 'px "Noto Kufi Arabic",Tahoma,Arial';
+            ctx.fillStyle = 'rgba(0,0,0,.38)';
+            env.rr(ctx, x0 + tw / 2 - 27 * s, cy + tk * 1.25, 54 * s, 24 * s, 12 * s); ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText('×' + combo, x0 + tw / 2, cy + tk * 1.25 + 12 * s);
+          } else if (hits === 0 && lives === 3) {
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.font = '700 ' + Math.round(12 * s) + 'px "Noto Kufi Arabic",Tahoma,Arial';
+            ctx.fillStyle = 'rgba(0,0,0,.30)';
+            env.rr(ctx, x0, cy + tk * 1.25, tw, 26 * s, 13 * s); ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,.95)';
+            ctx.fillText('دوس لما الشرطة تبقى جوه المنطقة', x0 + tw / 2, cy + tk * 1.25 + 13 * s);
+          }
+
+          /* مقياس إيقاع تحت */
+          var eqN = 9, eqW = Math.max(6 * s, tw / (eqN * 2.4)), eqGap = (tw - eqN * eqW) / (eqN - 1);
+          var eqBase = h * 0.9;
+          for (var ei = 0; ei < eqN; ei++) {
+            var amp = 0.25 + 0.75 * Math.abs(Math.sin(beat * 1.6 + ei * 0.7));
+            var eh = (10 + 44 * amp) * s * (ei % 3 === 1 ? 1.12 : 1);
+            var ex = x0 + ei * (eqW + eqGap);
+            var eg = ctx.createLinearGradient(0, eqBase - eh, 0, eqBase);
+            eg.addColorStop(0, rgba(th.accent, 0.85));
+            eg.addColorStop(1, rgba(th.accent, 0.22));
+            ctx.fillStyle = eg;
+            env.rr(ctx, ex, eqBase - eh, eqW, eh, eqW / 2); ctx.fill();
+          }
+
+          ctx.restore();
+        },
+
+        hud: function (ctx, W, H, S) {
+          if (top >= 3 && env.fx && env.fx.textPill) {
+            env.fx.textPill(ctx, 'أحسن تتابع ' + top, W / 2, H - 26 * S, S, th, 11);
+          }
+        }
+      };
+    }
+  };
+
+  })(typeof window !== 'undefined' ? window : this);
