@@ -912,6 +912,8 @@
             /* الأنبوب */
             var cx = r.x + r.w / 2, cy = r.y + r.h / 2, m2 = rotMask(BASE[c.piece], c.rot);
             var lw = Math.max(3, r.w * 0.13);
+            ctx.save();
+            env.rr(ctx, r.x + 1, r.y + 1, r.w - 2, r.h - 2, 11 * s); ctx.clip();
             ctx.lineCap = 'round';
             ctx.strokeStyle = c.isPath ? (okTile ? 'rgba(255,255,255,.95)' : rgba(th.accent, 0.85)) : rgba(th.accent, 0.34);
             ctx.lineWidth = lw;
@@ -924,6 +926,7 @@
             ctx.shadowBlur = 0;
             ctx.fillStyle = c.isPath ? 'rgba(255,255,255,.85)' : rgba(th.accent, 0.4);
             ctx.beginPath(); ctx.arc(cx, cy, lw * 0.42, 0, 7); ctx.fill();
+            ctx.restore();
             ctx.restore();
           }
 
