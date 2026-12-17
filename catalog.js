@@ -135,6 +135,21 @@
       name: 'نور', icon: '💡',
       line: 'شوف اللمبات بتولّع بأي ترتيب وكرّره',
       how: 'أربع لمبات بتولّع واحدة ورا التانية. دوس عليهم بنفس الترتيب. كل جولة بتزيد لمبة، وغلطة واحدة بتخلّص الجولة.'
+    },
+    path: {
+      name: 'طريق', icon: '🧩',
+      line: 'لف القطع ووصّل الخط من الأول لآخره',
+      how: 'دوس على أي قطعة تلفها ربع لفة. وصّل الخط لحد ما يوصل من البداية للنهاية. مفيش وقت، خد راحتك.'
+    },
+    tap: {
+      name: 'برق', icon: '⚡',
+      line: 'دوس على النور قبل ما يختفي',
+      how: 'النور بيظهر في حتة عشوائية وبيختفي بسرعة. دوس عليه بسرعة. الدوسة على الفاضي أو النور اللي بيختفي بياخد قلب.'
+    },
+    factory: {
+      name: 'مصنع', icon: '⚙️',
+      line: 'صنّع وطوّر لحد ما المصنع يمشي لوحده',
+      how: 'دوس «صنّع» تجمع قطع. لما تجمع كفاية دوس «طوّر» فيزيد الإنتاج لوحده. اختار امتى تجمع وامتى تطوّر.'
     }
   };
 
@@ -147,6 +162,9 @@
     chase: '<circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="3"/><path d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3"/>',
     memory: '<rect x="3" y="5" width="7.6" height="10.4" rx="2"/><rect x="13.4" y="8.6" width="7.6" height="10.4" rx="2"/>',
     tower: '<path d="M6 21V6.4L12 3l6 3.4V21"/><path d="M6 11.6h12M6 16.6h12"/><path d="M9.6 21v-4.4h4.8V21"/>',
+    path: '<path d="M4 8.5h5.2a2.6 2.6 0 0 1 2.6 2.6v1.8a2.6 2.6 0 0 0 2.6 2.6H20"/><circle cx="4" cy="8.5" r="1.9"/><circle cx="20" cy="15.5" r="1.9"/>',
+    tap: '<path d="M13.4 2.6L5 13.4h5.4L9.8 21.4l8.6-11h-5.4z"/>',
+    factory: '<circle cx="12" cy="12" r="3.1"/><path d="M12 2.9v2.6M12 18.5v2.6M2.9 12h2.6M18.5 12h2.6M5.6 5.6l1.9 1.9M16.5 16.5l1.9 1.9M18.4 5.6l-1.9 1.9M7.5 16.5l-1.9 1.9"/>',
     light: '<path d="M9.4 17.6h5.2"/><path d="M10.2 20.6h3.6"/><path d="M12 3.2a6.1 6.1 0 0 0-3.6 11c.6.4.9 1 .9 1.7v.1h5.4v-.1c0-.7.3-1.3.9-1.7A6.1 6.1 0 0 0 12 3.2z"/>',
     beat: '<circle cx="8.6" cy="16.4" r="3.5"/><circle cx="17.4" cy="14" r="2.9"/><path d="M12.1 16.4V5.2l8.2-1.9v10.7"/>',
     flip: '<path d="M12 2.6v18.8"/><path d="M7.4 7.6L3.8 12l3.6 4.4M16.6 7.6L20.2 12l-3.6 4.4"/><circle cx="12" cy="12" r="2.2"/>'
@@ -156,7 +174,7 @@
       'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[k] || '') + '</svg>';
   }
 
-  var TYPE_ORDER = ['run', 'collect', 'dodge', 'chase', 'memory', 'tower', 'flip', 'beat', 'light'];
+  var TYPE_ORDER = ['run', 'collect', 'dodge', 'chase', 'memory', 'tower', 'flip', 'beat', 'light', 'path', 'tap', 'factory'];
   var THEME_ORDER = ['desert', 'night', 'oasis', 'paper', 'sea', 'sakura',
     'brushland', 'soundoffury', 'ink', 'noir', 'fishing', 'animecel', 'pixel', 'flat', 'neon', 'gouache', 'steampunk', 'crayon', 'witchbrook', 'flatnight', 'clay', 'festival', 'gameboy', 'cine50', 'egypt', 'callig', 'album', 'ramadan',
     'meadow', 'neonracer', 'cineposter', 'brandguide', 'restprofile', 'tilemap', 'pastelpalace', 'animehud', 'elattar',
@@ -178,7 +196,10 @@
     tower:   { unit: 'م',     base: 120, step: 90, verb: 'اطلع لـ' },
     memory:  { unit: 'حركة',  base: 20,  step: -2, verb: 'خلّص في' },
     beat:    { unit: 'ضربة صح', base: 8, step: 5,  verb: 'خد' },
-    light:   { unit: 'نغمات', base: 5, step: 3,  verb: 'كرّر' }
+    light:   { unit: 'نغمات', base: 5, step: 3,  verb: 'كرّر' },
+    path:    { unit: 'طريق', base: 2, step: 1,  verb: 'وصّل' },
+    tap:     { unit: 'هدف', base: 8, step: 5,  verb: 'دوس' },
+    factory: { unit: 'قطعة', base: 40, step: 25, verb: 'صنّع' }
   };
   function goalOf(t, lv) {
     var G = GOALS[t] || GOALS.run;
@@ -202,7 +223,10 @@
     { line: 'طالب بيهرب من الجرس قبل ما يرن', t: 'chase', th: 'paper', n: 'قبل الجرس', d: 2 },
     { line: 'شمعة في ليل طويل، خليها شغّالة لأطول وقت', t: 'dodge', th: 'night', n: 'شمعة الليل', d: 2 },
     { line: 'طبل في فرح شعبي، دوس على الإيقاع', t: 'beat', th: 'festival', n: 'طبل الفرح', d: 1 },
-    { line: 'لمبات بتولّع في ليل البلد، كرّر الترتيب', t: 'light', th: 'night', n: 'نور الليل', d: 1 }
+    { line: 'لمبات بتولّع في ليل البلد، كرّر الترتيب', t: 'light', th: 'night', n: 'نور الليل', d: 1 },
+    { line: 'خط مياه قديم في المدينة، لف القطع ووصّله', t: 'path', th: 'egypt', n: 'خط المياه', d: 1 },
+    { line: 'لمعة برق في سما مغربية، دوس عليها بسرعة', t: 'tap', th: 'neonracer', n: 'لمعة برق', d: 1 },
+    { line: 'ورشة صغيرة بتكبر شوية بشوية', t: 'factory', th: 'brandguide', n: 'ورشة صغيرة', d: 1 }
   ];
 
   /* ---------- ألعاب الأركيد الجاهزة ---------- */
@@ -224,7 +248,13 @@
     { n: 'طبل الفرح', t: 'beat', th: 'festival', d: 1,
       g: 'الشرطة بتلف على الشريط: دوس في اللحظة الصح' },
     { n: 'نور الليل', t: 'light', th: 'night', d: 1,
-      g: 'أربع لمبات بتولّع بالترتيب: كرّره زي ما شفته' }
+      g: 'أربع لمبات بتولّع بالترتيب: كرّره زي ما شفته' },
+    { n: 'خط المياه', t: 'path', th: 'egypt', d: 1,
+      g: 'لف القطع ووصّل الخط من أوله لآخره' },
+    { n: 'لمعة برق', t: 'tap', th: 'neonracer', d: 1,
+      g: 'النور بيظهر ويختفي: دوس عليه قبل ما يروح' },
+    { n: 'ورشة صغيرة', t: 'factory', th: 'brandguide', d: 1,
+      g: 'صنّع وطوّر لحد ما الورشة تمشي لوحدها' }
   ];
 
   g.CATALOG = {
