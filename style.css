@@ -427,3 +427,18 @@ footer .mk{font-size:var(--t-sm)}
 .nsc{font-size:21px;font-weight:700;color:#3f8f5a;font-variant-numeric:tabular-nums;letter-spacing:.5px}
 .n5{font-size:11px;color:#8a7358;margin-top:5px;padding-inline-start:36px}
 @media(max-width:400px){.nsc{font-size:19px}.nname b{font-size:13px}}
+
+/* كارت الأركيد: زرار «كمّل» تحت الكارت، مش جواه */
+.cwrap{display:flex;flex-direction:column;gap:6px;min-width:0}
+.cwrap .gcard.poster{width:100%}
+.contbtn{
+  display:flex;flex-direction:column;align-items:center;gap:1px;
+  background:#fff8e6;border:1px solid #e6d9c3;color:#7a4b13;border-radius:12px;
+  padding:7px 8px;font:inherit;font-size:12.5px;font-weight:700;line-height:1.3;
+  cursor:pointer;-webkit-tap-highlight-color:transparent
+}
+.contbtn small{font-size:10.5px;font-weight:400;color:#8a7358}
+.contbtn:active{background:#f4e7cf;transform:scale(.99)}
+
+/* كارت من غير زرار «كمّل» ميتطوّلش عشان جاره أطول */
+.cards > *{align-self:start}
