@@ -76,6 +76,8 @@
       $('ovGoal').textContent = '';
       return;
     }
+    var isOriginal = (C.ARCADE || []).some(function (o) { return o.t === cfg.t && o.th === cfg.th && o.n === cfg.n; });
+    if (isOriginal) { var es = $('endSave'); if (es) es.style.display = 'none'; }
     document.title = (cfg.n || 'لعبة') + ' — استوديو جمال';
     $('ovName').textContent = cfg.n || ('لعبة ' + C.TYPES[cfg.t].name);
     $('ovGoal').textContent = 'الهدف: ' + C.goalText(cfg.t, cfg.lv || 1) + ' · ' + C.THEMES[cfg.th].name;
