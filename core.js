@@ -224,18 +224,7 @@
       rr(ctx, W - w - 12 * S, 9 * S, w, 34 * S, 17 * S); ctx.fill();
       ctx.fillStyle = '#fff';
       ctx.fillText(label, W - 24 * S, 27 * S);
-      if (st.lv > 1) {
-        var lt = 'جولة ' + st.lv;
-        ctx.font = '700 ' + Math.round(11 * S) + 'px "Noto Kufi Arabic",Tahoma,Arial';
-        var lw = ctx.measureText(lt).width + 14 * S;
-        ctx.fillStyle = 'rgba(0,0,0,.22)';
-        rr(ctx, W - lw - 12 * S, 44 * S, lw, 20 * S, 10 * S); ctx.fill();
-        ctx.fillStyle = th.ink;
-        ctx.textAlign = 'center';
-        ctx.fillText(lt, W - 12 * S - lw / 2, 55 * S);
-        ctx.textAlign = 'right';
-        ctx.font = '700 ' + Math.round(15 * S) + 'px "Noto Kufi Arabic",Cairo,Tahoma,Arial,sans-serif';
-      }
+      /* رقم الجولة بقى في شريط المراحل فوق الكانفس — مش هنا (منع التكرار) */
       if (G.hud) G.hud(ctx, W, H, S, th);
       ctx.restore();
     }
