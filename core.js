@@ -54,6 +54,32 @@
     return false;
   }
 
+  /* ---------- لوحة النتائج: أفضل نتيجة لكل نوع على الجهاز ---------- */
+  function lbKey(t) { return 'sg:lb:' + t; }
+  function lbList(t) {
+    try {
+      var a = JSON.parse(localStorage.getItem(lbKey(t)) || '[]');
+      return a && a.length ? a : [];
+    } catch (e) { return []; }
+  }
+  function recordRun(cfg, score, lv) {
+    if (!(score > 0)) return;
+    var list = lbList(cfg.t);
+    list.push({ s: score, th: cfg.th, d: cfg.d | 0, lv: lv || 1, ts: Date.now() });
+    list.sort(function (a, b) { return b.s - a.s; });
+    list = list.slice(0, 5);
+    try { localStorage.setItem(lbKey(cfg.t), JSON.stringify(list)); } catch (e) {}
+    try {
+      var k = 'sg:lv:' + cfg.t;
+      var top = parseInt(localStorage.getItem(k) || '0', 10) || 0;
+      if ((lv || 1) > top) localStorage.setItem(k, String(lv || 1));
+    } catch (e) {}
+  }
+  function typeBest(t) { var l = lbList(t); return l.length ? l[0] : null; }
+  function typeTopLv(t) {
+    try { return parseInt(localStorage.getItem('sg:lv:' + t) || '0', 10) || 0; } catch (e) { return 0; }
+  }
+
   /* ---------- خلفيات ---------- */
   function makeBg(th, W, H, dpr) {
     var cv = document.createElement('canvas');
@@ -229,6 +255,7 @@
       st.over = true; st.won = true;
       var score = Math.floor(st.score);
       var isNew = setBest(cfg, score);
+      recordRun(cfg, score, st.lv + 1);
       if (g.SFX) g.SFX.win();
       if (hooks.onWin) hooks.onWin({ score: score, best: Math.max(score, getBest(cfg)), isNew: isNew, lv: st.lv, goal: st.goal, label: G.scoreLabel ? G.scoreLabel(score) : String(score) });
     }
@@ -335,6 +362,7 @@
 
   g.STUDIO = {
     play: play, encode: encode, decode: decode, getBest: getBest, poster: poster,
+    lbList: lbList, typeBest: typeBest, typeTopLv: typeTopLv,
     gameUrl: function (cfg, base) {
       return (base || 'play.html') + '#c=' + encode(cfg);
     }
