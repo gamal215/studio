@@ -70,7 +70,25 @@
 
   if (window.SFX) SFX.bind();
   var box = $('arcadeCards');
-  C.ARCADE.forEach(function (o) { box.appendChild(S.poster(o)); });
+  C.ARCADE.forEach(function (o) {
+    var p = S.poster(o);
+    var top = S.typeTopLv(o.t);
+    if (top > 1) {
+      var wrap = document.createElement('div');
+      wrap.className = 'cwrap';
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'contbtn';
+      var m = document.createElement('span'); m.textContent = 'كمّل من الجولة ' + top;
+      var sm = document.createElement('small'); sm.textContent = 'تدريب · النتيجة مش بتتسجل';
+      b.appendChild(m); b.appendChild(sm);
+      b.addEventListener('click', function () {
+        var cfg = { t: o.t, th: o.th, d: o.d, lv: top, n: o.n, g: o.g, tr: 1 };
+        location.href = 'play.html#c=' + S.encode(cfg);
+      });
+      wrap.appendChild(p); wrap.appendChild(b);
+      box.appendChild(wrap);
+    } else box.appendChild(p);
+  });
 
   var mine = [];
   try { mine = JSON.parse(localStorage.getItem('sg:mine') || '[]') || []; } catch (e) { mine = []; }
@@ -112,7 +130,9 @@
       var sc = document.createElement('span'); sc.className = 'nsc'; sc.textContent = String(r.best);
       row.appendChild(ic); row.appendChild(nm); row.appendChild(sc);
       var t5 = document.createElement('div'); t5.className = 'n5';
-      t5.textContent = 'أفضل 5 نتائج: ' + r.list.map(function (x) { return x.s; }).join(' · ');
+      var ss = r.list.map(function (x) { return String(x.s); });
+      var head = ss.length === 1 ? 'نتيجة واحدة' : (ss.length === 2 ? 'نتيجتين' : ss.length + ' نتائج');
+      t5.textContent = head + ': ' + ss.join(' · ');
       line.appendChild(row); line.appendChild(t5);
       wrap.appendChild(line);
     });
