@@ -262,7 +262,9 @@
     ];
     for (i = 0; i < layers.length; i++) {
       var L = layers[i], span = w + 200 * s, off = (t * sp * L.sp) % span;
-      ctx.globalAlpha = L.a; ctx.fillStyle = th.groundDark;
+      /* النخل محتاج تباين أعلى من المدينة عشان يبان على سما فاتحة */
+      var aa = Math.min(0.85, L.a * (o.alpha || (kind === 'palms' ? 2.4 : 1)));
+      ctx.globalAlpha = aa; ctx.fillStyle = th.groundDark;
       if (kind === 'city') {
         var bw = (w / 5.5);
         for (k = 0; k < 9; k++) {
