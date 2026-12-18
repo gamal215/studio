@@ -133,7 +133,9 @@
       var ss = r.list.map(function (x) { return String(x.s); });
       var head = ss.length === 1 ? 'نتيجة واحدة' : (ss.length === 2 ? 'نتيجتين' : ss.length + ' نتائج');
       t5.textContent = head + ': ' + ss.join(' · ');
-      line.appendChild(row); line.appendChild(t5);
+      var nx = document.createElement('div'); nx.className = 'nnext';
+      nx.textContent = 'الجولة الجاية: ' + C.goalText(r.t, r.lv);
+      line.appendChild(row); line.appendChild(t5); line.appendChild(nx);
       wrap.appendChild(line);
     });
     box.appendChild(wrap);
