@@ -493,6 +493,36 @@
           var mx = x0 + pos * tw;
           var D = drum(), r = D.r;
 
+          /* كواليس الحفلة: ضلمة، كشافات، وجمهور في الآخر */
+          var bgG = ctx.createLinearGradient(0, 0, 0, h);
+          bgG.addColorStop(0, 'rgba(0,0,0,.50)');
+          bgG.addColorStop(0.55, rgba(th.accent, 0.06));
+          bgG.addColorStop(1, rgba(th.accent, 0.14));
+          ctx.fillStyle = bgG; ctx.fillRect(0, 0, w, h);
+          var lamps = [[0.16, -0.12], [0.84, -0.12]];
+          for (var li = 0; li < 2; li++) {
+            var lx = w * lamps[li][0], lw = w * 0.46;
+            var lg = ctx.createLinearGradient(lx, 0, lx + (li ? -1 : 1) * lw * 0.3, h * 0.8);
+            lg.addColorStop(0, rgba('#fff6c8', 0.20));
+            lg.addColorStop(1, rgba('#fff6c8', 0));
+            ctx.fillStyle = lg;
+            ctx.beginPath();
+            ctx.moveTo(lx, 0);
+            ctx.lineTo(lx - (li ? -1 : 1) * lw * 0.12, 0);
+            ctx.lineTo(lx + (li ? -1 : 1) * lw * 0.5, h * 0.86);
+            ctx.lineTo(lx - (li ? -1 : 1) * lw * 0.5, h * 0.86);
+            ctx.closePath(); ctx.fill();
+          }
+          ctx.fillStyle = 'rgba(0,0,0,.42)';
+          for (var ci = 0; ci < 9; ci++) {
+            var chx = (ci + 0.5) * (w / 9) + Math.sin(beat * 0.9 + ci) * 3 * s;
+            ctx.beginPath();
+            ctx.arc(chx, h - 6 * s, (11 + (ci % 3) * 2) * s, Math.PI, 0);
+            ctx.fill();
+          }
+          ctx.fillStyle = 'rgba(0,0,0,.30)';
+          ctx.fillRect(0, h - 7 * s, w, 7 * s);
+
           ctx.save();
           if (bad > 0) {
             var k = bad / 0.34;
