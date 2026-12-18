@@ -1280,4 +1280,349 @@
     }
   };
 
+  /* ============ 13) كلمة (لغز كلمات) ============ */
+  G.word = {
+    create: function (env) {
+      var st = env.st, th = env.th;
+      var w = env.W, h = env.H, s = env.S;
+      var WORDS = [
+        { w: 'كتاب', h: 'بتقرا فيه الدروس' },
+        { w: 'قلم', h: 'بتكتب بيه' },
+        { w: 'شمس', h: 'بتطلع في الصبح' },
+        { w: 'قمر', h: 'بيبان في الليل' },
+        { w: 'نهر', h: 'المية بتجري فيه' },
+        { w: 'بيت', h: 'بتسكن فيه' },
+        { w: 'باب', h: 'بتدخل منه' },
+        { w: 'عين', h: 'بتشوف بيها' },
+        { w: 'سمك', h: 'بيعيش في المية' },
+        { w: 'زهرة', h: 'بتطلع في الجنينة' },
+        { w: 'مطر', h: 'بينزل من السما' },
+        { w: 'جبل', h: 'عالي وأصله حجر' },
+        { w: 'نجم', h: 'بيلمع في السما بالليل' },
+        { w: 'عسل', h: 'النحل بيعمله' },
+        { w: 'قمر', h: 'بيبان في الليل' },
+        { w: 'سحاب', h: 'بيمشي في السما' }
+      ];
+      var cur = null, tiles = [], slots = [], score = 0, mistakes = 0;
+      var flash = 0, shake = 0, fade = 0, lastIdx = -1;
+
+      function next() {
+        var i = (Math.random() * WORDS.length) | 0, guard = 0;
+        while (i === lastIdx && guard++ < 8) i = (Math.random() * WORDS.length) | 0;
+        lastIdx = i;
+        cur = WORDS[i];
+        slots = [];
+        var chars = cur.w.split('');
+        var order = [];
+        for (var k = 0; k < chars.length; k++) order.push(k);
+        for (var j = order.length - 1; j > 0; j--) {
+          var r = (Math.random() * (j + 1)) | 0, t = order[j]; order[j] = order[r]; order[r] = t;
+        }
+        tiles = order.map(function (oi) { return { ch: chars[oi], used: false }; });
+      }
+      next();
+
+      function geom() {
+        var n = cur.w.length;
+        var bw = Math.min((w - 40 * s) / n - 8 * s, 54 * s);
+        var gap = 8 * s;
+        var total = bw * n + gap * (n - 1);
+        var sx = (w - total) / 2;
+        var sy = h * 0.40;
+        var tw = Math.min((w - 40 * s) / Math.max(tiles.length, 4) - 8 * s, 52 * s);
+        var tgap = 8 * s;
+        var ttotal = tw * tiles.length + tgap * (tiles.length - 1);
+        var tx = (w - ttotal) / 2;
+        var ty = h * 0.60;
+        return { bw: bw, gap: gap, sx: sx, sy: sy, tw: tw, tgap: tgap, tx: tx, ty: ty, n: n };
+      }
+
+      if (typeof location !== 'undefined' && /[?&]dbg=1/.test(location.search)) {
+        g.__word = function () {
+          var G = geom();
+          return { word: cur.w, hint: cur.h, slots: slots.slice(), mistakes: mistakes, score: score, fade: fade,
+            tiles: tiles.map(function (t, ix) {
+              return { ch: t.ch, used: t.used, cx: G.tx + ix * (G.tw + G.tgap) + G.tw / 2, cy: G.ty + G.tw / 2 };
+            }) };
+        };
+      }
+
+      return {
+        resize: function (nw, nh, ns) { w = nw; h = nh; s = ns; },
+
+        onDown: function () {
+          if (fade > 0) return;
+          var G = geom(), mx = env.P.x * w, my = env.P.y * h;
+          /* الأزرار */
+          if (my > h * 0.80) {
+            if (mx > w / 2 - 60 * s && mx < w / 2 + 60 * s) {
+              slots = [];
+              for (var u = 0; u < tiles.length; u++) tiles[u].used = false;
+              if (env.sfx) env.sfx.jump();
+              return;
+            }
+          }
+          for (var i = 0; i < tiles.length; i++) {
+            if (tiles[i].used) continue;
+            var r = { x: G.tx + i * (G.tw + G.tgap), y: G.ty, w: G.tw, h: G.tw };
+            if (mx >= r.x && mx <= r.x + r.w && my >= r.y && my <= r.y + r.h) {
+              if (tiles[i].ch === cur.w.charAt(slots.length)) {
+                tiles[i].used = true; slots.push(tiles[i].ch);
+                if (env.sfx) env.sfx.coin();
+                if (slots.length === cur.w.length) {
+                  score++; st.score = score; flash = 0.5; fade = 0.9;
+                  if (env.sfx) env.sfx.catch();
+                  if (env.fx) env.fx.burst(w / 2, G.sy + G.bw / 2, th.accent, 16, { speed: 180, grav: 90, life: 0.6, r: 2.6 * s });
+                }
+              } else {
+                mistakes++; shake = 0.32;
+                if (env.sfx) env.sfx.hit();
+              }
+              return;
+            }
+          }
+        },
+
+        step: function (dt) {
+          if (flash > 0) flash -= dt;
+          if (shake > 0) shake -= dt;
+          if (fade > 0) { fade -= dt; if (fade <= 0) next(); }
+        },
+
+        draw: function (ctx) {
+          var G = geom(), i;
+          ctx.save();
+          if (shake > 0) ctx.translate(Math.sin(shake * 90) * 5 * s, 0);
+
+          /* التلميح */
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.font = '700 ' + Math.round(12 * s) + 'px "Noto Kufi Arabic",Tahoma,Arial';
+          ctx.fillStyle = 'rgba(18,14,10,.66)';
+          env.rr(ctx, w / 2 - 92 * s, h * 0.20, 184 * s, 26 * s, 13 * s); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,.96)';
+          ctx.fillText(cur.h, w / 2, h * 0.20 + 13 * s);
+
+          /* خانات الحروف */
+          for (i = 0; i < G.n; i++) {
+            var x = w - G.sx - (i + 1) * G.bw - i * G.gap;
+            var filled = slots.length > i;
+            ctx.save();
+            ctx.shadowColor = 'rgba(0,0,0,.45)';
+            ctx.shadowBlur = 8 * s; ctx.shadowOffsetY = 3 * s;
+            ctx.fillStyle = filled ? rgba(th.accent, 0.95) : 'rgba(255,255,255,.62)';
+            env.rr(ctx, x, G.sy, G.bw, G.bw, 12 * s); ctx.fill();
+            ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+            ctx.strokeStyle = filled ? 'rgba(255,255,255,.75)' : rgba(th.accent, 0.75);
+            ctx.lineWidth = Math.max(1, 1.5 * s);
+            env.rr(ctx, x + 0.5, G.sy + 0.5, G.bw - 1, G.bw - 1, 12 * s); ctx.stroke();
+            if (filled) {
+              ctx.fillStyle = '#1d1410';
+              ctx.font = '700 ' + Math.round(G.bw * 0.5) + 'px "Noto Kufi Arabic",Tahoma,Arial';
+              ctx.fillText(slots[i], x + G.bw / 2, G.sy + G.bw / 2 + 1);
+            }
+            ctx.restore();
+          }
+
+          /* بلاطات الحروف */
+          for (i = 0; i < tiles.length; i++) {
+            var tx = G.tx + i * (G.tw + G.tgap);
+            ctx.save();
+            ctx.globalAlpha = tiles[i].used ? 0.22 : 1;
+            ctx.shadowColor = 'rgba(0,0,0,.4)';
+            ctx.shadowBlur = 8 * s; ctx.shadowOffsetY = 3 * s;
+            var tg = ctx.createLinearGradient(tx, G.ty, tx, G.ty + G.tw);
+            tg.addColorStop(0, 'rgba(255,253,246,.98)');
+            tg.addColorStop(1, rgba(th.accent, 0.9));
+            ctx.fillStyle = tg;
+            env.rr(ctx, tx, G.ty, G.tw, G.tw, 13 * s); ctx.fill();
+            ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+            ctx.fillStyle = '#1d1410';
+            ctx.font = '700 ' + Math.round(G.tw * 0.5) + 'px "Noto Kufi Arabic",Tahoma,Arial';
+            ctx.fillText(tiles[i].ch, tx + G.tw / 2, G.ty + G.tw / 2 + 1);
+            ctx.restore();
+          }
+
+          /* زرار مسح */
+          var by = h * 0.80;
+          ctx.fillStyle = 'rgba(0,0,0,.34)';
+          env.rr(ctx, w / 2 - 60 * s, by, 120 * s, 38 * s, 19 * s); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,.95)';
+          ctx.font = '700 ' + Math.round(13 * s) + 'px "Noto Kufi Arabic",Tahoma,Arial';
+          ctx.fillText('امسح وابدأ من جديد', w / 2, by + 19 * s);
+
+          if (flash > 0) {
+            ctx.fillStyle = 'rgba(255,255,255,' + (flash * 0.3) + ')';
+            ctx.fillRect(0, 0, w, h);
+          }
+          ctx.restore();
+        },
+
+        hud: function (ctx, W, H, S) {
+          if (env.fx && env.fx.textPill) env.fx.textPill(ctx, 'غلطات ' + mistakes, W / 2, H - 26 * S, S, th, 11);
+        }
+      };
+    }
+  };
+
+  /* ============ 14) حسبة (لغز أرقام) ============ */
+  G.sum = {
+    create: function (env) {
+      var st = env.st, th = env.th;
+      var w = env.W, h = env.H, s = env.S;
+      var target = 10, tiles = [], sum = 0, rounds = 0, mistakes = 0;
+      var flash = 0, shake = 0, fade = 0;
+
+      function next() {
+        rounds++;
+        var t = 7 + rounds * 2 + ((Math.random() * 4) | 0);
+        target = t;
+        sum = 0;
+        var picks = [];
+        /* قطعتين أو تلاتة مجموعهم الهدف بالظبط */
+        var parts = (t > 12 && Math.random() < 0.5) ? 3 : 2;
+        var remain = t;
+        for (var p = 0; p < parts; p++) {
+          var left = parts - p - 1;
+          var lo = 1, hi = Math.min(9, remain - left);
+          var v = lo + ((Math.random() * (hi - lo + 1)) | 0);
+          if (left === 0) v = Math.min(remain, 9);
+          if (v < 1) v = 1;
+          picks.push(v); remain -= v;
+        }
+        if (remain > 0) picks[picks.length - 1] += remain;
+        /* قطع زيادة */
+        var extra = 2;
+        for (var e = 0; e < extra; e++) picks.push(1 + ((Math.random() * 9) | 0));
+        tiles = picks.map(function (v) { return { v: v, used: false }; });
+        for (var j = tiles.length - 1; j > 0; j--) {
+          var r = (Math.random() * (j + 1)) | 0, tt = tiles[j]; tiles[j] = tiles[r]; tiles[r] = tt;
+        }
+      }
+      next();
+
+      function geom() {
+        var n = tiles.length;
+        var tw = Math.min((w - 36 * s) / Math.max(n, 4) - 8 * s, 60 * s);
+        var gap = 8 * s;
+        var total = tw * n + gap * (n - 1);
+        return { tw: tw, gap: gap, tx: (w - total) / 2, ty: h * 0.56, total: total };
+      }
+
+      if (typeof location !== 'undefined' && /[?&]dbg=1/.test(location.search)) {
+        g.__sum = function () {
+          var G = geom();
+          return { target: target, sum: sum, rounds: rounds, mistakes: mistakes, score: st.score, fade: fade,
+            tiles: tiles.map(function (t, ix) {
+              return { v: t.v, used: t.used, cx: G.tx + ix * (G.tw + G.gap) + G.tw / 2, cy: G.ty + G.tw / 2 };
+            }) };
+        };
+      }
+
+      return {
+        resize: function (nw, nh, ns) { w = nw; h = nh; s = ns; },
+
+        onDown: function () {
+          if (fade > 0) return;
+          var G = geom(), mx = env.P.x * w, my = env.P.y * h;
+          /* مسح */
+          if (my > h * 0.78 && mx > w / 2 - 62 * s && mx < w / 2 + 62 * s) {
+            sum = 0;
+            for (var u = 0; u < tiles.length; u++) tiles[u].used = false;
+            if (env.sfx) env.sfx.jump();
+            return;
+          }
+          for (var i = 0; i < tiles.length; i++) {
+            if (tiles[i].used) continue;
+            var r = { x: G.tx + i * (G.tw + G.gap), y: G.ty, w: G.tw, h: G.tw };
+            if (mx >= r.x && mx <= r.x + r.w && my >= r.y && my <= r.y + r.h) {
+              tiles[i].used = true;
+              sum += tiles[i].v;
+              if (sum === target) {
+                st.score = rounds; flash = 0.5; fade = 0.9;
+                if (env.sfx) env.sfx.catch();
+                if (env.fx) env.fx.burst(w / 2, h * 0.36, th.accent, 16, { speed: 180, grav: 90, life: 0.6, r: 2.6 * s });
+              } else if (sum > target) {
+                mistakes++; shake = 0.32;
+                if (env.sfx) env.sfx.hit();
+                sum = 0;
+                for (var k = 0; k < tiles.length; k++) tiles[k].used = false;
+              } else if (env.sfx) env.sfx.coin();
+              return;
+            }
+          }
+        },
+
+        step: function (dt) {
+          if (flash > 0) flash -= dt;
+          if (shake > 0) shake -= dt;
+          if (fade > 0) { fade -= dt; if (fade <= 0) next(); }
+        },
+
+        draw: function (ctx) {
+          var G = geom(), i;
+          ctx.save();
+          if (shake > 0) ctx.translate(Math.sin(shake * 90) * 5 * s, 0);
+
+          /* الهدف */
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.font = '700 ' + Math.round(11 * s) + 'px "Noto Kufi Arabic",Tahoma,Arial';
+          ctx.fillStyle = 'rgba(255,255,255,.8)';
+          ctx.fillText('الهدف', w / 2, h * 0.17);
+          var tg = ctx.createRadialGradient(w / 2, h * 0.31, 4, w / 2, h * 0.31, 74 * s);
+          tg.addColorStop(0, rgba(th.accent, 0.45));
+          tg.addColorStop(1, rgba(th.accent, 0));
+          ctx.fillStyle = tg;
+          ctx.beginPath(); ctx.arc(w / 2, h * 0.31, 74 * s, 0, 7); ctx.fill();
+          ctx.fillStyle = 'rgba(0,0,0,.34)';
+          env.rr(ctx, w / 2 - 52 * s, h * 0.31 - 40 * s, 104 * s, 80 * s, 18 * s); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '700 ' + Math.round(38 * s) + 'px "Noto Kufi Arabic",Tahoma,Arial';
+          ctx.fillText(String(target), w / 2, h * 0.31);
+
+          /* المجموع */
+          ctx.font = '700 ' + Math.round(15 * s) + 'px "Noto Kufi Arabic",Tahoma,Arial';
+          ctx.fillStyle = sum === 0 ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.95)';
+          ctx.fillText('المجموع ' + sum, w / 2, h * 0.47);
+
+          /* البلاطات */
+          for (i = 0; i < tiles.length; i++) {
+            var tx = G.tx + i * (G.tw + G.gap);
+            ctx.save();
+            ctx.globalAlpha = tiles[i].used ? 0.28 : 1;
+            ctx.shadowColor = 'rgba(0,0,0,.4)';
+            ctx.shadowBlur = 8 * s; ctx.shadowOffsetY = 3 * s;
+            var bg = ctx.createLinearGradient(tx, G.ty, tx, G.ty + G.tw);
+            bg.addColorStop(0, 'rgba(255,253,246,.98)');
+            bg.addColorStop(1, rgba(th.accent, 0.9));
+            ctx.fillStyle = bg;
+            env.rr(ctx, tx, G.ty, G.tw, G.tw, 13 * s); ctx.fill();
+            ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+            ctx.fillStyle = '#1d1410';
+            ctx.font = '700 ' + Math.round(G.tw * 0.46) + 'px "Noto Kufi Arabic",Tahoma,Arial';
+            ctx.fillText(String(tiles[i].v), tx + G.tw / 2, G.ty + G.tw / 2 + 1);
+            ctx.restore();
+          }
+
+          /* مسح */
+          var by = h * 0.78;
+          ctx.fillStyle = 'rgba(0,0,0,.34)';
+          env.rr(ctx, w / 2 - 62 * s, by, 124 * s, 38 * s, 19 * s); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,.95)';
+          ctx.font = '700 ' + Math.round(13 * s) + 'px "Noto Kufi Arabic",Tahoma,Arial';
+          ctx.fillText('امسح المجموع', w / 2, by + 19 * s);
+
+          if (flash > 0) {
+            ctx.fillStyle = 'rgba(255,255,255,' + (flash * 0.3) + ')';
+            ctx.fillRect(0, 0, w, h);
+          }
+          ctx.restore();
+        },
+
+        hud: function (ctx, W, H, S) {
+          if (env.fx && env.fx.textPill) env.fx.textPill(ctx, 'غلطات ' + mistakes, W / 2, H - 26 * S, S, th, 11);
+        }
+      };
+    }
+  };
+
   })(typeof window !== 'undefined' ? window : this);
