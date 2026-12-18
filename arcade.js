@@ -83,6 +83,42 @@
     });
   }
 
+  /* ---------- أرقامي: أفضل نتيجة لكل نوع ---------- */
+  (function numbers() {
+    var box = $('numBox'), empty = $('numEmpty');
+    if (!box) return;
+    var rows = [];
+    C.TYPE_ORDER.forEach(function (t) {
+      var b = S.typeBest(t);
+      if (!b) return;
+      rows.push({ t: t, best: b.s, lv: S.typeTopLv(t), list: S.lbList(t) });
+    });
+    if (!rows.length) { if (empty) empty.hidden = false; return; }
+    rows.sort(function (a, b) { return b.best - a.best; });
+    var wrap = document.createElement('div');
+    wrap.className = 'numcard';
+    rows.forEach(function (r) {
+      var TY = C.TYPES[r.t] || { name: r.t };
+      var line = document.createElement('div');
+      line.className = 'nline';
+      var row = document.createElement('div');
+      row.className = 'numrow';
+      var ic = document.createElement('span'); ic.className = 'nic'; ic.innerHTML = C.icon(r.t);
+      var nm = document.createElement('div'); nm.className = 'nname';
+      var b = document.createElement('b'); b.textContent = TY.name;
+      var sm = document.createElement('small');
+      sm.textContent = r.lv > 1 ? 'وصلت للجولة ' + r.lv : 'جولة واحدة';
+      nm.appendChild(b); nm.appendChild(sm);
+      var sc = document.createElement('span'); sc.className = 'nsc'; sc.textContent = String(r.best);
+      row.appendChild(ic); row.appendChild(nm); row.appendChild(sc);
+      var t5 = document.createElement('div'); t5.className = 'n5';
+      t5.textContent = 'أفضل 5 نتائج: ' + r.list.map(function (x) { return x.s; }).join(' · ');
+      line.appendChild(row); line.appendChild(t5);
+      wrap.appendChild(line);
+    });
+    box.appendChild(wrap);
+  })();
+
   function mineCard(o) {
     var cfg = { t: o.t, th: o.th, d: o.d | 0, lv: 1, n: o.n || '', g: o.g || '' };
     var code = S.encode(cfg);
