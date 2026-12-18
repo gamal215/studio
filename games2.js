@@ -56,6 +56,16 @@
         },
         draw: function (ctx) {
           if (env.scroll) env.scroll(st.t * 10, 0);
+          if (env.fx && env.fx.scene) env.fx.scene(ctx, th, w, h, { horizon: h * 0.86, t: st.t, s: s, kind: 'palms', sp: 30, clouds: 3 });
+          /* حبوب لقاح طايرة — عمق وحركة */
+          for (var q = 0; q < 7; q++) {
+            var qx = ((w * (0.1 + q * 0.14) + Math.sin(st.t * 0.8 + q) * 22 * s - st.t * (6 + q * 2)) % (w + 40 * s) + w + 40 * s) % (w + 40 * s) - 20 * s;
+            var qy = h * (0.2 + ((q * 17) % 60) / 100) + Math.sin(st.t * 1.3 + q * 2) * 12 * s;
+            ctx.globalAlpha = 0.16 + (q % 3) * 0.05;
+            ctx.fillStyle = th.accent;
+            ctx.beginPath(); ctx.arc(qx, qy, (1.6 + (q % 3) * 0.7) * s, 0, 7); ctx.fill();
+          }
+          ctx.globalAlpha = 1;
           if (pulse > 0) {
             ctx.strokeStyle = 'rgba(255,255,255,' + pulse * 1.6 + ')';
             ctx.lineWidth = 3 * s;
@@ -279,7 +289,7 @@
     create: function (env) {
       var st = env.st, P = env.P, th = env.th, mul = env.mul;
       var w = env.W, h = env.H, s = env.S;
-      var pw, ph, px, py, vy = 0, plats = [], camY = 0, nextY = 0, jump = 700, top = 0;
+      var pw, ph, px, py, vy = 0, plats = [], camY = 0, nextY = 0, jump = 700, top = 0, wallG = null;
 
       function resize(nw, nh, ns) {
         w = nw; h = nh; s = ns;
@@ -345,15 +355,46 @@
         },
         draw: function (ctx) {
           if (env.scroll) env.scroll(0, camY * 0.45);
-          ctx.fillStyle = 'rgba(0,0,0,.10)';
-          ctx.fillRect(0, 0, w, h);
-          for (var i = 0; i < plats.length; i++) {
+          var i, k, yy, xx;
+          if (!wallG) {
+            wallG = ctx.createLinearGradient(0, 0, 0, h);
+            wallG.addColorStop(0, th.sky[0]); wallG.addColorStop(0.55, th.sky[1]);
+            wallG.addColorStop(1, th.groundDark);
+          }
+          ctx.fillStyle = wallG; ctx.fillRect(0, 0, w, h);
+
+          /* حيطة طوب بعمقين — بتتحرك أبطأ من اللعب */
+          var rowH = 24 * s, bw = 52 * s;
+          var base1 = camY * 0.30, off1 = ((base1 % rowH) + rowH) % rowH;
+          ctx.strokeStyle = 'rgba(0,0,0,.07)'; ctx.lineWidth = 1.4 * s;
+          for (yy = off1 - rowH, k = 0; yy < h + rowH; yy += rowH, k++) {
+            ctx.beginPath(); ctx.moveTo(0, yy); ctx.lineTo(w, yy); ctx.stroke();
+            var jx = (((k % 2) * bw / 2) - ((base1 * 0.25) % bw) + bw) % bw;
+            ctx.fillStyle = 'rgba(0,0,0,.05)';
+            for (xx = jx - bw; xx < w + bw; xx += bw) ctx.fillRect(xx, yy, 1.4 * s, rowH);
+          }
+          var base2 = camY * 0.62, off2 = ((base2 % (rowH * 1.6)) + rowH * 1.6) % (rowH * 1.6);
+          ctx.fillStyle = 'rgba(0,0,0,.05)';
+          for (yy = off2 - rowH * 1.6; yy < h + rowH * 1.6; yy += rowH * 1.6) {
+            for (xx = ((base2 * 0.4) % (bw * 1.5)) - bw * 1.5; xx < w + bw * 1.5; xx += bw * 1.5) {
+              ctx.fillRect(xx, yy, bw * 1.5 - 3 * s, 2 * s);
+            }
+          }
+
+          for (i = 0; i < plats.length; i++) {
             var p = plats[i];
             if (p.y > h + 20 || p.y < -20) continue;
+            ctx.fillStyle = 'rgba(0,0,0,.18)';
+            env.rr(ctx, p.x + 2 * s, p.y + 3 * s, p.w, p.h, 4 * s); ctx.fill();
             ctx.fillStyle = th.ground;
             env.rr(ctx, p.x, p.y, p.w, p.h, 4 * s); ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,.22)';
+            env.rr(ctx, p.x + 2 * s, p.y + 1.5 * s, p.w - 4 * s, 2 * s, 1.5 * s); ctx.fill();
             ctx.fillStyle = th.groundDark;
             env.rr(ctx, p.x, p.y + p.h - 3 * s, p.w, 3 * s, 2 * s); ctx.fill();
+            ctx.fillStyle = 'rgba(0,0,0,.10)';
+            var jn = Math.max(1, Math.round(p.w / (18 * s)));
+            for (k = 1; k < jn; k++) ctx.fillRect(p.x + (p.w / jn) * k, p.y + 2 * s, 1.2 * s, p.h - 5 * s);
           }
           env.drawHero(0, ctx, px, py, pw, th, { rot: vy < 0 ? -0.1 : 0.05, sx: vy < 0 ? 0.92 : 1.04, sy: vy < 0 ? 1.08 : 0.96 });
         },
@@ -737,6 +778,8 @@
 
         draw: function (ctx) {
           var i, p;
+          if (env.fx && env.fx.scene) env.fx.scene(ctx, th, w, h, { horizon: h * 0.9, t: st.t, s: s, kind: 'city', sp: 22, clouds: 2,
+            lightX: w * 0.78, lightY: h * 0.1, lightCol: 'rgba(255,235,150,.30)' });
           /* لمبة كبيرة فوق = مؤشر الدور */
           var cy = h * 0.18, r = Math.min(w * 0.1, h * 0.06);
           ctx.save();
@@ -938,6 +981,7 @@
 
         draw: function (ctx) {
           var G = geom(), i, c, r;
+          if (env.fx && env.fx.scene) env.fx.scene(ctx, th, w, h, { horizon: h * 0.93, t: st.t, s: s, kind: 'dunes', sp: 18 });
           if (!env.nohud) {
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             ctx.font = '700 ' + Math.round(12 * s) + 'px "Noto Kufi Arabic",Tahoma,Arial';
@@ -1080,6 +1124,10 @@
         draw: function (ctx) {
           ctx.save();
           if (bad > 0) ctx.translate(Math.sin(bad * 90) * 4 * s, 0);
+          if (env.fx && env.fx.scene) env.fx.scene(ctx, th, w, h, { horizon: h * 0.9, t: st.t, s: s, kind: 'city', sp: 40,
+            lightX: w * 0.2, lightY: h * 0.12, lightCol: 'rgba(120,220,255,.22)', discCol: 'rgba(190,240,255,.6)' });
+          ctx.save();
+          if (bad > 0) ctx.translate(Math.sin(bad * 90) * 4 * s, 0);
 
           /* القلوب */
           var hs = 12 * s;
@@ -1208,6 +1256,7 @@
         draw: function (ctx) {
           var G = geom(), i;
           var cx = w / 2, cy = h * 0.33;
+          if (env.fx && env.fx.scene) env.fx.scene(ctx, th, w, h, { horizon: h * 0.9, t: st.t, s: s, kind: 'city', sp: 26, clouds: 2 });
 
           /* هالة */
           var gl = ctx.createRadialGradient(cx, cy, 4, cx, cy, Math.min(w, h) * 0.45);
@@ -1362,7 +1411,7 @@
         { w: 'سحاب', h: 'بيمشي في السما' }
       ];
       var cur = null, tiles = [], slots = [], score = 0, mistakes = 0;
-      var flash = 0, shake = 0, fade = 0, lastIdx = -1;
+      var flash = 0, shake = 0, fade = 0, lastIdx = -1, pageG = null;
 
       function next() {
         var i = (Math.random() * WORDS.length) | 0, guard = 0;
@@ -1449,6 +1498,38 @@
 
         draw: function (ctx) {
           var G = geom(), i;
+          ctx.save();
+          if (shake > 0) ctx.translate(Math.sin(shake * 90) * 5 * s, 0);
+          /* صفحة ورق على مكتب */
+          if (!pageG) {
+            pageG = ctx.createLinearGradient(0, 0, 0, h);
+            pageG.addColorStop(0, th.sky[0]); pageG.addColorStop(1, th.sky[1]);
+          }
+          ctx.fillStyle = pageG; ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = 'rgba(0,0,0,.10)';
+          env.rr(ctx, 10 * s + 3 * s, 8 * s + 4 * s, w - 20 * s, h - 16 * s, 8 * s); ctx.fill();
+          ctx.fillStyle = '#fffdf6';
+          env.rr(ctx, 10 * s, 8 * s, w - 20 * s, h - 16 * s, 8 * s); ctx.fill();
+          ctx.save();
+          env.rr(ctx, 10 * s, 8 * s, w - 20 * s, h - 16 * s, 8 * s); ctx.clip();
+          ctx.fillStyle = 'rgba(46,92,138,.09)';
+          for (var wl = 30 * s; wl < h; wl += 22 * s) ctx.fillRect(10 * s, wl, w - 20 * s, 1 * s);
+          ctx.fillStyle = 'rgba(228,87,46,.20)';
+          ctx.fillRect(w - 34 * s, 8 * s, 1.2 * s, h - 16 * s);
+          /* خربشات صغيرة تملأ الصفحة */
+          ctx.strokeStyle = 'rgba(26,26,26,.14)'; ctx.lineWidth = 1.4 * s;
+          for (var dq = 0; dq < 2; dq++) {
+            var dx0 = 26 * s + dq * 120 * s, dy0 = h - 40 * s - dq * 22 * s;
+            ctx.beginPath();
+            ctx.moveTo(dx0, dy0);
+            ctx.quadraticCurveTo(dx0 + 9 * s, dy0 - 9 * s, dx0 + 18 * s, dy0);
+            ctx.quadraticCurveTo(dx0 + 27 * s, dy0 - 9 * s, dx0 + 36 * s, dy0);
+            ctx.stroke();
+          }
+          env.drawStar(ctx, w - 56 * s, h - 46 * s, 9 * s, 'rgba(26,26,26,.12)', 0.3);
+          ctx.fillStyle = 'rgba(228,87,46,.16)';
+          ctx.fillRect(28 * s, h - 96 * s, 54 * s, 4 * s);
+          ctx.restore();
           ctx.save();
           if (shake > 0) ctx.translate(Math.sin(shake * 90) * 5 * s, 0);
 
@@ -1622,6 +1703,12 @@
 
         draw: function (ctx) {
           var G = geom(), i;
+          ctx.save();
+          if (shake > 0) ctx.translate(Math.sin(shake * 90) * 5 * s, 0);
+
+          /* الهدف */
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.font = '700 ' + Math.round(11 * s) + 'px "Noto Kufi Arabic",Tahoma,Arial';          if (env.fx && env.fx.scene) env.fx.scene(ctx, th, w, h, { horizon: h * 0.92, t: st.t, s: s, kind: 'city', sp: 24 });
           ctx.save();
           if (shake > 0) ctx.translate(Math.sin(shake * 90) * 5 * s, 0);
 
