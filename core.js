@@ -105,8 +105,9 @@
     var ink = opts.ink || th.hero, accent = opts.accent || th.accent;
     var w = s, h = s * 1.15;
     if (opts.ground != null) {
-      var lift = Math.max(0, (opts.ground - (py + h)) / (s * 3));
-      if (g.FX) g.FX.shadow(ctx, px + w / 2, opts.ground + s * 0.06, w * (0.46 - lift * 0.16), 0.26 - lift * 0.1);
+      var lift = Math.max(0, Math.min(2.2, (opts.ground - (py + h)) / (s * 3)));
+      var sr = w * (0.46 - lift * 0.16);
+      if (g.FX && sr > 0.6) g.FX.shadow(ctx, px + w / 2, opts.ground + s * 0.06, sr, Math.max(0.04, 0.26 - lift * 0.1));
     }
     ctx.save();
     ctx.translate(px + w / 2, py + h);
