@@ -516,30 +516,31 @@
           if (spawn <= 0) {
             var lvMul = 1 + 0.08 * (lv - 1);
             /* سقف لعدد الحجارة على الشاشة — عشان الممر يفضل موجود */
-            var capOn = 7 + Math.min(lv, 3);
-            if (obs.length >= capOn) { spawn = 0.18; return; }
+            var capOn = 6 + Math.min(lv, 2);
+            if (obs.length >= capOn) { spawn = 0.2; } else {
             var drop = function (x0, rr2, slow) {
               var o = {
                 x: x0, y: -rr2 * 2, r: rr2, bx: x0,
                 v: (165 + Math.min(st.t, 80) * 7) * s * mul * lvMul * (slow || 1),
                 rot: Math.random() * 6, spin: env.rnd(-2, 2)
               };
-              if (lv >= 2 && Math.random() < 0.55) {
+              if (lv >= 2 && Math.random() < 0.45) {
                 o.swayA = env.rnd(16, 34) * s; o.swayF = env.rnd(1.1, 2.1); o.swayP = Math.random() * 6;
               }
               obs.push(o);
             };
             var r = env.rnd(12, 30) * s;
-            if (lv >= 4 && Math.random() < 0.24) {
+            if (lv >= 4 && Math.random() < 0.18) {
               drop(env.rnd(0.2 * w, 0.8 * w), env.rnd(34, 46) * s, 0.62);
-            } else if (lv >= 3 && Math.random() < 0.5) {
+            } else if (lv >= 3 && Math.random() < 0.34) {
               var x1 = env.rnd(r + 6, Math.max(r + 8, w * 0.36));
               drop(x1, r);
               drop(Math.min(w - r - 6, x1 + w * 0.5), env.rnd(12, 28) * s);
             } else {
               drop(env.rnd(r + 4, w - r - 4), r);
             }
-            spawn = Math.max(0.16, env.rnd(0.36, 0.72) / mul / lvMul - st.t * 0.003);
+            spawn = Math.max(0.16, env.rnd(0.36, 0.72) / mul - st.t * 0.003);
+            }
           }
 
           var me = { x: px + 3 * s, y: py + 3 * s, w: pw - 6 * s, h: ph - 6 * s };
