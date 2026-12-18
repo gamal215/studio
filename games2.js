@@ -1084,7 +1084,8 @@
       var st = env.st, th = env.th, mul = env.mul;
       var w = env.W, h = env.H, s = env.S;
       var target = null, hits = 0, lives = 3, wait = 0.7, life = 0, lifeMax = 1, ended = false;
-      var flash = 0, bad = 0, fastest = 0, rings = [];
+      var flash = 0, bad = 0, fastest = 0, rings = [], combo = 0, pops = [];
+      function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
 
       function spawn() {
         var r = Math.min(w, h) * 0.1;
@@ -1118,6 +1119,10 @@
               var rt = Math.round((st.t - target.born) * 1000);
               if (!fastest || rt < fastest) fastest = rt;
               if (env.sfx) env.sfx.coin();
+              buzz(12);
+              combo++;
+              pops.push({ x: target.x, y: target.y - target.r * 0.4, t: 0, life: 0.62,
+                txt: combo >= 2 ? '×' + combo : '+1' });
               if (env.fx) env.fx.burst(target.x, target.y, th.accent, 12, { speed: 170, grav: 60, life: 0.5, r: 2.4 * s });
               rings.push({ x: target.x, y: target.y, t: 0, life: 0.4 });
               target = null; wait = Math.max(0.18, 0.42 / mul);
@@ -1125,7 +1130,8 @@
             }
           }
           /* دوسة على الفاضي */
-          lives--; bad = 0.3;
+          lives--; bad = 0.3; combo = 0;
+          buzz(35);
           if (env.sfx) env.sfx.hit();
           if (lives <= 0) { ended = true; st.score = hits; env.end(); }
         },
@@ -1137,10 +1143,15 @@
             rings[i].t += dt;
             if (rings[i].t >= rings[i].life) rings.splice(i, 1);
           }
+          for (var pi = pops.length - 1; pi >= 0; pi--) {
+            pops[pi].t += dt;
+            if (pops[pi].t >= pops[pi].life) pops.splice(pi, 1);
+          }
           if (target) {
             life -= dt;
             if (life <= 0) {
-              target = null; lives--; bad = 0.3;
+              target = null; lives--; bad = 0.3; combo = 0;
+              buzz(35);
               if (env.sfx) env.sfx.hit();
               if (lives <= 0) { ended = true; st.score = hits; env.end(); return; }
               wait = 0.5;
@@ -1152,8 +1163,6 @@
         },
 
         draw: function (ctx) {
-          ctx.save();
-          if (bad > 0) ctx.translate(Math.sin(bad * 90) * 4 * s, 0);
           if (env.fx && env.fx.scene) env.fx.scene(ctx, th, w, h, { horizon: h * 0.9, t: st.t, s: s, kind: 'city', sp: 40,
             lightX: w * 0.2, lightY: h * 0.12, lightCol: 'rgba(120,220,255,.22)', discCol: 'rgba(190,240,255,.6)' });
           ctx.save();
@@ -1173,6 +1182,18 @@
             ctx.fillStyle = hi < lives ? '#ffffff' : 'rgba(255,255,255,.20)';
             ctx.fill();
             ctx.restore();
+          }
+
+          for (var pj = 0; pj < pops.length; pj++) {
+            var pz = pops[pj], pk = 1 - pz.t / pz.life;
+            ctx.globalAlpha = Math.max(0, pk);
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.font = '700 ' + Math.round((20 + (1 - pk) * 8) * s) + 'px "Noto Kufi Arabic",Tahoma,Arial';
+            ctx.fillStyle = 'rgba(0,0,0,.35)';
+            ctx.fillText(pz.txt, pz.x + 1.5 * s, pz.y - (1 - pk) * 34 * s + 1.5 * s);
+            ctx.fillStyle = pz.txt.charAt(0) === '×' ? '#fff3c4' : 'rgba(255,255,255,.95)';
+            ctx.fillText(pz.txt, pz.x, pz.y - (1 - pk) * 34 * s);
+            ctx.globalAlpha = 1;
           }
 
           if (target) {
@@ -1528,8 +1549,6 @@
 
         draw: function (ctx) {
           var G = geom(), i;
-          ctx.save();
-          if (shake > 0) ctx.translate(Math.sin(shake * 90) * 5 * s, 0);
           /* صفحة ورق على مكتب */
           if (!pageG) {
             pageG = ctx.createLinearGradient(0, 0, 0, h);
@@ -1733,12 +1752,7 @@
 
         draw: function (ctx) {
           var G = geom(), i;
-          ctx.save();
-          if (shake > 0) ctx.translate(Math.sin(shake * 90) * 5 * s, 0);
-
-          /* الهدف */
-          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.font = '700 ' + Math.round(11 * s) + 'px "Noto Kufi Arabic",Tahoma,Arial';          if (env.fx && env.fx.scene) env.fx.scene(ctx, th, w, h, { horizon: h * 0.92, t: st.t, s: s, kind: 'city', sp: 24 });
+          if (env.fx && env.fx.scene) env.fx.scene(ctx, th, w, h, { horizon: h * 0.92, t: st.t, s: s, kind: 'city', sp: 24 });
           ctx.save();
           if (shake > 0) ctx.translate(Math.sin(shake * 90) * 5 * s, 0);
 
