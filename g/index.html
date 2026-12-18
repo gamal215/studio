@@ -463,6 +463,19 @@ footer .mk{font-size:var(--t-sm)}
 /* كارت من غير زرار «كمّل» ميتطوّلش عشان جاره أطول */
 .cards > *{align-self:start}
 
+/* شريط المراحل في صفحة اللعب */
+.lvbar{display:flex;align-items:center;gap:8px;padding:6px 12px 7px;background:#241a12;border-top:1px solid rgba(232,199,120,.14)}
+.lvbar[hidden]{display:none}
+.lvbar .pips{display:flex;align-items:center;gap:4px;min-width:0}
+.lvbar .pip{width:7px;height:7px;border-radius:50%;background:rgba(246,233,207,.22);flex:0 0 auto}
+.lvbar .pip.done{background:rgba(232,199,120,.5)}
+.lvbar .pip.now{background:#e8c778;box-shadow:0 0 0 2px rgba(232,199,120,.25)}
+.lvbar .pip.more{width:auto;height:auto;background:none;color:#e8c778;font-size:11px;font-weight:700}
+.lvbar .lvtxt{margin-inline-start:auto;font-size:11.5px;font-weight:700;color:#f0dfbe;white-space:nowrap}
+
+/* أرقامي: هدف الجولة الجاية */
+.nnext{font-size:11px;color:#7a4b13;margin-top:4px;padding-inline-start:36px;font-weight:700}
+
 </style>
 <style>body{height:100vh;display:flex;flex-direction:column;overflow:hidden;background:#241a12}</style>
 </head>
@@ -473,6 +486,11 @@ footer .mk{font-size:var(--t-sm)}
   <div class="t"><b id="ovName">لعبة</b><span id="ovGoal"></span></div>
   <button class="iconbtn" data-mute type="button" aria-label="الصوت">♪</button>
     <button class="iconbtn" id="ovPause" type="button" aria-label="وقف">⏸</button>
+</div>
+
+<div class="lvbar" id="lvBar" hidden>
+  <div class="pips" id="lvPips"></div>
+  <span class="lvtxt" id="lvTxt"></span>
 </div>
 
 <div class="credit">© جمال أيمن 2026</div>
@@ -1309,8 +1327,9 @@ footer .mk{font-size:var(--t-sm)}
     var ink = opts.ink || th.hero, accent = opts.accent || th.accent;
     var w = s, h = s * 1.15;
     if (opts.ground != null) {
-      var lift = Math.max(0, (opts.ground - (py + h)) / (s * 3));
-      if (g.FX) g.FX.shadow(ctx, px + w / 2, opts.ground + s * 0.06, w * (0.46 - lift * 0.16), 0.26 - lift * 0.1);
+      var lift = Math.max(0, Math.min(2.2, (opts.ground - (py + h)) / (s * 3)));
+      var sr = w * (0.46 - lift * 0.16);
+      if (g.FX && sr > 0.6) g.FX.shadow(ctx, px + w / 2, opts.ground + s * 0.06, sr, Math.max(0.04, 0.26 - lift * 0.1));
     }
     ctx.save();
     ctx.translate(px + w / 2, py + h);
@@ -3623,6 +3642,26 @@ footer .mk{font-size:var(--t-sm)}
     } else toast('محفوظة عندك أصلاً');
   }
 
+  function paintLv() {
+    var bar = $('lvBar'), pips = $('lvPips'), txt = $('lvTxt');
+    if (!bar || !pips || !txt || !cfg) return;
+    var lv = cfg.lv || 1;
+    var best = Math.max(lv, S.typeTopLv(cfg.t));
+    var n = Math.min(8, best);
+    pips.innerHTML = '';
+    for (var i = 0; i < n; i++) {
+      var d = document.createElement('i');
+      d.className = 'pip' + ((i + 1) < lv ? ' done' : ((i + 1) === lv ? ' now' : ''));
+      pips.appendChild(d);
+    }
+    if (best > 8) {
+      var m = document.createElement('i'); m.className = 'pip more'; m.textContent = '+';
+      pips.appendChild(m);
+    }
+    txt.textContent = 'جولة ' + lv + (best > lv ? ' · أعلى ' + best : '');
+    bar.hidden = false;
+  }
+
   function run() {
     if (ctrl) { ctrl.stop(); ctrl = null; }
     $('endcard').classList.remove('on');
@@ -3668,6 +3707,7 @@ footer .mk{font-size:var(--t-sm)}
     document.title = (cfg.n || 'لعبة') + ' — استوديو جمال';
     $('ovName').textContent = cfg.n || ('لعبة ' + C.TYPES[cfg.t].name);
     $('ovGoal').textContent = 'الهدف: ' + C.goalText(cfg.t, cfg.lv || 1) + ' · ' + C.THEMES[cfg.th].name;
+    paintLv();
     run();
   }
 
@@ -3678,6 +3718,7 @@ footer .mk{font-size:var(--t-sm)}
     cfg.lv = lv;
     try { history.replaceState(null, '', '#c=' + S.encode(cfg)); } catch (e) {}
     $('ovGoal').textContent = 'الهدف: ' + C.goalText(cfg.t, lv) + ' · ' + C.THEMES[cfg.th].name;
+    paintLv();
     run();
   });
     window.addEventListener('hashchange', function () { location.reload(); });
