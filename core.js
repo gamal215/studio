@@ -234,17 +234,6 @@
         ctx.textAlign = 'right';
         ctx.font = '700 ' + Math.round(15 * S) + 'px "Noto Kufi Arabic",Cairo,Tahoma,Arial,sans-serif';
       }
-      if (cfg.tr) {
-        var ttx = 'تدريب';
-        ctx.font = '700 ' + Math.round(11 * S) + 'px "Noto Kufi Arabic",Tahoma,Arial';
-        var tw = ctx.measureText(ttx).width + 18 * S;
-        ctx.fillStyle = 'rgba(176,74,18,.95)';
-        rr(ctx, 12 * S, 9 * S, tw, 22 * S, 11 * S); ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(ttx, 12 * S + tw / 2, 20 * S);
-        ctx.textAlign = 'right';
-        ctx.font = '700 ' + Math.round(14 * S) + 'px "Noto Kufi Arabic","Cairo",Tahoma,Arial,sans-serif';
-      }
       if (G.hud) G.hud(ctx, W, H, S, th);
       ctx.restore();
     }
@@ -256,6 +245,18 @@
       G.draw(ctx, W, H, S, th);
       if (g.FX) g.FX.draw(ctx);
       hud();
+      if (cfg.tr) {
+        var ttx = 'تدريب';
+        var bx = Math.max(16, 18 * S);
+        ctx.save();
+        ctx.font = '700 ' + Math.round(12 * S) + 'px "Noto Kufi Arabic",Tahoma,Arial';
+        var tw = ctx.measureText(ttx).width + 22 * S;
+        ctx.fillStyle = 'rgba(176,74,18,.96)';
+        rr(ctx, bx, 14 * S, tw, 24 * S, 12 * S); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(ttx, bx + tw / 2, 14 * S + 12.5 * S);
+        ctx.restore();
+      }
       if (st.paused && !st.over) {
         ctx.fillStyle = 'rgba(20,14,9,.55)'; ctx.fillRect(0, 0, W, H);
         ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
