@@ -140,6 +140,7 @@
   /* ---------- المحرك ---------- */
   function play(canvas, cfg, hooks) {
     hooks = hooks || {};
+    var NOHUD = (typeof location !== 'undefined' && /[?&]nohud=1/.test(location.search));
     var th = C.THEMES[cfg.th] || C.THEMES.desert;
     var lv = Math.max(1, cfg.lv | 0 || 1);
     var mul = (C.DIFFS[cfg.d] || C.DIFFS[1]).mul * (1 + 0.12 * (lv - 1));
@@ -244,7 +245,7 @@
       if (layers && g.FX) g.FX.drawLayers(ctx, layers, W, H, scrollX, scrollY);
       G.draw(ctx, W, H, S, th);
       if (g.FX) g.FX.draw(ctx);
-      hud();
+      if (!NOHUD) hud();
       if (cfg.tr) {
         var ttx = 'تدريب';
         var bx = Math.max(16, 18 * S);
@@ -287,7 +288,7 @@
       var T = (g.GAMES || {})[cfg.t];
       if (!T) { if (hooks.onError) hooks.onError('نوع اللعبة غير معروف'); return; }
       resize();
-      G = T.create({ W: W, H: H, S: S, th: th, mul: mul, st: st, sfx: g.SFX, lv: lv,
+      G = T.create({ W: W, H: H, S: S, th: th, mul: mul, st: st, sfx: g.SFX, lv: lv, nohud: NOHUD,
         goal: C.goalOf(cfg.t, lv), fx: g.FX,
         scroll: function (x, y) { scrollX = x || 0; scrollY = y || 0; }, P: P, end: end, rnd: rnd, clamp: clamp, lerp: lerp, hit: hit, rr: rr, drawHero: drawHero, drawStar: drawStar, pick: pick, cfg: cfg });
       canvas.addEventListener('pointerdown', onDown);
