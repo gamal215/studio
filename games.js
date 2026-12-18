@@ -59,7 +59,7 @@
           trail += dt;
           if (trail > 0.09 && env.fx) { trail = 0; env.fx.burst(px + pw * 0.15, gy - 4 * s, th.ground, 1, { angle: Math.PI, spread: 0.9, speed: 30, grav: -10, life: 0.35, r: 1.8 * s }); }
           spawn -= dt;
-          if (spawn <= 0) { spawnOne(); spawn = Math.max(0.62, env.rnd(0.8, 1.3) * (340 * s / speed)); }
+          if (spawn <= 0) { spawnOne(); spawn = Math.max(0.55, env.rnd(0.7, 1.15) * (340 * s / speed)); }
           var me = { x: px, y: py, w: pw, h: ph };
           for (var i = obs.length - 1; i >= 0; i--) {
             var o = obs[i];
@@ -78,13 +78,9 @@
         },
         draw: function (ctx) {
           if (env.scroll) env.scroll(dist * 0.35, 0);
-          ctx.fillStyle = th.ground; ctx.fillRect(0, gy, w, h - gy);
-          var grd = ctx.createLinearGradient(0, gy, 0, h);
-          grd.addColorStop(0, 'rgba(0,0,0,.10)'); grd.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = grd; ctx.fillRect(0, gy, w, h - gy);
-          ctx.fillStyle = th.groundDark; ctx.fillRect(0, gy, w, 3 * s);
+          if (env.fx && env.fx.scene) env.fx.scene(ctx, th, w, h, { horizon: gy, t: dist / (26 * s), s: s, kind: 'dunes', sp: 26, clouds: 3 });
           var off = dist % (44 * s);
-          ctx.fillStyle = 'rgba(255,255,255,.35)';
+          ctx.fillStyle = 'rgba(255,255,255,.30)';
           for (var d = -44 * s + off; d < w; d += 44 * s) ctx.fillRect(d, gy + 12 * s, 18 * s, 2.5 * s);
           for (var i = 0; i < obs.length; i++) {
             var o = obs[i];
@@ -384,9 +380,28 @@
         },
         draw: function (ctx) {
           if (env.scroll) env.scroll(st.t * 16, 0);
-          ctx.fillStyle = 'rgba(0,0,0,.10)'; ctx.fillRect(0, h * 0.88, w, h * 0.12);
+          if (env.fx && env.fx.scene) env.fx.scene(ctx, th, w, h, { horizon: h * 0.88, t: st.t, s: s, kind: 'city', sp: 34, clouds: 2,
+            lightX: w * 0.2, lightY: h * 0.13, lightCol: 'rgba(255,235,150,.35)', discCol: 'rgba(255,244,190,.85)' });
+          /* ظل كل حاجة على الأرض — عمق */
+          for (var sh = 0; sh < items.length; sh++) {
+            var its = items[sh];
+            var nn = env.clamp((its.y + its.r) / (h * 0.88), 0, 1);
+            ctx.globalAlpha = 0.05 + 0.16 * nn;
+            ctx.fillStyle = '#000';
+            ctx.beginPath();
+            ctx.ellipse(its.x, h * 0.88 + 2 * s, its.r * (1.15 - 0.3 * nn), its.r * 0.26, 0, 0, 7);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
           for (var i = 0; i < items.length; i++) {
             var it = items[i];
+            if (!it.spark) {
+              var gl = ctx.createRadialGradient(it.x, it.y, it.r * 0.2, it.x, it.y, it.r * 2.6);
+              gl.addColorStop(0, 'rgba(255,225,110,.35)');
+              gl.addColorStop(1, 'rgba(255,225,110,0)');
+              ctx.fillStyle = gl;
+              ctx.beginPath(); ctx.arc(it.x, it.y, it.r * 2.6, 0, 7); ctx.fill();
+            }
             if (it.spark) {
               ctx.fillStyle = th.danger;
               env.drawStar(ctx, it.x, it.y, it.r, th.danger, it.rot);
