@@ -536,7 +536,7 @@
 
           /* القلوب */
           var hs = 12 * s;
-          for (var hi = 0; hi < 3; hi++) {
+          for (var hi = 0; !env.nohud && hi < 3; hi++) {
             ctx.save();
             ctx.translate(18 * s + hi * (hs * 1.7), 20 * s);
             ctx.scale(hs / 10, hs / 10);
@@ -558,7 +558,7 @@
             env.rr(ctx, x0 + tw / 2 - 27 * s, cy + tk * 1.25, 54 * s, 24 * s, 12 * s); ctx.fill();
             ctx.fillStyle = '#ffffff';
             ctx.fillText('×' + combo, x0 + tw / 2, cy + tk * 1.25 + 12 * s);
-          } else if (hits < 3) {
+          } else if (hits < 3 && !env.nohud) {
             var hint = hits === 0 ? 'دوس لما الشرطة تبقى جوه المنطقة' : 'مرحلة تعلّم · الغلط مش بياخد قلب';
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             ctx.font = '700 ' + Math.round(12 * s) + 'px "Noto Kufi Arabic",Tahoma,Arial';
@@ -703,12 +703,14 @@
           ctx.beginPath(); ctx.arc(0, 0, r * 0.45, 0, 7); ctx.fill();
           ctx.restore();
 
-          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.font = '700 ' + Math.round(13 * s) + 'px "Noto Kufi Arabic",Tahoma,Arial';
-          ctx.fillStyle = 'rgba(0,0,0,.30)';
-          env.rr(ctx, w / 2 - 52 * s, cy + r * 1.5, 104 * s, 24 * s, 12 * s); ctx.fill();
-          ctx.fillStyle = 'rgba(255,255,255,.96)';
-          ctx.fillText(phase === 'input' ? 'دورك · كرّر ' + seq.length : 'شوف وبص', w / 2, cy + r * 1.5 + 12 * s);
+          if (!env.nohud) {
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.font = '700 ' + Math.round(13 * s) + 'px "Noto Kufi Arabic",Tahoma,Arial';
+            ctx.fillStyle = 'rgba(0,0,0,.30)';
+            env.rr(ctx, w / 2 - 52 * s, cy + r * 1.5, 104 * s, 24 * s, 12 * s); ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,.96)';
+            ctx.fillText(phase === 'input' ? 'دورك · كرّر ' + seq.length : 'شوف وبص', w / 2, cy + r * 1.5 + 12 * s);
+          }
 
           /* اللمبات */
           for (i = 0; i < pads.length; i++) {
@@ -886,12 +888,14 @@
 
         draw: function (ctx) {
           var G = geom(), i, c, r;
-          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.font = '700 ' + Math.round(12 * s) + 'px "Noto Kufi Arabic",Tahoma,Arial';
-          ctx.fillStyle = 'rgba(0,0,0,.30)';
-          env.rr(ctx, w / 2 - 74 * s, h * 0.19, 148 * s, 26 * s, 13 * s); ctx.fill();
-          ctx.fillStyle = 'rgba(255,255,255,.95)';
-          ctx.fillText('لف القطع ووصّل الخط', w / 2, h * 0.19 + 13 * s);
+          if (!env.nohud) {
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.font = '700 ' + Math.round(12 * s) + 'px "Noto Kufi Arabic",Tahoma,Arial';
+            ctx.fillStyle = 'rgba(0,0,0,.30)';
+            env.rr(ctx, w / 2 - 74 * s, h * 0.19, 148 * s, 26 * s, 13 * s); ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,.95)';
+            ctx.fillText('لف القطع ووصّل الخط', w / 2, h * 0.19 + 13 * s);
+          }
 
           for (i = 0; i < grid.length; i++) {
             c = grid[i]; r = cellRect(c, G);
@@ -1029,7 +1033,7 @@
 
           /* القلوب */
           var hs = 12 * s;
-          for (var hi = 0; hi < 3; hi++) {
+          for (var hi = 0; !env.nohud && hi < 3; hi++) {
             ctx.save();
             ctx.translate(18 * s + hi * (hs * 1.7), 20 * s);
             ctx.scale(hs / 10, hs / 10);
@@ -1061,7 +1065,7 @@
             ctx.beginPath();
             ctx.arc(target.x, target.y, target.r * 1.16, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k);
             ctx.stroke();
-          } else {
+          } else if (!env.nohud) {
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             ctx.font = '700 ' + Math.round(13 * s) + 'px "Noto Kufi Arabic",Tahoma,Arial';
             ctx.fillStyle = 'rgba(0,0,0,.30)';
@@ -1229,15 +1233,17 @@
           }
 
           /* عدّاد */
-          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.font = '700 ' + Math.round(30 * s) + 'px "Noto Kufi Arabic",Tahoma,Arial';
-          ctx.fillStyle = 'rgba(0,0,0,.34)';
-          env.rr(ctx, cx - 62 * s, h * 0.10, 124 * s, 52 * s, 14 * s); ctx.fill();
-          ctx.fillStyle = '#ffffff';
-          ctx.fillText(String(Math.floor(made)), cx, h * 0.10 + 26 * s);
-          ctx.font = '700 ' + Math.round(11 * s) + 'px "Noto Kufi Arabic",Tahoma,Arial';
-          ctx.fillStyle = rgba(th.ink, 0.9);
-          ctx.fillText('الإنتاج ' + (Math.round(rate * 10) / 10) + ' في الثانية · تطوير ' + lvl, cx, h * 0.10 + 66 * s);
+          if (!env.nohud) {
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.font = '700 ' + Math.round(30 * s) + 'px "Noto Kufi Arabic",Tahoma,Arial';
+            ctx.fillStyle = 'rgba(0,0,0,.34)';
+            env.rr(ctx, cx - 62 * s, h * 0.10, 124 * s, 52 * s, 14 * s); ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(String(Math.floor(made)), cx, h * 0.10 + 26 * s);
+            ctx.font = '700 ' + Math.round(11 * s) + 'px "Noto Kufi Arabic",Tahoma,Arial';
+            ctx.fillStyle = rgba(th.ink, 0.9);
+            ctx.fillText('الإنتاج ' + (Math.round(rate * 10) / 10) + ' في الثانية · تطوير ' + lvl, cx, h * 0.10 + 66 * s);
+          }
 
           /* الأزرار */
           var a = { x: G.m, y: G.by, w: G.bw, h: G.bh };
@@ -1267,8 +1273,10 @@
             ctx.fillText(sub, r.x + r.w / 2, r.y + r.h * 0.72);
             ctx.restore();
           }
-          btn(a, 'صنّع', '+2 قطعة', true, flash > 0 ? flash * 4 : 0);
-          btn(b, 'طوّر', 'بـ ' + cost + ' قطعة', canUp, (upFlash > 0 ? upFlash * 2 : 0) + (poor > 0 ? poor : 0));
+          if (!env.nohud) {
+            btn(a, 'صنّع', '+2 قطعة', true, flash > 0 ? flash * 4 : 0);
+            btn(b, 'طوّر', 'بـ ' + cost + ' قطعة', canUp, (upFlash > 0 ? upFlash * 2 : 0) + (poor > 0 ? poor : 0));
+          }
         },
 
         hud: function (ctx, W, H, S) {
@@ -1395,12 +1403,14 @@
           if (shake > 0) ctx.translate(Math.sin(shake * 90) * 5 * s, 0);
 
           /* التلميح */
-          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.font = '700 ' + Math.round(12 * s) + 'px "Noto Kufi Arabic",Tahoma,Arial';
-          ctx.fillStyle = 'rgba(18,14,10,.66)';
-          env.rr(ctx, w / 2 - 92 * s, h * 0.20, 184 * s, 26 * s, 13 * s); ctx.fill();
-          ctx.fillStyle = 'rgba(255,255,255,.96)';
-          ctx.fillText(cur.h, w / 2, h * 0.20 + 13 * s);
+          if (!env.nohud) {
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.font = '700 ' + Math.round(12 * s) + 'px "Noto Kufi Arabic",Tahoma,Arial';
+            ctx.fillStyle = 'rgba(18,14,10,.66)';
+            env.rr(ctx, w / 2 - 92 * s, h * 0.20, 184 * s, 26 * s, 13 * s); ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,.96)';
+            ctx.fillText(cur.h, w / 2, h * 0.20 + 13 * s);
+          }
 
           /* خانات الحروف */
           for (i = 0; i < G.n; i++) {
@@ -1443,12 +1453,14 @@
           }
 
           /* زرار مسح */
-          var by = h * 0.80;
-          ctx.fillStyle = 'rgba(0,0,0,.34)';
-          env.rr(ctx, w / 2 - 60 * s, by, 120 * s, 38 * s, 19 * s); ctx.fill();
-          ctx.fillStyle = 'rgba(255,255,255,.95)';
-          ctx.font = '700 ' + Math.round(13 * s) + 'px "Noto Kufi Arabic",Tahoma,Arial';
-          ctx.fillText('امسح وابدأ من جديد', w / 2, by + 19 * s);
+          if (!env.nohud) {
+            var by = h * 0.80;
+            ctx.fillStyle = 'rgba(0,0,0,.34)';
+            env.rr(ctx, w / 2 - 60 * s, by, 120 * s, 38 * s, 19 * s); ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,.95)';
+            ctx.font = '700 ' + Math.round(13 * s) + 'px "Noto Kufi Arabic",Tahoma,Arial';
+            ctx.fillText('امسح وابدأ من جديد', w / 2, by + 19 * s);
+          }
 
           if (flash > 0) {
             ctx.fillStyle = 'rgba(255,255,255,' + (flash * 0.3) + ')';
@@ -1566,8 +1578,10 @@
           /* الهدف */
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.font = '700 ' + Math.round(11 * s) + 'px "Noto Kufi Arabic",Tahoma,Arial';
-          ctx.fillStyle = 'rgba(255,255,255,.8)';
-          ctx.fillText('الهدف', w / 2, h * 0.17);
+          if (!env.nohud) {
+            ctx.fillStyle = 'rgba(255,255,255,.8)';
+            ctx.fillText('الهدف', w / 2, h * 0.17);
+          }
           var tg = ctx.createRadialGradient(w / 2, h * 0.31, 4, w / 2, h * 0.31, 74 * s);
           tg.addColorStop(0, rgba(th.accent, 0.45));
           tg.addColorStop(1, rgba(th.accent, 0));
@@ -1580,9 +1594,11 @@
           ctx.fillText(String(target), w / 2, h * 0.31);
 
           /* المجموع */
-          ctx.font = '700 ' + Math.round(15 * s) + 'px "Noto Kufi Arabic",Tahoma,Arial';
-          ctx.fillStyle = sum === 0 ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.95)';
-          ctx.fillText('المجموع ' + sum, w / 2, h * 0.47);
+          if (!env.nohud) {
+            ctx.font = '700 ' + Math.round(15 * s) + 'px "Noto Kufi Arabic",Tahoma,Arial';
+            ctx.fillStyle = sum === 0 ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.95)';
+            ctx.fillText('المجموع ' + sum, w / 2, h * 0.47);
+          }
 
           /* البلاطات */
           for (i = 0; i < tiles.length; i++) {
@@ -1604,12 +1620,14 @@
           }
 
           /* مسح */
-          var by = h * 0.78;
-          ctx.fillStyle = 'rgba(0,0,0,.34)';
-          env.rr(ctx, w / 2 - 62 * s, by, 124 * s, 38 * s, 19 * s); ctx.fill();
-          ctx.fillStyle = 'rgba(255,255,255,.95)';
-          ctx.font = '700 ' + Math.round(13 * s) + 'px "Noto Kufi Arabic",Tahoma,Arial';
-          ctx.fillText('امسح المجموع', w / 2, by + 19 * s);
+          if (!env.nohud) {
+            var by = h * 0.78;
+            ctx.fillStyle = 'rgba(0,0,0,.34)';
+            env.rr(ctx, w / 2 - 62 * s, by, 124 * s, 38 * s, 19 * s); ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,.95)';
+            ctx.font = '700 ' + Math.round(13 * s) + 'px "Noto Kufi Arabic",Tahoma,Arial';
+            ctx.fillText('امسح المجموع', w / 2, by + 19 * s);
+          }
 
           if (flash > 0) {
             ctx.fillStyle = 'rgba(255,255,255,' + (flash * 0.3) + ')';
