@@ -36,6 +36,26 @@
     } else toast('محفوظة عندك أصلاً');
   }
 
+  function paintLv() {
+    var bar = $('lvBar'), pips = $('lvPips'), txt = $('lvTxt');
+    if (!bar || !pips || !txt || !cfg) return;
+    var lv = cfg.lv || 1;
+    var best = Math.max(lv, S.typeTopLv(cfg.t));
+    var n = Math.min(8, best);
+    pips.innerHTML = '';
+    for (var i = 0; i < n; i++) {
+      var d = document.createElement('i');
+      d.className = 'pip' + ((i + 1) < lv ? ' done' : ((i + 1) === lv ? ' now' : ''));
+      pips.appendChild(d);
+    }
+    if (best > 8) {
+      var m = document.createElement('i'); m.className = 'pip more'; m.textContent = '+';
+      pips.appendChild(m);
+    }
+    txt.textContent = 'جولة ' + lv + (best > lv ? ' · أعلى ' + best : '');
+    bar.hidden = false;
+  }
+
   function run() {
     if (ctrl) { ctrl.stop(); ctrl = null; }
     $('endcard').classList.remove('on');
@@ -81,6 +101,7 @@
     document.title = (cfg.n || 'لعبة') + ' — استوديو جمال';
     $('ovName').textContent = cfg.n || ('لعبة ' + C.TYPES[cfg.t].name);
     $('ovGoal').textContent = 'الهدف: ' + C.goalText(cfg.t, cfg.lv || 1) + ' · ' + C.THEMES[cfg.th].name;
+    paintLv();
     run();
   }
 
@@ -91,6 +112,7 @@
     cfg.lv = lv;
     try { history.replaceState(null, '', '#c=' + S.encode(cfg)); } catch (e) {}
     $('ovGoal').textContent = 'الهدف: ' + C.goalText(cfg.t, lv) + ' · ' + C.THEMES[cfg.th].name;
+    paintLv();
     run();
   });
     window.addEventListener('hashchange', function () { location.reload(); });
