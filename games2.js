@@ -9,6 +9,16 @@
       var st = env.st, P = env.P, th = env.th, mul = env.mul;
       var w = env.W, h = env.H, s = env.S;
       var pw, ph, px, py, tgt, got = 0, timeLeft = 45, speedBase = 130, pulse = 0;
+      var lv = Math.max(1, env.lv | 0 || 1);
+      var decoy = null, dashT = 1.1, dashOn = 0, stageT = 2.6, badPulse = 0;
+      var STAGES = ['', 'مطاردة عادية', 'غزالة بتراوغ', 'هروب متقطع', 'غزالة مزيفة', 'مطاردة نارية'];
+      if (typeof location !== 'undefined' && /[?&]dbg=1/.test(location.search)) {
+        g.__cg = function () {
+          return { px: px, py: py, pw: pw, ph: ph, lv: lv, t: st.t,
+            tx: tgt ? tgt.x : -1, ty: tgt ? tgt.y : -1,
+            dx2: decoy ? decoy.x : -1, dy2: decoy ? decoy.y : -1 };
+        };
+      }
 
       function resize(nw, nh, ns) {
         w = nw; h = nh; s = ns;
@@ -19,6 +29,7 @@
       function place() {
         var m = 34 * s;
         tgt = { x: env.rnd(m, w - m), y: env.rnd(m, h * 0.8), vx: 0, vy: 0, flap: 0 };
+        if (lv >= 4) decoy = { x: w - tgt.x, y: env.rnd(m, h * 0.7), vx: 0, vy: 0, flap: 0 };
       }
       resize(w, h, s); place();
 
@@ -33,7 +44,12 @@
 
           var cx = px + pw / 2, cy = py + ph / 2;
           var dx = tgt.x - cx, dy = tgt.y - cy, d = Math.sqrt(dx * dx + dy * dy) || 1;
-          var sp = speedBase * s * mul * (1 + got * 0.14);
+          var sp = speedBase * s * mul * (1 + got * 0.14) * (1 + 0.07 * (lv - 1));
+          if (lv >= 3) {
+            dashT -= dt;
+            if (dashT <= 0) { dashT = env.rnd(1.0, 1.8); dashOn = 0.24; }
+            if (dashOn > 0) { dashOn -= dt; sp *= 2.05; }
+          }
           tgt.vx = env.lerp(tgt.vx, (dx / d) * sp, Math.min(1, dt * 3.2));
           tgt.vy = env.lerp(tgt.vy, (dy / d) * sp, Math.min(1, dt * 3.2));
           tgt.x += tgt.vx * dt; tgt.y += tgt.vy * dt;
@@ -53,6 +69,30 @@
             tgt.vx = 0; tgt.vy = 0;
           }
           if (pulse > 0) pulse -= dt;
+          if (badPulse > 0) badPulse -= dt;
+          if (stageT > 0) stageT -= dt;
+
+          /* الغزالة المزيفة: بتلف بعيد، ولو لمستها بتخسر 3 ثواني */
+          if (decoy) {
+            var ex = decoy.x - cx, ey = decoy.y - cy, ed = Math.sqrt(ex * ex + ey * ey) || 1;
+            var esp = speedBase * s * mul * 0.82;
+            decoy.vx = env.lerp(decoy.vx, (ex / ed) * esp, Math.min(1, dt * 2.4));
+            decoy.vy = env.lerp(decoy.vy, (ey / ed) * esp, Math.min(1, dt * 2.4));
+            decoy.x += decoy.vx * dt; decoy.y += decoy.vy * dt;
+            decoy.flap += dt * 8;
+            var dmx = 30 * s, dmy = 56 * s;
+            if (decoy.x < dmx) { decoy.x = dmx; decoy.vx = Math.abs(decoy.vx); }
+            if (decoy.x > w - dmx) { decoy.x = w - dmx; decoy.vx = -Math.abs(decoy.vx); }
+            if (decoy.y < dmy) { decoy.y = dmy; decoy.vy = Math.abs(decoy.vy); }
+            if (decoy.y > h * 0.84) { decoy.y = h * 0.84; decoy.vy = -Math.abs(decoy.vy); }
+            if (ed < pw * 0.55 + 15 * s) {
+              timeLeft -= 3; badPulse = 0.4;
+              if (env.sfx) env.sfx.hit();
+              decoy.x = env.clamp(cx + (cx > w / 2 ? -w * 0.5 : w * 0.5), 30 * s, w - 30 * s);
+              decoy.y = env.clamp(h * 0.3 + Math.random() * h * 0.3, 30 * s, h * 0.8);
+              decoy.vx = 0; decoy.vy = 0;
+            }
+          }
         },
         draw: function (ctx) {
           if (env.scroll) env.scroll(st.t * 10, 0);
@@ -84,7 +124,39 @@
           ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.fillStyle = th.ink;
           ctx.beginPath(); ctx.arc(tgt.x + 6 * s, tgt.y - 3 * s, 1.8 * s, 0, 7); ctx.fill();
+          if (decoy) {
+            var df = Math.sin(decoy.flap) * 6 * s;
+            if (env.fx) env.fx.shadow(ctx, decoy.x, decoy.y + 12 * s, 12 * s, 0.14);
+            ctx.fillStyle = 'rgba(70,64,52,.85)';
+            ctx.strokeStyle = 'rgba(30,24,12,.45)'; ctx.lineWidth = 1.6 * s;
+            ctx.beginPath(); ctx.ellipse(decoy.x, decoy.y, 13 * s, 9.5 * s, 0, 0, 7); ctx.fill(); ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(decoy.x - 2 * s, decoy.y); ctx.lineTo(decoy.x - 17 * s, decoy.y - 8 * s - df); ctx.lineTo(decoy.x - 12 * s, decoy.y + 3.5 * s);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(decoy.x + 2 * s, decoy.y); ctx.lineTo(decoy.x + 17 * s, decoy.y - 8 * s + df); ctx.lineTo(decoy.x + 12 * s, decoy.y + 3.5 * s);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = 'rgba(255,255,255,.75)';
+            ctx.beginPath(); ctx.arc(decoy.x + 5 * s, decoy.y - 2.5 * s, 1.6 * s, 0, 7); ctx.fill();
+          }
           env.drawHero(0, ctx, px, py, pw, th, { look: px + pw / 2 < tgt.x ? 1.2 : -1.2 });
+
+          if (!env.nohud && stageT > 0) {
+            ctx.globalAlpha = Math.min(1, stageT / 0.6);
+            var sTxt = 'المرحلة ' + lv + ' · ' + (STAGES[Math.min(lv, STAGES.length - 1)] || STAGES[STAGES.length - 1]);
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.font = '700 ' + Math.round(13 * s) + 'px "Noto Kufi Arabic",Tahoma,Arial';
+            var sw2 = ctx.measureText(sTxt).width + 28 * s;
+            ctx.fillStyle = 'rgba(12,10,18,.60)';
+            env.rr(ctx, w / 2 - sw2 / 2, h * 0.09, sw2, 30 * s, 15 * s); ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,.96)';
+            ctx.fillText(sTxt, w / 2, h * 0.09 + 15 * s);
+            ctx.globalAlpha = 1;
+          }
+          if (badPulse > 0) {
+            ctx.fillStyle = 'rgba(210,60,40,' + (badPulse * 0.5) + ')';
+            ctx.fillRect(0, 0, w, h);
+          }
         },
         hud: function (ctx, W, H, S) {
           if (env.fx && env.fx.textPill) env.fx.textPill(ctx, 'الوقت ' + Math.ceil(timeLeft), W / 2, 25 * S, S, th, 13);
@@ -290,6 +362,14 @@
       var st = env.st, P = env.P, th = env.th, mul = env.mul;
       var w = env.W, h = env.H, s = env.S;
       var pw, ph, px, py, vy = 0, plats = [], camY = 0, nextY = 0, jump = 700, top = 0, wallG = null;
+      var lv = Math.max(1, env.lv | 0 || 1), stageT = 2.6;
+      var STAGES = ['', 'طلوع هادي', 'منصات بتتحرك', 'منصات بتنهار', 'منصات ضيقة', 'برج مجنون'];
+      if (typeof location !== 'undefined' && /[?&]dbg=1/.test(location.search)) {
+        g.__tg = function () {
+          return { px: px, py: py, pw: pw, ph: ph, vy: vy, lv: lv, h: h,
+            plats: plats.map(function (q) { return { x: q.x, y: q.y, w: q.w, mv: !!q.mv, frag: !!q.frag }; }) };
+        };
+      }
 
       function resize(nw, nh, ns) {
         w = nw; h = nh; s = ns;
@@ -297,9 +377,21 @@
         px = w / 2 - pw / 2;
         if (py == null) py = h * 0.7;
       }
-      function plat(x, y, ww) { return { x: x, y: y, w: ww || env.rnd(52, 78) * s, h: 9 * s, hit: false }; }
+      function plat(x, y, ww, safe) {
+        var p = { x: x, y: y, w: (ww || env.rnd(52, 78) * s), h: 9 * s, hit: false };
+        if (lv >= 4) p.w *= 0.68;
+        if (!safe) {
+          var r = Math.random();
+          if (lv >= 2 && r < 0.40) {
+            p.mv = { x0: x, a: env.rnd(16, 34) * s, f: env.rnd(0.6, 1.3), ph: Math.random() * 6 };
+          } else if (lv >= 3 && r > 0.60) {
+            p.frag = true;
+          }
+        }
+        return p;
+      }
       function seed() {
-        plats = [plat(w / 2 - 40 * s, h * 0.86, 80 * s)];
+        plats = [plat(w / 2 - 40 * s, h * 0.86, 80 * s, true)];
         nextY = h * 0.86;
         while (nextY > -h) {
           nextY -= env.rnd(62, 92) * s;
@@ -317,6 +409,19 @@
           py *= k;
         },
         step: function (dt) {
+          if (stageT > 0) stageT -= dt;
+          var pi, pp, dead = false;
+          for (pi = 0; pi < plats.length; pi++) {
+            pp = plats[pi];
+            if (pp.mv) pp.x = env.clamp(pp.mv.x0 + Math.sin(st.t * pp.mv.f + pp.mv.ph) * pp.mv.a, 6 * s, w - pp.w - 6 * s);
+            if (pp.ft != null) { pp.ft -= dt; if (pp.ft <= 0) { pp.dead = true; dead = true; } }
+          }
+          if (dead) {
+            var keep = [];
+            for (pi = 0; pi < plats.length; pi++) if (!plats[pi].dead) keep.push(plats[pi]);
+            plats = keep;
+          }
+
           var target = P.x * w - pw / 2;
           px = env.lerp(px, target, Math.min(1, dt * 10));
           if (px < -pw) px = w; if (px > w) px = -pw;
@@ -330,6 +435,7 @@
               if (px + pw * 0.75 > p.x && px + pw * 0.25 < p.x + p.w) {
                 if (py + ph >= p.y && py + ph - vy * dt <= p.y + 4 * s) {
                   py = p.y - ph; vy = -jump * s; if (env.sfx) env.sfx.bounce();
+                  if (p.frag && p.ft == null) p.ft = 0.38;
                   if (env.fx) env.fx.burst(px + pw / 2, p.y, th.groundDark, 6, { angle: -Math.PI / 2, spread: 2.4, speed: 65, grav: 140, life: 0.4, r: 2 * s });
                   break;
                 }
@@ -386,6 +492,8 @@
             if (p.y > h + 20 || p.y < -20) continue;
             ctx.fillStyle = 'rgba(0,0,0,.18)';
             env.rr(ctx, p.x + 2 * s, p.y + 3 * s, p.w, p.h, 4 * s); ctx.fill();
+            var fade = p.ft != null ? Math.max(0.2, p.ft / 0.38) : 1;
+            ctx.globalAlpha = fade;
             ctx.fillStyle = th.ground;
             env.rr(ctx, p.x, p.y, p.w, p.h, 4 * s); ctx.fill();
             ctx.fillStyle = 'rgba(255,255,255,.22)';
@@ -395,6 +503,20 @@
             ctx.fillStyle = 'rgba(0,0,0,.10)';
             var jn = Math.max(1, Math.round(p.w / (18 * s)));
             for (k = 1; k < jn; k++) ctx.fillRect(p.x + (p.w / jn) * k, p.y + 2 * s, 1.2 * s, p.h - 5 * s);
+            ctx.globalAlpha = 1;
+          }
+
+          if (!env.nohud && stageT > 0) {
+            ctx.globalAlpha = Math.min(1, stageT / 0.6);
+            var sTxt = 'المرحلة ' + lv + ' · ' + (STAGES[Math.min(lv, STAGES.length - 1)] || STAGES[STAGES.length - 1]);
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.font = '700 ' + Math.round(13 * s) + 'px "Noto Kufi Arabic",Tahoma,Arial';
+            var sw3 = ctx.measureText(sTxt).width + 28 * s;
+            ctx.fillStyle = 'rgba(20,14,8,.60)';
+            env.rr(ctx, w / 2 - sw3 / 2, h * 0.08, sw3, 30 * s, 15 * s); ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,.96)';
+            ctx.fillText(sTxt, w / 2, h * 0.08 + 15 * s);
+            ctx.globalAlpha = 1;
           }
           env.drawHero(0, ctx, px, py, pw, th, { rot: vy < 0 ? -0.1 : 0.05, sx: vy < 0 ? 0.92 : 1.04, sy: vy < 0 ? 1.08 : 0.96 });
         },
