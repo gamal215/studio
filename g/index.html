@@ -1446,18 +1446,7 @@ footer .mk{font-size:var(--t-sm)}
       rr(ctx, W - w - 12 * S, 9 * S, w, 34 * S, 17 * S); ctx.fill();
       ctx.fillStyle = '#fff';
       ctx.fillText(label, W - 24 * S, 27 * S);
-      if (st.lv > 1) {
-        var lt = 'جولة ' + st.lv;
-        ctx.font = '700 ' + Math.round(11 * S) + 'px "Noto Kufi Arabic",Tahoma,Arial';
-        var lw = ctx.measureText(lt).width + 14 * S;
-        ctx.fillStyle = 'rgba(0,0,0,.22)';
-        rr(ctx, W - lw - 12 * S, 44 * S, lw, 20 * S, 10 * S); ctx.fill();
-        ctx.fillStyle = th.ink;
-        ctx.textAlign = 'center';
-        ctx.fillText(lt, W - 12 * S - lw / 2, 55 * S);
-        ctx.textAlign = 'right';
-        ctx.font = '700 ' + Math.round(15 * S) + 'px "Noto Kufi Arabic",Cairo,Tahoma,Arial,sans-serif';
-      }
+      /* رقم الجولة بقى في شريط المراحل فوق الكانفس — مش هنا (منع التكرار) */
       if (G.hud) G.hud(ctx, W, H, S, th);
       ctx.restore();
     }
@@ -1728,16 +1717,64 @@ footer .mk{font-size:var(--t-sm)}
     create: function (env) {
       var st = env.st, P = env.P, th = env.th, mul = env.mul;
       var w = env.W, h = env.H, s = env.S;
-      var fy, cy, pw, ph, px, py, vy = 0, dir = 1, obs = [], dist = 0, spawn = 1.8, speed = 0, run = 0, flipT = 0, sq = 0;
+      var DBG = (typeof location !== 'undefined' && /[?&]dbg=1/.test(location.search));
+      var fy, cy, pw, ph, px, py, vy = 0, dir = 1, obs = [], far = [], stars = [],
+          dist = 0, spawn = 1.1, speed = 0, run = 0, flipT = 0, sq = 0, nextSide = -1, farT = 0, hits = 0,
+          gradC = null, gradF = null, skyG = null, haze = null;
+
+      /* نجوم على ٣ طبقات بعمق مختلف */
+      function seedStars() {
+        stars = [];
+        var lay = [
+          { n: Math.max(10, Math.round(w / 22)), sp: 0.10, r: 0.7, a: 0.30 },
+          { n: Math.max(6, Math.round(w / 34)), sp: 0.26, r: 1.1, a: 0.55 },
+          { n: Math.max(4, Math.round(w / 60)), sp: 0.52, r: 1.8, a: 0.95 }
+        ];
+        for (var L = 0; L < lay.length; L++) {
+          var l = lay[L];
+          for (var i = 0; i < l.n; i++) {
+            stars.push({ x: env.rnd(0, w), y: env.rnd(cy - 26 * s, fy - 6 * s),
+              r: l.r * s, sp: l.sp, a: l.a, tw: env.rnd(0, 6.28) });
+          }
+        }
+      }
 
       function resize(nw, nh, ns) {
         w = nw; h = nh; s = ns;
-        fy = h * 0.86; cy = h * 0.1;
+        fy = h * 0.80; cy = h * 0.24;
         pw = Math.min(32 * s, w * 0.12); ph = pw * 1.15;
         px = w * 0.66;
         py = fy - ph; vy = 0;
+        gradC = null; gradF = null; skyG = null; haze = null;
+        seedStars();
       }
       resize(w, h, s);
+
+      if (DBG) {
+        g.__flip = function () {
+          var near = null;
+          for (var i = 0; i < obs.length; i++) {
+            var dx = px - (obs[i].x + obs[i].w);
+            if (dx > -obs[i].w && (near === null || dx < near.dx)) near = { dx: Math.round(dx), up: obs[i].up };
+          }
+          return { obs: obs.length, far: far.length, stars: stars.length, score: Math.round(st.score),
+            dir: dir, speed: Math.round(speed), gap: Math.round(spawn * 100) / 100, near: near, hits: hits };
+        };
+      }
+
+      /* عائق جديد + فجوة العائق اللي بعده */
+      function pushObs() {
+        var side = nextSide >= 0 ? nextSide : (Math.random() < 0.5 ? 1 : 0);
+        var ow = env.rnd(30, 58) * s, oh = env.rnd(40, 96) * s;
+        obs.push({ x: -ow - 6 * s, w: ow, h: oh, y: side ? fy - oh : cy, up: !side });
+        var p = Math.min(run / 55, 1);
+        var nx = Math.random() < 0.5 ? 1 : 0;
+        var t = env.rnd(0.95 - 0.34 * p, 1.34 - 0.44 * p);
+        if (nx !== side) t = Math.max(t, 0.82 - 0.12 * p);
+        else t = Math.max(0.5, t * 0.72);
+        nextSide = nx;
+        spawn = t;
+      }
 
       return {
         resize: resize,
@@ -1751,42 +1788,135 @@ footer .mk{font-size:var(--t-sm)}
           dist += speed * dt;
           st.score = dist / (24 * s);
 
-          vy += 2200 * s * dt * dir;
+          var i, j;
+          for (i = 0; i < stars.length; i++) {
+            var sr = stars[i];
+            sr.x += speed * sr.sp * dt;
+            if (sr.x > w + 3) { sr.x -= w + 6; sr.y = env.rnd(cy - 26 * s, fy - 6 * s); }
+          }
+
+          farT -= dt;
+          if (farT <= 0) {
+            var fw = env.rnd(18, 34) * s, fh = env.rnd(26, 84) * s, fs = Math.random() < 0.5;
+            far.push({ x: -fw - 6 * s, w: fw, h: fh, y: fs ? fy - fh : cy });
+            farT = env.rnd(0.42, 0.78);
+          }
+          for (j = far.length - 1; j >= 0; j--) {
+            var fo = far[j];
+            fo.x += speed * 0.42 * dt;
+            if (fo.x > w + 20) far.splice(j, 1);
+          }
+
+          vy += 3400 * s * dt * dir;
           py += vy * dt;
           sq -= sq * Math.min(1, dt * 9);
           if (dir > 0 && py > fy - ph) { py = fy - ph; vy = 0; }
           if (dir < 0 && py < cy) { py = cy; vy = 0; }
 
           spawn -= dt;
-          if (spawn <= 0) {
-            var fromFloor = Math.random() < 0.5;
-            var ow = env.rnd(22, 40) * s, oh = env.rnd(30, 64) * s;
-            obs.push({ x: -ow - 6, w: ow, h: oh, y: fromFloor ? fy - oh : cy, up: !fromFloor });
-            spawn = Math.max(0.62, env.rnd(0.85, 1.35) * (330 * s / speed));
-          }
+          if (spawn <= 0) pushObs();
+
           var me = { x: px, y: py, w: pw, h: ph };
-          for (var i = obs.length - 1; i >= 0; i--) {
-            var o = obs[i];
+          for (var k = obs.length - 1; k >= 0; k--) {
+            var o = obs[k];
             o.x += speed * dt;
-            if (o.x > w + 20) { obs.splice(i, 1); continue; }
-            if (env.hit(me, o, 5 * s)) { if (env.sfx) env.sfx.hit(); env.end(); return; }
+            if (o.x > w + 20) { obs.splice(k, 1); continue; }
+            if (env.hit(me, o, 5 * s)) {
+              if (DBG) { hits++; obs.splice(k, 1); continue; }
+              if (env.sfx) env.sfx.hit(); env.end(); return;
+            }
           }
         },
         draw: function (ctx) {
           if (env.scroll) env.scroll(dist * 0.35, 0);
-          ctx.fillStyle = th.ground; ctx.fillRect(0, fy, w, h - fy);
-          var grd2 = ctx.createLinearGradient(0, fy, 0, h);
-          grd2.addColorStop(0, 'rgba(0,0,0,.10)'); grd2.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = grd2; ctx.fillRect(0, fy, w, h - fy);
-          ctx.fillStyle = th.groundDark; ctx.fillRect(0, cy - 3 * s, w, 3 * s);
-          ctx.fillStyle = th.groundDark; ctx.fillRect(0, fy, w, 3 * s);
-          for (var i = 0; i < obs.length; i++) {
-            var o = obs[i];
+          var i, j;
+
+          /* سما اللعبة فوق الخلفية المشتركة */
+          if (!skyG) {
+            skyG = ctx.createLinearGradient(0, 0, 0, h);
+            skyG.addColorStop(0, th.sky[0]); skyG.addColorStop(1, th.sky[1]);
+          }
+          ctx.fillStyle = skyG; ctx.fillRect(0, 0, w, h);
+
+          /* القمر */
+          var mx = w * 0.17, my = cy * 0.5, mr = Math.min(w, h) * 0.05;
+          var halo = ctx.createRadialGradient(mx, my, mr * 0.9, mx, my, mr * 3.1);
+          halo.addColorStop(0, 'rgba(255,255,255,.10)');
+          halo.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = halo;
+          ctx.beginPath(); ctx.arc(mx, my, mr * 3.1, 0, 7); ctx.fill();
+          ctx.fillStyle = th.accent;
+          ctx.beginPath(); ctx.arc(mx, my, mr, 0, 7); ctx.fill();
+          ctx.fillStyle = 'rgba(0,0,0,.12)';
+          ctx.beginPath(); ctx.arc(mx + mr * 0.42, my - mr * 0.34, mr * 0.62, 0, 7); ctx.fill();
+
+          /* النجوم — بعيد باهت، قريب واضح */
+          ctx.fillStyle = '#fff';
+          for (i = 0; i < stars.length; i++) {
+            var sr = stars[i];
+            ctx.globalAlpha = sr.sp > 0.4 ? sr.a * (0.7 + 0.3 * Math.sin(run * 3 + sr.tw)) : sr.a;
+            if (sr.r < 1.15 * s) ctx.fillRect(sr.x, sr.y, sr.r * 1.7, sr.r * 1.7);
+            else { ctx.beginPath(); ctx.arc(sr.x, sr.y, sr.r, 0, 7); ctx.fill(); }
+          }
+          ctx.globalAlpha = 1;
+
+          /* خطوط سرعة في الفراغ */
+          ctx.fillStyle = 'rgba(255,255,255,.10)';
+          for (i = 0; i < 5; i++) {
+            var yy = cy + (fy - cy) * (0.18 + i * 0.16);
+            var xx = ((dist * 1.9 + i * 151 * s) % (w + 140 * s)) - 70 * s;
+            ctx.fillRect(xx, yy, 52 * s, 1.6 * s);
+          }
+
+          /* عوائق بعيدة باهتة — ديكور مش بتصطدم */
+          ctx.fillStyle = 'rgba(0,0,0,.26)';
+          for (j = 0; j < far.length; j++) {
+            var fo = far[j];
+            env.rr(ctx, fo.x, fo.y, fo.w, fo.h, 3 * s); ctx.fill();
+          }
+
+          /* هواء قريب من الأرض */
+          if (!haze) {
+            haze = ctx.createLinearGradient(0, fy - 52 * s, 0, fy);
+            haze.addColorStop(0, 'rgba(255,255,255,0)');
+            haze.addColorStop(1, 'rgba(255,255,255,.055)');
+          }
+          ctx.fillStyle = haze; ctx.fillRect(0, fy - 52 * s, w, 52 * s);
+
+          /* السقف عتبة بملمس، والأرض كتلة */
+          var lh = 16 * s;
+          if (!gradC) {
+            gradC = ctx.createLinearGradient(0, cy - lh, 0, cy);
+            gradC.addColorStop(0, th.groundDark); gradC.addColorStop(1, th.ground);
+            gradF = ctx.createLinearGradient(0, fy, 0, h);
+            gradF.addColorStop(0, th.ground); gradF.addColorStop(1, th.groundDark);
+          }
+          ctx.fillStyle = gradC; ctx.fillRect(0, cy - lh, w, lh);
+          ctx.fillStyle = gradF; ctx.fillRect(0, fy, w, h - fy);
+          var tk = 26 * s, off = dist % tk;
+          ctx.fillStyle = 'rgba(0,0,0,.16)';
+          for (var m = off - tk; m < w + tk; m += tk) {
+            ctx.fillRect(m, cy - lh + 3 * s, 2.4 * s, lh - 6 * s);
+            ctx.fillRect(m, fy + 3 * s, 2.4 * s, Math.min(12 * s, h - fy - 4 * s));
+          }
+          ctx.fillStyle = th.groundDark;
+          ctx.fillRect(0, cy - 3 * s, w, 3 * s);
+          ctx.fillRect(0, fy, w, 3 * s);
+          ctx.fillStyle = 'rgba(255,255,255,.16)';
+          ctx.fillRect(0, cy - lh, w, 1.6 * s);
+          ctx.fillRect(0, fy - 1.6 * s, w, 1.6 * s);
+
+          /* العوائق */
+          for (var n = 0; n < obs.length; n++) {
+            var o = obs[n];
             ctx.fillStyle = th.danger;
             env.rr(ctx, o.x, o.y, o.w, o.h, 5 * s); ctx.fill();
-            ctx.fillStyle = 'rgba(255,255,255,.22)';
-            env.rr(ctx, o.x + 3 * s, o.y + (o.up ? o.h - 8 * s : 3 * s), o.w * 0.45, 4 * s, 2 * s); ctx.fill();
+            ctx.strokeStyle = 'rgba(0,0,0,.28)'; ctx.lineWidth = 1.5 * s;
+            env.rr(ctx, o.x, o.y, o.w, o.h, 5 * s); ctx.stroke();
+            ctx.fillStyle = 'rgba(255,255,255,.30)';
+            env.rr(ctx, o.x + 3 * s, o.y + (o.up ? o.h - 9 * s : 3 * s), o.w * 0.45, 4 * s, 2 * s); ctx.fill();
           }
+
           ctx.globalAlpha = 0.35;
           ctx.strokeStyle = th.accent; ctx.lineWidth = 1.5 * s;
           ctx.beginPath(); ctx.moveTo(px + pw / 2, py + ph / 2); ctx.lineTo(px + pw / 2, dir > 0 ? fy : cy); ctx.stroke();
