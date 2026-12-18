@@ -78,7 +78,7 @@
       wrap.className = 'cwrap';
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'contbtn';
-      var m = document.createElement('span'); m.textContent = 'كمّل من الجولة ' + top;
+      var m = document.createElement('span'); m.textContent = 'كمّل ' + o.n + ' من الجولة ' + top;
       var sm = document.createElement('small'); sm.textContent = 'تدريب · النتيجة مش بتتسجل';
       b.appendChild(m); b.appendChild(sm);
       b.addEventListener('click', function () {
