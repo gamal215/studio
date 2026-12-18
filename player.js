@@ -44,7 +44,9 @@
         endMode = 'win';
         $('endTitle').textContent = 'خلصت الهدف';
         $('endScore').textContent = r.label;
-        $('endLine').textContent = (r.isNew && r.score > 0 ? 'أحسن نتيجة جديدة! · ' : '') + 'الجولة ' + (r.lv + 1) + ' أصعب شوية';
+        $('endLine').textContent = cfg.tr
+          ? 'تدريب · الجولة ' + (r.lv + 1) + ' جاهزة، والنتيجة مش بتتسجل'
+          : ((r.isNew && r.score > 0 ? 'أحسن نتيجة جديدة! · ' : '') + 'الجولة ' + (r.lv + 1) + ' أصعب شوية');
         $('againBtn').textContent = 'الجولة الجاية';
         $('endcard').classList.add('on');
       },
@@ -55,6 +57,7 @@
         $('endScore').textContent = r.label;
         var line = 'أحسن نتيجة عندك: ' + r.best;
         if (r.isNew && r.score > 0) line = 'نتيجة جديدة! أحسن من قبل';
+        if (cfg.tr) line = 'تدريب · النتيجة مش بتتسجل في أرقامي';
         $('endLine').textContent = r.score > 0 ? line : C.TYPES[cfg.t].how;
         $('endcard').classList.add('on');
       }
