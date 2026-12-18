@@ -34,13 +34,16 @@
     return decodeURIComponent(escape(atob(s)));
   }
   function encode(cfg) {
-    return b64e(JSON.stringify({ v: 1, t: cfg.t, th: cfg.th, d: cfg.d | 0, n: cfg.n || '', g: cfg.g || '' }));
+    var o = { v: 1, t: cfg.t, th: cfg.th, d: cfg.d | 0, n: cfg.n || '', g: cfg.g || '' };
+    if ((cfg.lv | 0) > 1) o.lv = cfg.lv | 0;
+    if (cfg.tr) o.tr = 1;
+    return b64e(JSON.stringify(o));
   }
   function decode(str) {
     try {
       var o = JSON.parse(b64d(str));
       if (!o || !o.t || !C.TYPES[o.t]) return null;
-      return { t: o.t, th: C.THEMES[o.th] ? o.th : 'desert', d: o.d | 0, lv: Math.max(1, o.lv | 0 || 1), n: o.n || '', g: o.g || '' };
+      return { t: o.t, th: C.THEMES[o.th] ? o.th : 'desert', d: o.d | 0, lv: Math.max(1, o.lv | 0 || 1), n: o.n || '', g: o.g || '', tr: o.tr ? 1 : 0 };
     } catch (e) { return null; }
   }
   function bestKey(cfg) { return 'sg:best:' + cfg.t + ':' + cfg.th + ':' + (cfg.d | 0); }
@@ -231,6 +234,17 @@
         ctx.textAlign = 'right';
         ctx.font = '700 ' + Math.round(15 * S) + 'px "Noto Kufi Arabic",Cairo,Tahoma,Arial,sans-serif';
       }
+      if (cfg.tr) {
+        var ttx = 'تدريب';
+        ctx.font = '700 ' + Math.round(11 * S) + 'px "Noto Kufi Arabic",Tahoma,Arial';
+        var tw = ctx.measureText(ttx).width + 18 * S;
+        ctx.fillStyle = 'rgba(176,74,18,.95)';
+        rr(ctx, 12 * S, 9 * S, tw, 22 * S, 11 * S); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(ttx, 12 * S + tw / 2, 20 * S);
+        ctx.textAlign = 'right';
+        ctx.font = '700 ' + Math.round(14 * S) + 'px "Noto Kufi Arabic","Cairo",Tahoma,Arial,sans-serif';
+      }
       if (G.hud) G.hud(ctx, W, H, S, th);
       ctx.restore();
     }
@@ -254,8 +268,8 @@
       if (st.over) return;
       st.over = true; st.won = true;
       var score = Math.floor(st.score);
-      var isNew = setBest(cfg, score);
-      recordRun(cfg, score, st.lv + 1);
+      var isNew = cfg.tr ? false : setBest(cfg, score);
+      if (!cfg.tr) recordRun(cfg, score, st.lv + 1);
       if (g.SFX) g.SFX.win();
       if (hooks.onWin) hooks.onWin({ score: score, best: Math.max(score, getBest(cfg)), isNew: isNew, lv: st.lv, goal: st.goal, label: G.scoreLabel ? G.scoreLabel(score) : String(score) });
     }
@@ -264,7 +278,7 @@
       st.over = true;
       if (g.SFX) g.SFX.fail();
       var score = Math.floor(st.score);
-      var isNew = setBest(cfg, score);
+      var isNew = cfg.tr ? false : setBest(cfg, score);
       if (hooks.onEnd) hooks.onEnd({ score: score, best: Math.max(score, getBest(cfg)), isNew: isNew, label: G.scoreLabel ? G.scoreLabel(score) : String(score) });
     }
 
