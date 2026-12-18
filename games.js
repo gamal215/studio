@@ -515,6 +515,9 @@
           spawn -= dt;
           if (spawn <= 0) {
             var lvMul = 1 + 0.08 * (lv - 1);
+            /* سقف لعدد الحجارة على الشاشة — عشان الممر يفضل موجود */
+            var capOn = 7 + Math.min(lv, 3);
+            if (obs.length >= capOn) { spawn = 0.18; return; }
             var drop = function (x0, rr2, slow) {
               var o = {
                 x: x0, y: -rr2 * 2, r: rr2, bx: x0,
