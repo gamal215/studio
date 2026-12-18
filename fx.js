@@ -219,6 +219,99 @@
   }
   function clear() { P.length = 0; }
 
+
+  /* ---- مشهد بعمق: سما + قرص نور + 3 طبقات ظلال + أرض بملمس ---- */
+  function scene(ctx, th, w, h, o) {
+    o = o || {};
+    var s = o.s || 1;
+    var hz = o.horizon == null ? h * 0.82 : o.horizon;
+    var t = o.t || 0, sp = o.sp == null ? 26 : o.sp;
+    var kind = o.kind || 'dunes';
+    var i, k;
+
+    var g = ctx.createLinearGradient(0, 0, 0, hz);
+    g.addColorStop(0, th.sky[0]); g.addColorStop(1, th.sky[1]);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, hz);
+
+    var dx = o.lightX == null ? w * 0.78 : o.lightX;
+    var dy = o.lightY == null ? hz * 0.2 : o.lightY;
+    var dr = Math.min(w, h) * (o.lightR || 0.055);
+    var rg = ctx.createRadialGradient(dx, dy, dr * 0.3, dx, dy, dr * 3);
+    rg.addColorStop(0, o.lightCol || 'rgba(255,246,205,.7)');
+    rg.addColorStop(1, 'rgba(255,246,205,0)');
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(dx, dy, dr * 3, 0, 7); ctx.fill();
+    ctx.fillStyle = o.discCol || 'rgba(255,249,222,.9)';
+    ctx.beginPath(); ctx.arc(dx, dy, dr, 0, 7); ctx.fill();
+
+    if (o.clouds) {
+      ctx.fillStyle = o.cloudCol || 'rgba(255,255,255,.22)';
+      for (i = 0; i < o.clouds; i++) {
+        var spanC = w + 180 * s;
+        var cx3 = ((w * (0.15 + i * 0.31) - t * sp * (0.12 + i * 0.05)) % spanC + spanC) % spanC - 90 * s;
+        var cy3 = hz * (0.16 + (i % 3) * 0.13);
+        ctx.beginPath(); ctx.ellipse(cx3, cy3, 44 * s, 8 * s, 0, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(cx3 + 16 * s, cy3 - 5 * s, 25 * s, 6.5 * s, 0, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(cx3 - 20 * s, cy3 + 3 * s, 20 * s, 5.5 * s, 0, 0, 7); ctx.fill();
+      }
+    }
+
+    var layers = [
+      { a: 0.09, sp: 0.22, hh: 0.15 },
+      { a: 0.15, sp: 0.45, hh: 0.22 },
+      { a: 0.22, sp: 0.75, hh: 0.30 }
+    ];
+    for (i = 0; i < layers.length; i++) {
+      var L = layers[i], span = w + 200 * s, off = (t * sp * L.sp) % span;
+      ctx.globalAlpha = L.a; ctx.fillStyle = th.groundDark;
+      if (kind === 'city') {
+        var bw = (w / 5.5);
+        for (k = 0; k < 9; k++) {
+          var bx = ((k * bw * 1.15 - off) % span + span) % span - bw;
+          var bh = hz * L.hh * (0.55 + ((k * 41) % 97) / 130);
+          ctx.fillRect(bx, hz - bh, bw * 0.72, bh);
+        }
+      } else if (kind === 'palms') {
+        for (k = 0; k < 7; k++) {
+          var pxx = ((k * (span / 6) - off) % span + span) % span - 60 * s;
+          var hh2 = hz * L.hh * (1.25 + ((k * 29) % 40) / 100);
+          var lean = ((k % 3) - 1) * 0.09;
+          var tx2 = pxx + hh2 * lean;
+          ctx.save();
+          ctx.strokeStyle = th.groundDark; ctx.lineWidth = Math.max(1.3, 2.6 * s);
+          ctx.beginPath(); ctx.moveTo(pxx, hz);
+          ctx.quadraticCurveTo(pxx + hh2 * lean * 0.5, hz - hh2 * 0.55, tx2, hz - hh2);
+          ctx.stroke();
+          for (var q = -2; q <= 2; q++) {
+            ctx.beginPath();
+            ctx.ellipse(tx2 + q * 8 * s, hz - hh2 + Math.abs(q) * 3.6 * s,
+              17 * s, 4.6 * s, q * 0.46, 0, 7);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(-4, hz);
+        for (k = 0; k <= w + 8; k += 12) {
+          var yy = hz - hz * L.hh * (0.55 + 0.45 * Math.sin((k + off * 1.6) / (86 * s) + i * 1.7));
+          ctx.lineTo(k, yy);
+        }
+        ctx.lineTo(w + 4, hz); ctx.closePath(); ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    var gg = ctx.createLinearGradient(0, hz, 0, h);
+    gg.addColorStop(0, th.ground); gg.addColorStop(1, th.groundDark);
+    ctx.fillStyle = gg; ctx.fillRect(0, hz, w, h - hz);
+    ctx.fillStyle = th.groundDark; ctx.fillRect(0, hz, w, 2.5 * s);
+    ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fillRect(0, hz + 2.5 * s, w, 1.3 * s);
+    var step = 24 * s, tk = (t * sp * s) % step;
+    ctx.fillStyle = 'rgba(0,0,0,.10)';
+    for (k = tk - step; k < w + step; k += step) ctx.fillRect(k, hz + 9 * s, 10 * s, 2 * s);
+    return hz;
+  }
+
   /* ---- شريط نص مقروء فوق أي حاجة ---- */
   function textPill(ctx, text, cx, y, S, th, size) {
     size = size || 13;
@@ -250,7 +343,7 @@
   }
 
   g.FX = {
-    makeLayers: makeLayers,
+    makeLayers: makeLayers, scene: scene,
     drawLayers: function (ctx, L, W, H, offX, offY) {
       var sp = [0.18, 0.42, 0.75];
       for (var i = 0; i < L.length; i++) {
