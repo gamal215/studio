@@ -442,6 +442,17 @@
       var w = env.W, h = env.H, s = env.S;
       var pw, ph, px, py, obs = [], spawn = 0.6, gy = 0;
       var palms = [], skyG = null, sandG = null, sunG = null;
+      var lv = Math.max(1, env.lv | 0 || 1);
+      var stageT = 2.6;
+      var STAGES = ['', 'مطر عادي', 'الريح بتحرّك الحجر', 'مطر توأم', 'صخر بيتدحرج', 'عاصفة كاملة'];
+      if (typeof location !== 'undefined' && /[?&]dbg=1/.test(location.search)) {
+        g.__dg = function () {
+          return { px: px, pw: pw, gy: gy, lv: lv,
+            t: st.t,
+            obs: obs.map(function (o) { return { x: o.x, y: o.y, r: o.r, v: o.v, bx: o.bx,
+              sa: o.swayA || 0, sf: o.swayF || 0, sp2: o.swayP || 0 }; }) };
+        };
+      }
 
       function palm(x, gy2, hgt, a, sc) {
         return { x: x, y: gy2, h: hgt, a: a, sc: sc, lean: env.rnd(-0.16, 0.16) };
@@ -500,20 +511,39 @@
           var target = P.x * w - pw / 2;
           px = env.lerp(px, env.clamp(target, 2, w - pw - 2), Math.min(1, dt * 15));
 
+          if (stageT > 0) stageT -= dt;
           spawn -= dt;
           if (spawn <= 0) {
+            var lvMul = 1 + 0.08 * (lv - 1);
+            var drop = function (x0, rr2, slow) {
+              var o = {
+                x: x0, y: -rr2 * 2, r: rr2, bx: x0,
+                v: (165 + Math.min(st.t, 80) * 7) * s * mul * lvMul * (slow || 1),
+                rot: Math.random() * 6, spin: env.rnd(-2, 2)
+              };
+              if (lv >= 2 && Math.random() < 0.55) {
+                o.swayA = env.rnd(16, 34) * s; o.swayF = env.rnd(1.1, 2.1); o.swayP = Math.random() * 6;
+              }
+              obs.push(o);
+            };
             var r = env.rnd(12, 30) * s;
-            obs.push({
-              x: env.rnd(r + 4, w - r - 4), y: -r * 2, r: r,
-              v: (165 + Math.min(st.t, 80) * 7) * s * mul, rot: Math.random() * 6, spin: env.rnd(-2, 2)
-            });
-            spawn = Math.max(0.18, env.rnd(0.36, 0.72) / mul - st.t * 0.003);
+            if (lv >= 4 && Math.random() < 0.24) {
+              drop(env.rnd(0.2 * w, 0.8 * w), env.rnd(34, 46) * s, 0.62);
+            } else if (lv >= 3 && Math.random() < 0.5) {
+              var x1 = env.rnd(r + 6, Math.max(r + 8, w * 0.36));
+              drop(x1, r);
+              drop(Math.min(w - r - 6, x1 + w * 0.5), env.rnd(12, 28) * s);
+            } else {
+              drop(env.rnd(r + 4, w - r - 4), r);
+            }
+            spawn = Math.max(0.16, env.rnd(0.36, 0.72) / mul / lvMul - st.t * 0.003);
           }
 
           var me = { x: px + 3 * s, y: py + 3 * s, w: pw - 6 * s, h: ph - 6 * s };
           for (var i = obs.length - 1; i >= 0; i--) {
             var o = obs[i];
             o.y += o.v * dt; o.rot += o.spin * dt;
+            if (o.swayA) o.x = env.clamp(o.bx + Math.sin((st.t + o.swayP) * o.swayF) * o.swayA, o.r + 2, w - o.r - 2);
             if (o.y - o.r > gy) {
               if (env.fx) env.fx.burst(o.x, gy, th.groundDark, 5, { speed: 60, life: 0.35, r: 1.8 * s, grav: -60 });
               obs.splice(i, 1); continue;
@@ -536,6 +566,20 @@
             sandG.addColorStop(0, th.ground); sandG.addColorStop(1, th.groundDark);
           }
           ctx.fillStyle = skyG; ctx.fillRect(0, 0, w, gy);
+
+          if (!env.nohud && stageT > 0) {
+            var sAlpha = Math.min(1, stageT / 0.6);
+            ctx.globalAlpha = sAlpha;
+            var sTxt = 'المرحلة ' + lv + ' · ' + (STAGES[Math.min(lv, STAGES.length - 1)] || STAGES[STAGES.length - 1]);
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.font = '700 ' + Math.round(13 * s) + 'px "Noto Kufi Arabic",Tahoma,Arial';
+            var sw = ctx.measureText(sTxt).width + 28 * s;
+            ctx.fillStyle = 'rgba(12,10,18,.62)';
+            env.rr(ctx, w / 2 - sw / 2, gy * 0.10, sw, 30 * s, 15 * s); ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,.96)';
+            ctx.fillText(sTxt, w / 2, gy * 0.10 + 15 * s);
+            ctx.globalAlpha = 1;
+          }
 
           /* شمس وهوايا عالية */
           var sx = w * 0.76, sy2 = gy * 0.16, sr2 = Math.min(w, h) * 0.085;
