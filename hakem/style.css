@@ -29,5 +29,5 @@ html,body{margin:0;padding:0;height:100%;background:#0a080e;color:#f3ece0;
 #btnMeasure,#btnBuild{padding:9px 14px;border-radius:12px;border:1px solid rgba(210,160,90,.40);
   background:rgba(190,140,70,.18);color:#ffd9a0;font-family:inherit;font-size:13px;font-weight:700}
 #btnMeasure[disabled],#btnBuild[disabled]{opacity:.35}
-#hint{flex:1;font-size:11px;color:#8e8272;text-align:center;line-height:1.4}
+#hint{flex:1;min-width:0;font-size:11px;color:#8e8272;text-align:center;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #foot{font-size:10px;color:#6d6357;white-space:nowrap}
