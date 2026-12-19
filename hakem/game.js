@@ -60,6 +60,7 @@
   var turn = 1, over = false, won = false;
   var measureMode = false, buildMode = false, raised = 0;
   var baked = null, cones = null, vign = null, fog1 = null, fog2 = null;
+  var actx = null, muted = false, parts = [], shake = 0;
   var torches = [];
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -116,6 +117,59 @@
     var n = 0, k;
     for (k in measured) if (measured.hasOwnProperty(k)) n++;
     return n;
+  }
+
+
+  /* ---------- صوت واهتزاز ---------- */
+  function audio() {
+    if (muted) return null;
+    if (!actx) {
+      try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; }
+    }
+    if (actx && actx.state === 'suspended') { try { actx.resume(); } catch (e) {} }
+    return actx;
+  }
+  function tone(freq, dur, type, vol, slide) {
+    var a = audio(); if (!a) return;
+    var o = a.createOscillator(), g = a.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, a.currentTime);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, slide), a.currentTime + dur);
+    g.gain.setValueAtTime(0.0001, a.currentTime);
+    g.gain.exponentialRampToValueAtTime(vol || 0.16, a.currentTime + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + dur);
+    o.connect(g); g.connect(a.destination);
+    o.start(); o.stop(a.currentTime + dur + 0.02);
+  }
+  function noise(dur, vol, freq) {
+    var a = audio(); if (!a) return;
+    var n = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+    for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    var src = a.createBufferSource(); src.buffer = buf;
+    var f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = freq || 900;
+    var g = a.createGain(); g.gain.value = vol || 0.12;
+    src.connect(f); f.connect(g); g.connect(a.destination); src.start();
+  }
+  function sfx(kind) {
+    if (muted) return;
+    if (kind === 'measure') { tone(196, 0.16, 'sine', 0.13, 150); noise(0.09, 0.05, 700); }
+    else if (kind === 'build') { tone(120, 0.22, 'triangle', 0.17, 78); noise(0.13, 0.09, 520); }
+    else if (kind === 'step') { noise(0.07, 0.05, 420); }
+    else if (kind === 'hit') { noise(0.20, 0.16, 320); tone(92, 0.24, 'sawtooth', 0.13, 58); }
+    else if (kind === 'win') { tone(392, 0.20, 'sine', 0.14); setTimeout(function () { tone(523, 0.24, 'sine', 0.14); }, 130); setTimeout(function () { tone(659, 0.34, 'sine', 0.14); }, 270); }
+    else if (kind === 'lose') { tone(160, 0.5, 'sawtooth', 0.13, 60); }
+    else if (kind === 'tap') { tone(300, 0.05, 'square', 0.05, 260); }
+  }
+  function buzz(p) {
+    if (muted) return;
+    if (navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} }
+  }
+  function puff(x, y, n, col, spd) {
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * 6.283;
+      var v = (spd || 1) * (0.4 + Math.random());
+      parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 0.5, life: 22 + Math.random() * 14, max: 36, c: col || '216,190,150', r: 1.2 + Math.random() * 1.8 });
+    }
   }
 
   /* ---------- bake ---------- */
@@ -533,7 +587,10 @@
       var nx = q.x + sx, ny = q.y + sy;
       var s = soldierAt(nx, ny);
       if (s) { /* الجندي بيدافع ويموت */
+        var dp = toScreen(nx, ny);
+        puff(dp.x, dp.y - 4, 18, '210,90,70', 1.7);
         soldiers.splice(soldiers.indexOf(s), 1);
+        sfx('hit'); buzz([22, 34, 22]); shake = 7;
         toast('جندي وقع في الطريق', 1100);
         continue;
       }
@@ -553,6 +610,8 @@
 
   function finish(win, why) {
     over = true; won = win;
+    if (win) { sfx('win'); buzz([30, 50, 30, 50, 90]); }
+    else { sfx('lose'); buzz(140); shake = 11; }
     endcard.classList.add('on');
     endTitle.textContent = win ? 'الطقس كمل' : 'النبّاشين دخلوا';
     endLine.textContent = win
@@ -571,6 +630,9 @@
       if (wallAt(tx, ty) || isSarco(tx, ty) || measuredAt(tx, ty)) { toast('الخانة دي مش تتقاس', 1200); measureMode = false; return; }
       measured[key(tx, ty)] = 1;
       measureMode = false;
+      var mp = toScreen(tx, ty);
+      puff(mp.x, mp.y, 10, '235,205,150', 1.1);
+      sfx('measure'); buzz(12);
       toast('اتقاست · ' + measureCount() + ' من ' + L.need, 1200);
       robbersTurn(); afterTurn();
       return;
@@ -582,6 +644,9 @@
       if (!measuredAt(tx, ty)) { toast('ابني على خانة مقاسة', 1300); return; }
       if (soldierAt(tx, ty) || (tx === king.x && ty === king.y)) { toast('الخانة مشغولة', 1100); return; }
       soldiers.push({ x: tx, y: ty });
+      var bp = toScreen(tx, ty);
+      puff(bp.x, bp.y - 6, 16, '226,196,150', 1.5);
+      sfx('build'); buzz(20);
       toast('جندي قام', 1000);
       robbersTurn(); afterTurn();
       return;
@@ -591,6 +656,9 @@
     var dd = Math.abs(tx - king.x) + Math.abs(ty - king.y);
     if (dd !== 1) { toast('خطوة واحدة في الدور', 1100); return; }
     if (wallAt(tx, ty) || soldierAt(tx, ty)) { toast('مش ينفع أقف هنا', 1000); return; }
+    var kp0 = toScreen(king.x, king.y);
+    puff(kp0.x, kp0.y, 5, '180,160,200', 0.7);
+    sfx('step'); buzz(8);
     king.x = tx; king.y = ty;
     robbersTurn(); afterTurn();
   }
@@ -682,6 +750,11 @@
     if (!baked) { requestAnimationFrame(frame); return; }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#08070c'; ctx.fillRect(0, 0, W, H);
+    if (shake > 0.2) {
+      ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+      shake *= 0.86;
+    } else { shake = 0; }
     ctx.drawImage(baked, 0, 0, W, H);
 
     var f1 = ((time * 0.007) % (W + 120)) - 120;
@@ -744,9 +817,35 @@
       else drawRobber(all[z].o);
     }
 
+    /* شظايا وتراب */
+    if (parts.length) {
+      for (var pi2 = parts.length - 1; pi2 >= 0; pi2--) {
+        var q2 = parts[pi2];
+        q2.x += q2.vx; q2.y += q2.vy; q2.vy += 0.16; q2.vx *= 0.985; q2.life--;
+        if (q2.life <= 0) { parts.splice(pi2, 1); continue; }
+        ctx.globalAlpha = Math.max(0, q2.life / q2.max);
+        ctx.fillStyle = 'rgba(' + q2.c + ',.85)';
+        ctx.beginPath(); ctx.arc(q2.x, q2.y, q2.r, 0, 7); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
     if (vign) ctx.drawImage(vign, 0, 0, W, H);
     requestAnimationFrame(frame);
   }
+
+  window.__hakemState = function () {
+    var r = cv.getBoundingClientRect();
+    return { king: [king.x, king.y], tw: TW, th: TH, ox: ox, oy: oy, top: r.top, left: r.left, turn: turn, over: over, parts: parts.length };
+  };
+
+  var sndEl = document.getElementById('snd');
+  if (sndEl) sndEl.addEventListener('click', function () {
+    muted = !muted;
+    sndEl.textContent = muted ? '\uD83D\uDD07' : '\uD83D\uDD0A';
+    sndEl.setAttribute('aria-label', muted ? 'تشغيل الصوت' : 'كتم الصوت');
+    if (!muted) { sfx('tap'); buzz(10); }
+  });
 
   btnMeasure.addEventListener('click', function () {
     if (over) return;
