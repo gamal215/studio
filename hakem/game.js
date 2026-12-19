@@ -157,6 +157,14 @@
     tg.addColorStop(0, 'rgba(0,0,0,.80)'); tg.addColorStop(0.5, 'rgba(0,0,0,.22)'); tg.addColorStop(1, 'rgba(0,0,0,.50)');
     b.fillStyle = tg; b.fillRect(0, 0, W, wallBottom);
 
+    /* أرضية المقبرة من تحت الحيطة لتحت */
+    var fg = b.createLinearGradient(0, wallBottom, 0, H);
+    fg.addColorStop(0, '#221a15'); fg.addColorStop(0.22, '#1a1411'); fg.addColorStop(1, '#080609');
+    b.fillStyle = fg; b.fillRect(0, wallBottom, W, H - wallBottom);
+    var ws = b.createLinearGradient(0, wallBottom, 0, wallBottom + Math.max(24, H * 0.07));
+    ws.addColorStop(0, 'rgba(0,0,0,.55)'); ws.addColorStop(1, 'rgba(0,0,0,0)');
+    b.fillStyle = ws; b.fillRect(0, wallBottom, W, Math.max(24, H * 0.07));
+
     /* ===== أقواس المقبرة ===== */
     function arch(cx, cy, aw, ah, lit) {
       var r = aw / 2;
@@ -340,9 +348,6 @@
 
     /* ===== الأرض قدام اللوح (تحت) ===== */
     var fy = bBot + TH * 0.35;
-    var fg = b.createLinearGradient(0, fy, 0, H);
-    fg.addColorStop(0, '#1b1512'); fg.addColorStop(0.45, '#120d0c'); fg.addColorStop(1, '#080609');
-    b.fillStyle = fg; b.fillRect(0, fy, W, H - fy);
     /* بلاط الأرض القدامية */
     var fh = Math.max(10, Math.round(H * 0.032)), fw = Math.round(fh * 2.6), frow = 0;
     for (var fy2 = fy; fy2 < H + fh; fy2 += fh) {
