@@ -336,7 +336,7 @@
 
     var img = document.createElement('img');
     img.alt = '';
-    img.loading = 'lazy'; img.decoding = 'async';
+    img.loading = 'eager'; img.decoding = 'async';
     img.width = 360; img.height = 640;
     img.src = (g.FRAMES && g.FRAMES[o.t]) ? g.FRAMES[o.t] : ('arc-' + o.t + '.jpg');
     img.addEventListener('error', function () { img.className = 'miss'; });
