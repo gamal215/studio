@@ -30,7 +30,7 @@
       mark: [5,1],
       lamp: [0,0],
       guards: [{ x: 5, y: 0, dir: [-1, 0], path: [[5,0],[5,4],[1,4],[1,0]] }],
-      tip: 'دوس على البطل، وبعدين على خانة جانبها'
+      tip: 'دوس على خانة جانب البطل'
     },
     {
       name: 'السطح',
@@ -101,10 +101,11 @@
     guards = L.guards.map(function (q, k) {
       return { x: q.x, y: q.y, dir: q.dir.slice(), path: q.path.map(function (p) { return p.slice(); }), pi: 0, id: k };
     });
-    turn = 1; over = false; won = false; sel = null;
+    turn = 1; over = false; won = false;
     shadowMode = false; shadowUsed = false; shadowTiles = [];
+    sel = units[0];
     subEl.textContent = L.name + ' · دور ' + turn;
-    btnShadow.disabled = true;
+    btnShadow.disabled = false;
     endcard.classList.remove('on');
     toast(L.tip || '', 2600);
     bake(); buildLight(); buildFog(); buildVignette(); buildCones();
@@ -569,7 +570,7 @@
       btnShadow.disabled = !(sel && sel.hero && !shadowUsed);
       return;
     }
-    if (!sel) { toast('اختار وحدة الأول', 1100); return; }
+    if (!sel) { toast('دوس على البطل الأول', 1100); return; }
     if (Math.abs(t.x - sel.x) + Math.abs(t.y - sel.y) !== 1) { toast('خطوة واحدة في الدور', 1200); return; }
     if (!moveUnit(sel, t.x, t.y)) { toast('مش ينفع أقف هنا', 1000); return; }
     guardsTurn(); afterTurn();
