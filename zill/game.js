@@ -15,41 +15,41 @@
 
   var W = 360, H = 480, dpr = 1;
   var TW = 44, TH = 22;
-  var N = 8;
+  var N = 6;
   var ox = 0, oy = 0;
   var wallH = 30;
+  var LR = 1.6;
+  var GR = 2.9;
+  var SR = 3.0;
 
   var LEVELS = [
     {
       name: 'الحوش الأول',
-      walls: [[2,1],[3,1],[2,2],[3,2],[4,4],[4,5],[4,6]],
-      hero: [1,5], gang: [[2,6]],
-      mark: [6,2],
-      lamp: [1,1],
-      guards: [{ x: 6, y: 1, dir: [-1, 0], path: [[6,1],[6,6],[3,6],[3,1]] }],
+      walls: [[2,1],[2,2],[4,3]],
+      hero: [0,4], gang: [],
+      mark: [5,1],
+      lamp: [0,0],
+      guards: [{ x: 5, y: 0, dir: [-1, 0], path: [[5,0],[5,4],[1,4],[1,0]] }],
       tip: 'دوس على البطل، وبعدين على خانة جانبها'
     },
     {
       name: 'السطح',
-      walls: [[3,1],[3,2],[3,3],[3,4],[6,3],[6,4],[6,5]],
-      hero: [0,6], gang: [[1,7],[1,5]],
-      mark: [7,1],
-      lamp: [7,6],
-      guards: [
-        { x: 5, y: 6, dir: [-1, 0], path: [[5,6],[5,1],[1,1],[1,5]] }
-      ],
+      walls: [[2,1],[2,2],[2,3],[4,4]],
+      hero: [0,5], gang: [],
+      mark: [5,0],
+      lamp: [5,5],
+      guards: [{ x: 3, y: 5, dir: [-1, 0], path: [[3,5],[3,0],[0,0],[0,4]] }],
       tip: 'خد بالك من النور — أي وحدة في الضوء بتتكشف'
     },
     {
       name: 'المخزن',
-      walls: [[1,1],[2,1],[1,2],[4,1],[5,1],[4,2],[1,5],[2,5],[1,6],[6,4],[6,5],[5,6]],
-      hero: [0,7], gang: [[1,7]],
-      mark: [7,1],
+      walls: [[1,1],[1,2],[3,2],[4,2],[4,4],[2,4]],
+      hero: [0,5], gang: [],
+      mark: [5,0],
       lamp: [0,0],
       guards: [
-        { x: 3, y: 3, dir: [0, 1], path: [[3,3],[3,7],[6,7],[6,3]] },
-        { x: 7, y: 4, dir: [-1, 0], path: [[7,4],[4,4]] },
-        { x: 4, y: 6, dir: [1, 0], path: [[4,6],[7,6]] }
+        { x: 3, y: 0, dir: [0, 1], path: [[3,0],[3,5]] },
+        { x: 5, y: 3, dir: [-1, 0], path: [[5,3],[0,3]] }
       ],
       tip: 'الظلّي بينقّل البطل لأي خانة في الضلمة'
     }
@@ -82,10 +82,10 @@
     cv.width = Math.round(W * dpr);
     cv.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    TW = Math.round(Math.min(W / (N + 0.55), 54));
-    TH = Math.round(TW * 0.56);
+    TW = Math.round(Math.min(W / N * 0.94, 72));
+    TH = Math.round(TW * 0.72);
     ox = W / 2;
-    oy = Math.max(64, H * 0.46 - (N * TH) / 2 + 34);
+    oy = Math.round(H / 2 - (N - 1) * TH / 2 + TH * 0.15);
     if (L) { bake(); buildLight(); buildFog(); buildVignette(); buildCones(); }
   }
 
@@ -216,6 +216,18 @@
     b.fillStyle = 'rgba(255,226,160,.9)';
     b.beginPath(); b.arc(mp.x, mp.y - 6, 4, 0, 7); b.fill();
 
+    /* حافة قدامية: سور حجر بيأطّر الكادر */
+    var ledgeY = H - Math.round(H * 0.085);
+    var lg2 = b.createLinearGradient(0, ledgeY, 0, H);
+    lg2.addColorStop(0, '#181220'); lg2.addColorStop(1, '#08060c');
+    b.fillStyle = lg2; b.fillRect(0, ledgeY, W, H - ledgeY);
+    b.fillStyle = 'rgba(255,220,170,.12)';
+    b.fillRect(0, ledgeY, W, 1.5);
+    b.fillStyle = '#100c16';
+    for (var bx = 6; bx < W; bx += 32) b.fillRect(bx, ledgeY - 15, 6, 16);
+    b.fillStyle = 'rgba(255,220,170,.07)';
+    for (bx = 6; bx < W; bx += 32) b.fillRect(bx, ledgeY - 15, 6, 1.5);
+
     var lp = toScreen(L.lamp[0], L.lamp[1]);
     b.strokeStyle = '#4a3a2a'; b.lineWidth = 3;
     b.beginPath(); b.moveTo(lp.x, lp.y); b.lineTo(lp.x, lp.y - 26); b.stroke();
@@ -286,7 +298,7 @@
     for (var i = 0; i < guards.length; i++) {
       var q = guards[i];
       var base = Math.atan2(q.dir[1], q.dir[0]);
-      var half = 0.56, R = 4.2;
+      var half = 0.56, R = GR;
       var c0 = toScreen(q.x, q.y);
       g.beginPath();
       g.moveTo(c0.x, c0.y);
@@ -316,16 +328,16 @@
 
   function litAt(x, y) {
     var d = Math.hypot(x - L.lamp[0], y - L.lamp[1]);
-    if (d < 2.6) return true;
+    if (d < LR) return true;
     for (var i = 0; i < guards.length; i++) {
       var q = guards[i];
       var vx = x - q.x, vy = y - q.y;
       var dist = Math.hypot(vx, vy);
-      if (dist > 4.2 || dist < 0.01) continue;
+      if (dist > GR || dist < 0.01) continue;
       var ang = Math.atan2(vy, vx), base = Math.atan2(q.dir[1], q.dir[0]);
       var df = Math.abs(((ang - base + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
       if (df > 0.56) continue;
-      if (rayHit(q.x, q.y, vx / dist, vy / dist, 4.2) >= dist - 0.2) return true;
+      if (rayHit(q.x, q.y, vx / dist, vy / dist, GR) >= dist - 0.2) return true;
     }
     return false;
   }
@@ -338,6 +350,7 @@
   }
 
   function guardsTurn() {
+    if (turn % 2 === 0) return;   /* الحراس بيمشوا مرة كل دورين */
     for (var i = 0; i < guards.length; i++) {
       var q = guards[i];
       var target = null, bestD = 99;
@@ -345,7 +358,7 @@
         var u = units[j];
         if (!u.alive) continue;
         var d = Math.hypot(u.x - q.x, u.y - q.y);
-        if (d < 3.2 && d < bestD && litAt(u.x, u.y)) { bestD = d; target = u; }
+        if (d < 2.6 && d < bestD && litAt(u.x, u.y)) { bestD = d; target = u; }
       }
       if (target) {
         var dx = target.x - q.x, dy = target.y - q.y;
@@ -401,7 +414,7 @@
       for (var x = 0; x < N; x++) {
         if (wallAt(x, y) || unitAt(x, y)) continue;
         var d = Math.hypot(x - h.x, y - h.y);
-        if (d > 4.2 || d < 0.5) continue;
+        if (d > SR || d < 0.5) continue;
         if (litAt(x, y)) continue;
         out.push([x, y]);
       }
