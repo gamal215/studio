@@ -1,0 +1,679 @@
+/* الحاكم الميت — لعبة تكتيك أيزومترك (كود خالص، بدون مكتبات) */
+(function () {
+  'use strict';
+
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var stage = document.getElementById('stage');
+  var subEl = document.getElementById('sub');
+  var toastEl = document.getElementById('toast');
+  var endcard = document.getElementById('endcard');
+  var endTitle = document.getElementById('endTitle');
+  var endLine = document.getElementById('endLine');
+  var endBtn = document.getElementById('endBtn');
+  var btnMeasure = document.getElementById('btnMeasure');
+  var btnBuild = document.getElementById('btnBuild');
+
+  var W = 360, H = 480, dpr = 1;
+  var TW = 56, TH = 40;
+  var N = 6;
+  var ox = 0, oy = 0;
+  var wallH = 30;
+  var GR = 2.9;    /* مدى فانوس النبّاش */
+  var MR = 1.9;    /* مدى القياس حول الحاكم */
+
+  var LEVELS = [
+    {
+      name: 'المقبرة الأولى',
+      walls: [[2,1],[3,1],[1,4],[2,4]],
+      king: [0,5], sarco: [5,0],
+      need: 3,
+      robbers: [{ x: 5, y: 5, dir: [-1, 0], path: [[5,5],[5,2],[2,2],[0,2]] }],
+      tip: 'دوس «قيس» وبعدين على خانة جانبك'
+    },
+    {
+      name: 'الممر',
+      walls: [[1,1],[1,2],[3,3],[4,3],[2,5],[3,5]],
+      king: [0,0], sarco: [5,5],
+      need: 4,
+      robbers: [
+        { x: 5, y: 1, dir: [0, 1], path: [[5,1],[5,4],[2,4]] },
+        { x: 2, y: 0, dir: [1, 0], path: [[2,0],[4,0],[4,2]] }
+      ],
+      tip: 'الجنود بيقفّوا في طريق النبّاشين'
+    },
+    {
+      name: 'قاعة الدفن',
+      walls: [[1,1],[1,2],[1,3],[4,1],[4,2],[3,4],[2,4]],
+      king: [0,5], sarco: [5,0],
+      need: 5,
+      robbers: [
+        { x: 2, y: 0, dir: [0, 1], path: [[2,0],[2,2],[5,2],[5,4]] },
+        { x: 3, y: 5, dir: [0, -1], path: [[3,5],[3,3]] }
+      ],
+      tip: 'خلّص القياسات كلها قبل ما توصل التابوت'
+    }
+  ];
+
+  var L = null, lv = 0;
+  var king = null, soldiers = [], robbers = [], measured = {};
+  var turn = 1, over = false, won = false;
+  var measureMode = false, buildMode = false, raised = 0;
+  var baked = null, cones = null, vign = null, fog1 = null, fog2 = null;
+  var torches = [];
+
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function key(x, y) { return x + ',' + y; }
+  function inGrid(x, y) { return x >= 0 && y >= 0 && x < N && y < N; }
+  function wallAt(x, y) { return !!L.wallMap[key(x, y)]; }
+  function isSarco(x, y) { return L.sarco[0] === x && L.sarco[1] === y; }
+  function measuredAt(x, y) { return !!measured[key(x, y)]; }
+
+  function toScreen(x, y) {
+    return { x: ox + (x - y) * TW / 2, y: oy + (x + y) * TH / 2 };
+  }
+  function toTile(px, py) {
+    var a = (px - ox) / (TW / 2), b = (py - oy) / (TH / 2);
+    return { x: Math.round((a + b) / 2), y: Math.round((b - a) / 2) };
+  }
+
+  function resize() {
+    var r = stage.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(280, Math.round(r.width));
+    H = Math.max(320, Math.round(r.height));
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    TW = Math.round(Math.min(W / N * 0.94, 72));
+    TH = Math.round(TW * 0.72);
+    ox = W / 2;
+    oy = Math.round(H / 2 - (N - 1) * TH / 2 + TH * 0.15);
+    if (L) { bake(); buildCones(); buildVignette(); buildFog(); }
+  }
+
+  function loadLevel(i) {
+    lv = i;
+    L = LEVELS[i];
+    L.wallMap = {};
+    for (var w = 0; w < L.walls.length; w++) L.wallMap[key(L.walls[w][0], L.walls[w][1])] = 1;
+    king = { x: L.king[0], y: L.king[1] };
+    soldiers = [];
+    measured = {};
+    raised = 0;
+    robbers = L.robbers.map(function (q) {
+      return { x: q.x, y: q.y, dir: q.dir.slice(), path: q.path.map(function (p) { return p.slice(); }), pi: 0 };
+    });
+    torches = [[0, 0], [5, 5]].filter(function (t) { return !wallAt(t[0], t[1]); });
+    turn = 1; over = false; won = false; measureMode = false; buildMode = false;
+    subEl.textContent = L.name + ' · دور ' + turn;
+    endcard.classList.remove('on');
+    toast(L.tip || '', 2400);
+    bake(); buildCones(); buildVignette(); buildFog();
+  }
+
+  function measureCount() {
+    var n = 0, k;
+    for (k in measured) if (measured.hasOwnProperty(k)) n++;
+    return n;
+  }
+
+  /* ---------- bake ---------- */
+  function bake() {
+    baked = document.createElement('canvas');
+    baked.width = Math.round(W * dpr); baked.height = Math.round(H * dpr);
+    var b = baked.getContext('2d');
+    b.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var bg = b.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#08070c'); bg.addColorStop(0.5, '#100d14'); bg.addColorStop(1, '#06050a');
+    b.fillStyle = bg; b.fillRect(0, 0, W, H);
+
+    /* أقواس المقبرة في الخلف */
+    b.strokeStyle = 'rgba(150,120,80,.10)'; b.lineWidth = 2;
+    for (var ai = 0; ai < 3; ai++) {
+      b.beginPath();
+      b.arc(W / 2, H * 0.30, W * (0.34 + ai * 0.10), Math.PI * 1.05, Math.PI * 1.95);
+      b.stroke();
+    }
+
+    var y, x, p;
+    for (y = 0; y < N; y++) {
+      for (x = 0; x < N; x++) {
+        p = toScreen(x, y);
+        var near = 0;
+        for (var ti = 0; ti < torches.length; ti++) {
+          var dd = Math.hypot(x - torches[ti][0], y - torches[ti][1]);
+          near = Math.max(near, clamp(1 - dd / 4.2, 0, 1));
+        }
+        var base = 30 + Math.round(near * 44);
+        b.beginPath();
+        b.moveTo(p.x, p.y - TH / 2); b.lineTo(p.x + TW / 2, p.y);
+        b.lineTo(p.x, p.y + TH / 2); b.lineTo(p.x - TW / 2, p.y);
+        b.closePath();
+        b.fillStyle = 'rgb(' + (base + 12) + ',' + (base + 4) + ',' + (base - 6) + ')';
+        b.fill();
+        b.strokeStyle = 'rgba(0,0,0,.30)'; b.lineWidth = 1; b.stroke();
+        /* نقوش صغيرة على البلاط */
+        b.strokeStyle = 'rgba(40,28,16,.30)'; b.lineWidth = 1;
+        var hh = (x * 7 + y * 11) % 3;
+        if (hh === 0) {
+          b.beginPath(); b.moveTo(p.x - 5, p.y - 2); b.lineTo(p.x + 5, p.y - 2); b.stroke();
+          b.beginPath(); b.moveTo(p.x, p.y - 5); b.lineTo(p.x, p.y + 3); b.stroke();
+        } else if (hh === 1) {
+          b.beginPath(); b.arc(p.x, p.y - 1, 3.4, 0, 7); b.stroke();
+        }
+      }
+    }
+
+    /* ظلال الحيطة */
+    b.save(); b.globalAlpha = 0.30; b.fillStyle = '#000';
+    for (var wi = 0; wi < L.walls.length; wi++) {
+      var c0 = toScreen(L.walls[wi][0], L.walls[wi][1]);
+      b.beginPath();
+      b.moveTo(c0.x - TW / 2, c0.y); b.lineTo(c0.x + TW / 2, c0.y);
+      b.lineTo(c0.x + TW / 2 + 22, c0.y + 30); b.lineTo(c0.x - TW / 2 + 22, c0.y + 30);
+      b.closePath(); b.fill();
+    }
+    b.restore();
+
+    /* الحيطة */
+    var objs = L.walls.map(function (q) { return { x: q[0], y: q[1] }; });
+    objs.sort(function (a, c) { return (a.x + a.y) - (c.x + c.y); });
+    for (var oi = 0; oi < objs.length; oi++) {
+      var o = objs[oi], pc = toScreen(o.x, o.y), top = pc.y - wallH;
+      b.beginPath();
+      b.moveTo(pc.x + TW / 2, pc.y); b.lineTo(pc.x, pc.y + TH / 2);
+      b.lineTo(pc.x, pc.y + TH / 2 - wallH); b.lineTo(pc.x + TW / 2, pc.y - wallH);
+      b.closePath(); b.fillStyle = '#241c14'; b.fill();
+      b.beginPath();
+      b.moveTo(pc.x - TW / 2, pc.y); b.lineTo(pc.x, pc.y + TH / 2);
+      b.lineTo(pc.x, pc.y + TH / 2 - wallH); b.lineTo(pc.x - TW / 2, pc.y - wallH);
+      b.closePath(); b.fillStyle = '#332617'; b.fill();
+      b.beginPath();
+      b.moveTo(pc.x, top - TH / 2); b.lineTo(pc.x + TW / 2, top);
+      b.lineTo(pc.x, top + TH / 2); b.lineTo(pc.x - TW / 2, top);
+      b.closePath(); b.fillStyle = '#4a3722'; b.fill();
+      b.strokeStyle = 'rgba(0,0,0,.35)'; b.lineWidth = 1; b.stroke();
+    }
+
+    /* التابوت */
+    var sp = toScreen(L.sarco[0], L.sarco[1]);
+    b.fillStyle = 'rgba(0,0,0,.45)';
+    b.beginPath(); b.ellipse(sp.x, sp.y + 2, TW * 0.42, TH * 0.30, 0, 0, 7); b.fill();
+    b.beginPath();
+    b.moveTo(sp.x, sp.y - TH * 0.62); b.lineTo(sp.x + TW * 0.30, sp.y - TH * 0.16);
+    b.lineTo(sp.x, sp.y + TH * 0.28); b.lineTo(sp.x - TW * 0.30, sp.y - TH * 0.16);
+    b.closePath();
+    b.fillStyle = '#6b5330'; b.fill();
+    b.strokeStyle = 'rgba(230,190,110,.55)'; b.lineWidth = 1.6; b.stroke();
+    /* قناع ذهبي */
+    b.fillStyle = 'rgba(240,200,110,.85)';
+    b.beginPath(); b.arc(sp.x, sp.y - TH * 0.20, 4.4, 0, 7); b.fill();
+    b.fillStyle = 'rgba(30,20,10,.85)';
+    b.fillRect(sp.x - 3, sp.y - TH * 0.22, 1.8, 1.8);
+    b.fillRect(sp.x + 1.2, sp.y - TH * 0.22, 1.8, 1.8);
+    var sg = b.createRadialGradient(sp.x, sp.y - TH * 0.18, 2, sp.x, sp.y - TH * 0.18, TW * 0.8);
+    sg.addColorStop(0, 'rgba(255,210,130,.30)'); sg.addColorStop(1, 'rgba(255,210,130,0)');
+    b.fillStyle = sg; b.beginPath(); b.arc(sp.x, sp.y - TH * 0.18, TW * 0.8, 0, 7); b.fill();
+
+    /* المشاعل */
+    for (var ti2 = 0; ti2 < torches.length; ti2++) {
+      var tp = toScreen(torches[ti2][0], torches[ti2][1]);
+      b.strokeStyle = '#3a2a18'; b.lineWidth = 3;
+      b.beginPath(); b.moveTo(tp.x - 10, tp.y); b.lineTo(tp.x - 10, tp.y - 26); b.stroke();
+      b.fillStyle = '#ffb457';
+      b.beginPath(); b.arc(tp.x - 10, tp.y - 30, 4.5, 0, 7); b.fill();
+    }
+
+    /* حافة قدامية */
+    var ledgeY = H - Math.round(H * 0.085);
+    var lg2 = b.createLinearGradient(0, ledgeY, 0, H);
+    lg2.addColorStop(0, '#171018'); lg2.addColorStop(1, '#07050a');
+    b.fillStyle = lg2; b.fillRect(0, ledgeY, W, H - ledgeY);
+    b.fillStyle = 'rgba(255,205,140,.12)'; b.fillRect(0, ledgeY, W, 1.5);
+    b.fillStyle = '#0e0a10';
+    for (var bx = 6; bx < W; bx += 32) b.fillRect(bx, ledgeY - 15, 6, 16);
+  }
+
+  function buildVignette() {
+    vign = document.createElement('canvas');
+    vign.width = Math.round(W * dpr); vign.height = Math.round(H * dpr);
+    var g = vign.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var rg = g.createRadialGradient(W / 2, H * 0.5, Math.min(W, H) * 0.28, W / 2, H * 0.5, Math.max(W, H) * 0.76);
+    rg.addColorStop(0, 'rgba(0,0,0,0)'); rg.addColorStop(1, 'rgba(0,0,0,.66)');
+    g.fillStyle = rg; g.fillRect(0, 0, W, H);
+  }
+
+  function buildFog() {
+    function blob(w, h, n, a) {
+      var c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      var g = c.getContext('2d');
+      for (var i = 0; i < n; i++) {
+        var x = Math.random() * w, y = Math.random() * h;
+        var r = 45 + Math.random() * 95;
+        var rg = g.createRadialGradient(x, y, 1, x, y, r);
+        rg.addColorStop(0, 'rgba(190,170,150,' + a + ')');
+        rg.addColorStop(1, 'rgba(190,170,150,0)');
+        g.fillStyle = rg; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+      }
+      return c;
+    }
+    fog1 = blob(W + 120, H, 8, 0.09);
+    fog2 = blob(W + 160, H, 6, 0.07);
+  }
+
+  function rayHit(sx, sy, dx, dy, maxR) {
+    var step = 0.14, t = 0;
+    while (t < maxR) {
+      t += step;
+      var tx = Math.round(sx + dx * t), ty = Math.round(sy + dy * t);
+      if (!inGrid(tx, ty) || wallAt(tx, ty)) return t;
+    }
+    return maxR;
+  }
+
+  function buildCones() {
+    cones = document.createElement('canvas');
+    cones.width = Math.round(W * dpr); cones.height = Math.round(H * dpr);
+    var g = cones.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    for (var i = 0; i < robbers.length; i++) {
+      var q = robbers[i];
+      var base = Math.atan2(q.dir[1], q.dir[0]);
+      var half = 0.56;
+      var c0 = toScreen(q.x, q.y);
+      g.beginPath();
+      g.moveTo(c0.x, c0.y);
+      for (var a = -half; a <= half + 0.001; a += half / 6) {
+        var ang = base + a;
+        var dx = Math.cos(ang), dy = Math.sin(ang);
+        var hit = rayHit(q.x, q.y, dx, dy, GR);
+        var p = toScreen(q.x + dx * hit, q.y + dy * hit);
+        g.lineTo(p.x, p.y);
+      }
+      g.closePath();
+      var lg = g.createRadialGradient(c0.x, c0.y, 4, c0.x, c0.y, TW * GR * 0.7);
+      lg.addColorStop(0, 'rgba(255,200,120,.30)');
+      lg.addColorStop(0.6, 'rgba(255,190,110,.15)');
+      lg.addColorStop(1, 'rgba(255,190,110,.03)');
+      g.fillStyle = lg; g.fill();
+      g.strokeStyle = 'rgba(255,210,150,.20)'; g.lineWidth = 1; g.stroke();
+    }
+  }
+
+  function soldierAt(x, y) {
+    for (var i = 0; i < soldiers.length; i++) if (soldiers[i].x === x && soldiers[i].y === y) return soldiers[i];
+    return null;
+  }
+  function robberAt(x, y) {
+    for (var i = 0; i < robbers.length; i++) if (robbers[i].x === x && robbers[i].y === y) return robbers[i];
+    return null;
+  }
+
+  function seen(x, y) {
+    for (var i = 0; i < robbers.length; i++) {
+      var q = robbers[i];
+      var vx = x - q.x, vy = y - q.y;
+      var dist = Math.hypot(vx, vy);
+      if (dist > GR || dist < 0.01) continue;
+      var ang = Math.atan2(vy, vx), base = Math.atan2(q.dir[1], q.dir[0]);
+      var df = Math.abs(((ang - base + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+      if (df > 0.56) continue;
+      if (rayHit(q.x, q.y, vx / dist, vy / dist, GR) >= dist - 0.2) return q;
+    }
+    return null;
+  }
+
+  function robbersTurn() {
+    if (turn % 2 === 0) return;
+    for (var i = 0; i < robbers.length; i++) {
+      var q = robbers[i];
+      var tx = L.sarco[0], ty = L.sarco[1];
+      if (seen(king.x, king.y)) { tx = king.x; ty = king.y; }
+      var dx = tx - q.x, dy = ty - q.y;
+      var sx = dx === 0 ? 0 : (dx > 0 ? 1 : -1);
+      var sy = dy === 0 ? 0 : (dy > 0 ? 1 : -1);
+      if (Math.abs(dx) >= Math.abs(dy)) sy = 0; else sx = 0;
+      if (sx !== 0) q.dir = [sx, 0]; else if (sy !== 0) q.dir = [0, sy];
+      var nx = q.x + sx, ny = q.y + sy;
+      var s = soldierAt(nx, ny);
+      if (s) { /* الجندي بيدافع ويموت */
+        soldiers.splice(soldiers.indexOf(s), 1);
+        toast('جندي وقع في الطريق', 1100);
+        continue;
+      }
+      if (inGrid(nx, ny) && !wallAt(nx, ny)) { q.x = nx; q.y = ny; }
+      if (q.x === king.x && q.y === king.y) { finish(false, 'النبّاش وصلك'); return; }
+    }
+  }
+
+  function afterTurn() {
+    turn++;
+    subEl.textContent = L.name + ' · دور ' + turn;
+    if (seen(king.x, king.y)) { finish(false, 'الفانوس وقع عليك'); return; }
+    if (measureCount() >= L.need && isSarco(king.x, king.y)) { finish(true); return; }
+    measureMode = false; buildMode = false;
+    buildCones();
+  }
+
+  function finish(win, why) {
+    over = true; won = win;
+    endcard.classList.add('on');
+    endTitle.textContent = win ? 'الطقس كمل' : 'النبّاشين دخلوا';
+    endLine.textContent = win
+      ? (lv < LEVELS.length - 1 ? 'المقبرة اتقاست وجيشك بقى أكبر. الدور الجاي؟' : 'خلصت قاعة الدفن. الحاكم بقى ليه جيش.')
+      : (why || 'خد بالك من فوانيس النبّاشين.');
+    endBtn.textContent = win ? (lv < LEVELS.length - 1 ? 'المقبرة الجاية' : 'من الأول') : 'جرّب تاني';
+  }
+
+  function handleTile(tx, ty) {
+    if (over) return;
+    if (!inGrid(tx, ty)) return;
+
+    if (measureMode) {
+      var d = Math.abs(tx - king.x) + Math.abs(ty - king.y);
+      if (d !== 1) { toast('القياس على خانة جانبك', 1200); measureMode = false; return; }
+      if (wallAt(tx, ty) || isSarco(tx, ty) || measuredAt(tx, ty)) { toast('الخانة دي مش تتقاس', 1200); measureMode = false; return; }
+      measured[key(tx, ty)] = 1;
+      measureMode = false;
+      toast('اتقاست · ' + measureCount() + ' من ' + L.need, 1200);
+      robbersTurn(); afterTurn();
+      return;
+    }
+
+    /* رفع جندي — بوضع «ابني» بس، عشان الحاكم يقدر يمشي على خاناته المقاسة */
+    if (buildMode) {
+      buildMode = false;
+      if (!measuredAt(tx, ty)) { toast('ابني على خانة مقاسة', 1300); return; }
+      if (soldierAt(tx, ty) || (tx === king.x && ty === king.y)) { toast('الخانة مشغولة', 1100); return; }
+      soldiers.push({ x: tx, y: ty });
+      toast('جندي قام', 1000);
+      robbersTurn(); afterTurn();
+      return;
+    }
+
+    /* حركة الحاكم */
+    var dd = Math.abs(tx - king.x) + Math.abs(ty - king.y);
+    if (dd !== 1) { toast('خطوة واحدة في الدور', 1100); return; }
+    if (wallAt(tx, ty) || soldierAt(tx, ty)) { toast('مش ينفع أقف هنا', 1000); return; }
+    king.x = tx; king.y = ty;
+    robbersTurn(); afterTurn();
+  }
+
+  function onTap(e) {
+    var r = cv.getBoundingClientRect();
+    var t = toTile(e.clientX - r.left, e.clientY - r.top);
+    handleTile(t.x, t.y);
+  }
+
+  function toast(msg, ms) {
+    if (!msg) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { toastEl.classList.remove('on'); }, ms || 1600);
+  }
+
+  /* ---------- الرسم ---------- */
+  function drawKing(time) {
+    var p = toScreen(king.x, king.y);
+    ctx.fillStyle = 'rgba(0,0,0,.42)';
+    ctx.beginPath(); ctx.ellipse(p.x, p.y, 9, 4, 0, 0, 7); ctx.fill();
+    var bob = Math.sin(time * 0.0026) * 1.3;
+    var by = p.y - 18 + bob;
+    /* عباءة */
+    ctx.fillStyle = '#191325';
+    ctx.beginPath();
+    ctx.moveTo(p.x - 7, p.y); ctx.lineTo(p.x - 6, by + 4);
+    ctx.quadraticCurveTo(p.x, by - 2, p.x + 6, by + 4);
+    ctx.lineTo(p.x + 7, p.y); ctx.closePath(); ctx.fill();
+    /* راس */
+    ctx.fillStyle = '#2a2140';
+    ctx.beginPath(); ctx.arc(p.x, by, 5.6, 0, 7); ctx.fill();
+    /* تاج */
+    ctx.fillStyle = 'rgba(240,196,110,.92)';
+    ctx.beginPath();
+    ctx.moveTo(p.x - 6, by - 4); ctx.lineTo(p.x - 3, by - 9);
+    ctx.lineTo(p.x, by - 5); ctx.lineTo(p.x + 3, by - 9);
+    ctx.lineTo(p.x + 6, by - 4); ctx.closePath(); ctx.fill();
+    /* عيون */
+    ctx.fillStyle = '#9d7bff';
+    ctx.fillRect(p.x - 3.2, by - 1, 2.2, 2.2);
+    ctx.fillRect(p.x + 1, by - 1, 2.2, 2.2);
+    var hg = ctx.createRadialGradient(p.x, p.y - 8, 1, p.x, p.y - 8, 28);
+    hg.addColorStop(0, 'rgba(150,120,255,.18)'); hg.addColorStop(1, 'rgba(150,120,255,0)');
+    ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(p.x, p.y - 8, 28, 0, 7); ctx.fill();
+  }
+
+  function drawSoldier(s) {
+    var p = toScreen(s.x, s.y);
+    ctx.fillStyle = 'rgba(0,0,0,.36)';
+    ctx.beginPath(); ctx.ellipse(p.x, p.y, 7, 3.2, 0, 0, 7); ctx.fill();
+    var by = p.y - 14;
+    ctx.fillStyle = '#3a3020';
+    ctx.beginPath();
+    ctx.moveTo(p.x - 5, p.y); ctx.lineTo(p.x - 4, by + 3);
+    ctx.lineTo(p.x + 4, by + 3); ctx.lineTo(p.x + 5, p.y);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#4a3d28';
+    ctx.beginPath(); ctx.arc(p.x, by, 4.4, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(200,160,90,.85)';
+    ctx.fillRect(p.x - 2.5, by - 1, 1.8, 1.8);
+    ctx.fillRect(p.x + 0.8, by - 1, 1.8, 1.8);
+  }
+
+  function drawRobber(q) {
+    var p = toScreen(q.x, q.y);
+    ctx.fillStyle = 'rgba(0,0,0,.36)';
+    ctx.beginPath(); ctx.ellipse(p.x, p.y, 8, 3.6, 0, 0, 7); ctx.fill();
+    var by = p.y - 17;
+    ctx.fillStyle = '#4a3524';
+    ctx.beginPath();
+    ctx.moveTo(p.x - 6, p.y); ctx.lineTo(p.x - 5, by + 4);
+    ctx.quadraticCurveTo(p.x, by - 2, p.x + 5, by + 4);
+    ctx.lineTo(p.x + 6, p.y); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#5b422c';
+    ctx.beginPath(); ctx.arc(p.x, by, 5.2, 0, 7); ctx.fill();
+    var ang = Math.atan2(q.dir[1], q.dir[0]);
+    var fx = p.x + Math.cos(ang) * 9, fy = p.y - 12 + Math.sin(ang) * 4;
+    ctx.fillStyle = '#ffcf87';
+    ctx.beginPath(); ctx.arc(fx, fy, 3, 0, 7); ctx.fill();
+    var fg = ctx.createRadialGradient(fx, fy, 1, fx, fy, 18);
+    fg.addColorStop(0, 'rgba(255,200,130,.34)'); fg.addColorStop(1, 'rgba(255,200,130,0)');
+    ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(fx, fy, 18, 0, 7); ctx.fill();
+  }
+
+  function frame(time) {
+    if (!baked) { requestAnimationFrame(frame); return; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.drawImage(baked, 0, 0, W, H);
+
+    var f1 = ((time * 0.007) % (W + 120)) - 120;
+    var f2 = ((-time * 0.0045) % (W + 160)) - 160;
+    ctx.globalAlpha = 0.5; ctx.drawImage(fog1, f1, 0, W + 120, H);
+    ctx.drawImage(fog1, f1 + W + 120, 0, W + 120, H);
+    ctx.globalAlpha = 0.4; ctx.drawImage(fog2, f2, 0, W + 160, H);
+    ctx.drawImage(fog2, f2 + W + 160, 0, W + 160, H);
+    ctx.globalAlpha = 1;
+
+    /* توهج المشاعل */
+    for (var ti = 0; ti < torches.length; ti++) {
+      var tp = toScreen(torches[ti][0], torches[ti][1]);
+      var fl = 0.22 + Math.sin(time * 0.006 + ti) * 0.06;
+      var rg = ctx.createRadialGradient(tp.x - 10, tp.y - 30, 3, tp.x - 10, tp.y - 30, TW * 1.7);
+      rg.addColorStop(0, 'rgba(255,190,110,' + fl + ')');
+      rg.addColorStop(1, 'rgba(255,170,90,0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath(); ctx.arc(tp.x - 10, tp.y - 30, TW * 1.7, 0, 7); ctx.fill();
+    }
+
+    if (cones) ctx.drawImage(cones, 0, 0, W, H);
+
+    /* الخانات المقاسة */
+    for (var k in measured) {
+      if (!measured.hasOwnProperty(k)) continue;
+      var xy = k.split(','), mp = toScreen(+xy[0], +xy[1]);
+      ctx.beginPath();
+      ctx.moveTo(mp.x, mp.y - TH / 2); ctx.lineTo(mp.x + TW / 2, mp.y);
+      ctx.lineTo(mp.x, mp.y + TH / 2); ctx.lineTo(mp.x - TW / 2, mp.y);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(220,170,90,.13)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(240,200,120,.55)'; ctx.lineWidth = 1.2; ctx.stroke();
+    }
+
+    /* خانة القياس المتاحة */
+    if (measureMode) {
+      var nb = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+      for (var ni = 0; ni < nb.length; ni++) {
+        var nx2 = king.x + nb[ni][0], ny2 = king.y + nb[ni][1];
+        if (!inGrid(nx2, ny2) || wallAt(nx2, ny2) || measuredAt(nx2, ny2) || isSarco(nx2, ny2)) continue;
+        var np = toScreen(nx2, ny2);
+        ctx.beginPath();
+        ctx.moveTo(np.x, np.y - TH / 2); ctx.lineTo(np.x + TW / 2, np.y);
+        ctx.lineTo(np.x, np.y + TH / 2); ctx.lineTo(np.x - TW / 2, np.y);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(240,190,110,.20)'; ctx.fill();
+        ctx.strokeStyle = 'rgba(255,220,150,.75)'; ctx.lineWidth = 1.4; ctx.stroke();
+      }
+    }
+
+    var all = [];
+    for (var si = 0; si < soldiers.length; si++) all.push({ k: 's', o: soldiers[si], d: soldiers[si].x + soldiers[si].y });
+    for (var ri = 0; ri < robbers.length; ri++) all.push({ k: 'r', o: robbers[ri], d: robbers[ri].x + robbers[ri].y });
+    all.push({ k: 'k', o: king, d: king.x + king.y });
+    all.sort(function (a, b) { return a.d - b.d; });
+    for (var z = 0; z < all.length; z++) {
+      if (all[z].k === 'k') drawKing(time);
+      else if (all[z].k === 's') drawSoldier(all[z].o);
+      else drawRobber(all[z].o);
+    }
+
+    if (vign) ctx.drawImage(vign, 0, 0, W, H);
+    requestAnimationFrame(frame);
+  }
+
+  btnMeasure.addEventListener('click', function () {
+    if (over) return;
+    measureMode = !measureMode;
+    buildMode = false;
+    if (measureMode) toast('دوس على خانة جانبك تقيسها', 1500);
+  });
+
+  btnBuild.addEventListener('click', function () {
+    if (over) return;
+    buildMode = !buildMode;
+    measureMode = false;
+    if (buildMode) toast('دوس على خانة مقاسة ترفع جندي', 1500);
+  });
+
+  endBtn.addEventListener('click', function () {
+    if (won) { loadLevel(lv < LEVELS.length - 1 ? lv + 1 : 0); }
+    else { loadLevel(lv); }
+  });
+  document.getElementById('again').addEventListener('click', function () { loadLevel(lv); });
+  document.getElementById('back').addEventListener('click', function () {
+    if (history.length > 1) history.back(); else location.href = '../arcade.html';
+  });
+
+  cv.addEventListener('pointerdown', function (e) { e.preventDefault(); onTap(e); }, { passive: false });
+  window.addEventListener('resize', function () { resize(); });
+
+  loadLevel(0);
+  resize();
+  requestAnimationFrame(frame);
+
+  if (/[?&]dbg=1/.test(location.search)) {
+    window.__hakem = function () {
+      return { lv: lv, turn: turn, over: over, won: won, need: L.need, got: measureCount(),
+        king: { x: king.x, y: king.y }, sarco: L.sarco,
+        soldiers: soldiers.map(function (s) { return { x: s.x, y: s.y }; }),
+        robbers: robbers.map(function (q) { return { x: q.x, y: q.y, dir: q.dir }; }),
+        tap: handleTile, measure: function () { measureMode = true; }, build: function () { buildMode = true; } };
+    };
+    window.__hakemTrace = function (lvI) {
+      loadLevel(lvI);
+      var log = [];
+      for (var s = 0; s < 20; s++) {
+        log.push({ t: turn, k: [king.x, king.y], got: measureCount(), over: over, won: won,
+          rob: robbers.map(function (q) { return [q.x, q.y, q.dir.join('')]; }) });
+        if (over) break;
+        var opts = [[1, 0], [-1, 0], [0, 1], [0, -1]], i, nx, ny, mt = null;
+        if (measureCount() < L.need) {
+          for (i = 0; i < opts.length; i++) {
+            nx = king.x + opts[i][0]; ny = king.y + opts[i][1];
+            if (!inGrid(nx, ny) || wallAt(nx, ny) || measuredAt(nx, ny) || isSarco(nx, ny)) continue;
+            if (seen(nx, ny)) continue;
+            mt = [nx, ny]; break;
+          }
+          if (mt) { measureMode = true; handleTile(mt[0], mt[1]); continue; }
+          log.push('no measure target'); break;
+        }
+        break;
+      }
+      return log;
+    };
+
+    window.__hakemTry = function (lvI, tries) {
+      function step(x, y, tx, ty, avoidSeen) {
+        var prev = {}, qq = [[x, y]], seenQ = {};
+        seenQ[key(x, y)] = 1;
+        while (qq.length) {
+          var cur = qq.shift();
+          if (cur[0] === tx && cur[1] === ty) {
+            var path = [], c = cur;
+            while (c) { path.push(c); c = prev[key(c[0], c[1])]; }
+            path.reverse();
+            return path.length > 1 ? path[1] : null;
+          }
+          var nb = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+          for (var i = 0; i < nb.length; i++) {
+            var nx = cur[0] + nb[i][0], ny = cur[1] + nb[i][1];
+            if (!inGrid(nx, ny) || wallAt(nx, ny) || soldierAt(nx, ny) || seenQ[key(nx, ny)]) continue;
+            if (avoidSeen && !(nx === tx && ny === ty) && seen(nx, ny)) continue;
+            seenQ[key(nx, ny)] = 1;
+            prev[key(nx, ny)] = cur;
+            qq.push([nx, ny]);
+          }
+        }
+        return null;
+      }
+
+      var wins = 0, best = 999, save = lv, tt, s, i, nx, ny, opts = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+      for (tt = 0; tt < tries; tt++) {
+        loadLevel(lvI);
+        for (s = 0; s < 90; s++) {
+          if (over) { if (won) { wins++; if (turn < best) best = turn; } break; }
+          if (measureCount() < L.need) {
+            var mt = null;
+            for (i = 0; i < opts.length; i++) {
+              nx = king.x + opts[i][0]; ny = king.y + opts[i][1];
+              if (!inGrid(nx, ny) || wallAt(nx, ny) || measuredAt(nx, ny) || isSarco(nx, ny)) continue;
+              if (seen(nx, ny)) continue;
+              mt = [nx, ny]; break;
+            }
+            if (mt) { measureMode = true; handleTile(mt[0], mt[1]); continue; }
+          }
+          var sstep = step(king.x, king.y, L.sarco[0], L.sarco[1], true);
+          if (!sstep) sstep = step(king.x, king.y, L.sarco[0], L.sarco[1], false);
+          if (!sstep) {
+            for (i = 0; i < opts.length; i++) {
+              nx = king.x + opts[i][0]; ny = king.y + opts[i][1];
+              if (!inGrid(nx, ny) || wallAt(nx, ny) || soldierAt(nx, ny) || seen(nx, ny)) continue;
+              sstep = [nx, ny]; break;
+            }
+          }
+          if (!sstep) break;
+          handleTile(sstep[0], sstep[1]);
+        }
+      }
+      var last = { turn: turn, got: measureCount(), over: over, won: won, king: [king.x, king.y],
+        rob: robbers.map(function (q) { return [q.x, q.y]; }) };
+      loadLevel(save);
+      return { lv: lvI + 1, wins: wins, best: wins ? best : 0, last: last };
+    };
+  }
+})();
