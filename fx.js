@@ -285,7 +285,7 @@
     ctx.fillRect(0, hz - 6 * s, w, 6 * s);
 
     /* سجادة */
-    var ry = hz + (h - hz) * 0.46, rw = w * 0.46, rh = (h - hz) * 0.24;
+    var ry = hz + (h - hz) * 0.44, rw = w * 0.28, rh = (h - hz) * 0.15;
     ctx.save();
     ctx.fillStyle = 'rgba(163,90,52,.55)';
     ctx.beginPath(); ctx.ellipse(w * 0.46, ry, rw, rh, 0, 0, 7); ctx.fill();
