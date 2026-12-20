@@ -156,6 +156,11 @@
       line: 'رتّب الحروف وكوّن الكلمة من التلميح',
       how: 'التلميح فوق والحروف متفرقة تحت. دوس على الحروف بالترتيب الصح. لو غلطت الشاشة بترجّع، وتقدر تمسح وتبدأ من جديد.'
     },
+    road: {
+      name: 'مغامرة طريق', icon: '🗺️',
+      line: 'ممر طويل، حاجات بتلمّها بإيدك، وحراس في سكتك',
+      how: 'امشي بالأسهم على الشمال، واضرب ✊ أي حد يوقف في سكتك، والرول ↻ بيفوتك من الخبطة.'
+    },
     sum: {
       name: 'حسبة', icon: '🔢',
       line: 'وصّل لمجموع الهدف بالقطع اللي معاك',
@@ -186,7 +191,7 @@
       'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[k] || '') + '</svg>';
   }
 
-  var TYPE_ORDER = ['run', 'collect', 'dodge', 'chase', 'memory', 'tower', 'flip', 'beat', 'light', 'path', 'tap', 'factory', 'word', 'sum'];
+  var TYPE_ORDER = ['run', 'collect', 'dodge', 'chase', 'memory', 'tower', 'flip', 'beat', 'light', 'path', 'tap', 'factory', 'word', 'sum', 'road'];
   var THEME_ORDER = ['desert', 'night', 'oasis', 'paper', 'sea', 'sakura',
     'brushland', 'soundoffury', 'ink', 'noir', 'fishing', 'animecel', 'pixel', 'flat', 'neon', 'gouache', 'steampunk', 'crayon', 'witchbrook', 'flatnight', 'clay', 'festival', 'gameboy', 'cine50', 'egypt', 'callig', 'album', 'ramadan',
     'meadow', 'neonracer', 'cineposter', 'brandguide', 'restprofile', 'tilemap', 'pastelpalace', 'animehud', 'elattar',
@@ -213,7 +218,8 @@
     tap:     { unit: 'هدف', base: 8, step: 5,  verb: 'دوس' },
     factory: { unit: 'قطعة', base: 40, step: 25, verb: 'صنّع' },
     word:    { unit: 'كلمات', base: 4, step: 2,  verb: 'حلّ' },
-    sum:     { unit: 'حسبة', base: 4, step: 2,  verb: 'اعمل' }
+    sum:     { unit: 'حسبة', base: 4, step: 2,  verb: 'اعمل' },
+    road:    { unit: 'قطع', base: 9, step: 5,  verb: 'لمّ' }
   };
   function goalOf(t, lv) {
     var G = GOALS[t] || GOALS.run;
