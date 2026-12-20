@@ -29,7 +29,7 @@
       var HOUSE = !!(env.cfg && env.cfg.th === 'house');
       function band() {
         return HOUSE
-          ? { top: h * 0.72, bot: h * 0.89, ftop: h * 0.76, fbot: h * 0.94 }
+          ? { top: h * 0.60, bot: h * 0.94, ftop: h * 0.62, fbot: h * 0.97 }
           : { top: h * 0.28, bot: h * 0.84, ftop: 0, fbot: h - ph };
       }
       function place() {

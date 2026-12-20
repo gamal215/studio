@@ -226,7 +226,7 @@
 
   /* مشهد أوضة: حيطة وشراع شباك وشباك نور وبرواز */
   function roomScene(ctx, th, w, h, o) {
-    var s = o.s || 1, hz = Math.min(o.horizon == null ? h * 0.62 : o.horizon, h * 0.62);
+    var s = o.s || 1, hz = Math.min(o.horizon == null ? h * 0.55 : o.horizon, h * 0.55);
     var g = ctx.createLinearGradient(0, 0, 0, hz);
     g.addColorStop(0, th.sky[0]); g.addColorStop(1, th.sky[1]);
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
