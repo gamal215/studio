@@ -168,6 +168,30 @@
     } else toast('اللعبة دي محفوظة عندك أصلاً');
   }
 
+  /* ---------- راوتر الوصف ---------- */
+  var dEl = $('dDesc'), rEl = $('dRead');
+  if (dEl && rEl && window.DESC) {
+    var readDesc = function () {
+      var txt = dEl.value.trim();
+      if (!txt) { rEl.hidden = true; return; }
+      var r = DESC.parse(txt);
+      state.t = r.t; state.th = r.th;
+      var nEl = $('gName');
+      if (nEl && !nEl.dataset.touched && r.title) nEl.value = r.title;
+      var gEl = $('gGoal');
+      if (gEl && !gEl.dataset.touched) gEl.value = C.goalText(r.t, 1);
+      rEl.hidden = false;
+      rEl.textContent = r.say;
+      rEl.className = 'dread' + (r.ok ? '' : ' miss');
+      paint();
+    };
+    dEl.addEventListener('input', readDesc);
+    ['gName', 'gGoal'].forEach(function (id) {
+      var el = $(id);
+      if (el) el.addEventListener('input', function () { el.dataset.touched = '1'; });
+    });
+  }
+
   /* ---------- ربط ---------- */
   $('makeBtn').addEventListener('click', function () {
     var n = $('gName').value.trim(), gline = $('gGoal').value.trim();

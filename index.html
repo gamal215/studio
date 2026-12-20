@@ -37,6 +37,21 @@
   </section>
 
   <section id="studio">
+    <div class="step" id="descStep">
+      <div class="step-head"><span class="num">0</span><h2>اكتب لعبتك بكلامك</h2><span class="hint-in">سطر واحد يكفي</span></div>
+      <div class="fields">
+        <div class="field">
+          <label for="dDesc">الوصف</label>
+          <input id="dDesc" type="text" maxlength="90" placeholder="مثال: صياد بيرمي شبكته في النيل ويلم سمك" autocomplete="off">
+        </div>
+      </div>
+      <p class="dread" id="dRead" hidden></p>
+      <style>
+        #dRead{margin:10px 0 0;padding:11px 14px;border-radius:12px;background:#f3e7cf;border:1px solid #e0cda8;font-size:14px;line-height:1.6;color:#3a2a1c}
+        #dRead.miss{background:#f6ece9;border-color:#e3c4bb;color:#7a3a28}
+        #descStep .field input{font-size:15px}
+      </style>
+    </div>
     <div class="step">
       <div class="step-head"><span class="num">1</span><h2>نوع اللعبة</h2><span class="hint-in">اختار واحد</span></div>
       <div class="grid-types" id="types"></div>
@@ -135,6 +150,8 @@
 <script src="core.js"></script>
 <script src="games.js"></script>
 <script src="games2.js"></script>
+<script src="games3.js"></script>
+<script src="desc.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
