@@ -315,16 +315,33 @@
     /* شلال الشاي وقت السكب */
     if (pouring) {
       var st2 = g.y + g.h * (1 - level);
-      ctx.strokeStyle = 'rgba(170,95,35,.85)'; ctx.lineWidth = Math.max(3, glass.w * 0.09);
+      var spoutX = glass.x + glass.w * 0.62, spoutY = g.y - glass.h * 0.30;
+      ctx.save();
+      ctx.fillStyle = '#8f6a3c';
       ctx.beginPath();
-      ctx.moveTo(glass.x + glass.w * 0.18, -10);
-      ctx.quadraticCurveTo(glass.x + glass.w * 0.1, st2 * 0.5, glass.x, st2);
-      ctx.stroke();
-      ctx.strokeStyle = 'rgba(255,205,140,.45)'; ctx.lineWidth = 1.2;
+      ctx.ellipse(spoutX + glass.w * 0.42, spoutY - glass.h * 0.06, glass.w * 0.36, glass.h * 0.13, 0, 0, 7);
+      ctx.fill();
+      ctx.fillStyle = '#a37c48';
       ctx.beginPath();
-      ctx.moveTo(glass.x + glass.w * 0.18, -10);
-      ctx.quadraticCurveTo(glass.x + glass.w * 0.1, st2 * 0.5, glass.x, st2);
+      ctx.moveTo(spoutX, spoutY + 3);
+      ctx.quadraticCurveTo(spoutX - glass.w * 0.10, spoutY - 4, spoutX - glass.w * 0.16, spoutY - glass.h * 0.05);
+      ctx.lineTo(spoutX - glass.w * 0.05, spoutY - glass.h * 0.02);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,225,180,.35)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(spoutX + glass.w * 0.62, spoutY - glass.h * 0.10, glass.w * 0.14, -1.1, 1.1); ctx.stroke();
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(168,92,34,.92)'; ctx.lineWidth = Math.max(2, glass.w * 0.038);
+      ctx.beginPath();
+      ctx.moveTo(spoutX, spoutY + 2);
+      ctx.quadraticCurveTo(spoutX - glass.w * 0.05, (spoutY + st2) / 2, glass.x, st2);
       ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,205,140,.35)'; ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(spoutX, spoutY + 2);
+      ctx.quadraticCurveTo(spoutX - glass.w * 0.05, (spoutY + st2) / 2, glass.x, st2);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,215,160,.5)';
+      ctx.beginPath(); ctx.ellipse(glass.x, st2, glass.w * 0.16, 2.4, 0, 0, 7); ctx.fill();
     }
 
     for (var i = 0; i < spark.length; i++) {
