@@ -334,7 +334,7 @@
 
       function resize(nw, nh, ns) {
         w = nw; h = nh; s = ns;
-        pw = Math.min(34 * s, w * 0.14); ph = pw * 1.15;
+        pw = Math.min(52 * s, w * 0.20); ph = pw * 1.15;
         py = h * 0.8;
         px = px == null ? w / 2 - pw / 2 : Math.min(px, w - pw);
       }
@@ -417,6 +417,11 @@
             }
           }
           if (flash > 0) { ctx.fillStyle = 'rgba(200,60,40,' + (flash * 0.9) + ')'; ctx.fillRect(0, 0, w, h); }
+          /* ظل واضح تحت اللاعب عشان يبان مكانه على الأرض */
+          ctx.save();
+          ctx.globalAlpha = 0.42; ctx.fillStyle = '#000';
+          ctx.beginPath(); ctx.ellipse(px + pw / 2, h * 0.888, pw * 0.62, pw * 0.19, 0, 0, 7); ctx.fill();
+          ctx.restore();
           env.drawHero(0, ctx, px, py, pw, th, { ground: h * 0.88 });
         },
         hud: function (ctx, W, H, S) {
