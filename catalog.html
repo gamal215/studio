@@ -19,6 +19,15 @@
   }
   .sh:active{transform:scale(.97)}
   #catCards .gcard.poster .cp{font-family:inherit;cursor:pointer}
+  .xc{position:relative;display:block;background:#fffdf7;border:1px solid rgba(60,40,22,.12);
+    border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(60,40,22,.07);text-decoration:none}
+  .xc .bd{padding:10px 11px 11px}
+  .xc .bd b{display:block;font-size:14px;font-weight:800;color:#2c1d10;margin-bottom:2px}
+  .xc .bd p{font-size:11px;line-height:1.45;color:#6b5a4a;margin:0}
+  .xc .bar{height:6px}
+  .xc .row{display:flex;gap:6px;align-items:center;margin-top:8px}
+  .xc .row a{background:#3a2a1c;color:#fbeed3;border-radius:10px;padding:5px 10px;font-size:11.5px;font-weight:700;text-decoration:none}
+  .xc .row button{background:#fff;border:1px solid rgba(60,40,22,.16);border-radius:10px;padding:5px 9px;font-size:11.5px;color:#6b5a4a;font-family:inherit;cursor:pointer}
   .sheet{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
   .sheet[hidden]{display:none}
   .sheet-bd{position:absolute;inset:0;background:rgba(20,13,7,.55)}
@@ -59,7 +68,7 @@
 
   <section class="hero" style="text-align:start;padding-bottom:0">
     <h1>كتالوج الألعاب</h1>
-    <p class="sub" style="margin-inline:0">18 لعبة في مكان واحد، كلها باللمس ومن غير تحميل.<br>اضغط «شارك» على أي لعبة تطلعلك لينك مباشر وكود QR تبعته للطلبة.</p>
+    <p class="sub" style="margin-inline:0">18 لعبة استوديو + 14 من مشاريع تانية، كلهم باللمس ومن غير تحميل.<br>اضغط «شارك» على أي لعبة يطلعلك لينك مباشر وكود QR تبعته للطلبة.</p>
   </section>
 
   <section id="ownSec">
@@ -235,6 +244,13 @@
       <h2>كل الألعاب</h2><span class="hint-in">14 لعبة · كل واحدة تخلص في دقيقة</span>
     </div>
     <div class="cards" id="catCards"></div>
+  </section>
+
+  <section id="otherSec">
+    <div class="step-head" style="margin-bottom:10px">
+      <h2>من مشاريع تانية</h2><span class="hint-in">14 لعبة على الموقع ده، بره الاستوديو</span>
+    </div>
+    <div class="cards" id="otherCards"></div>
   </section>
 
   <section>
@@ -430,6 +446,51 @@ typeof e)throw Error("bad rs block @ typeNumber:"+b+"/errorCorrectLevel:"+a);b=e
     el.appendChild(cp);
 
     box.appendChild(el);
+  });
+
+  /* مشاريع تانية على الموقع */
+  var OTHER = [
+    { n: 'مسارات', u: 'https://gamal215.github.io/masarat/', d: 'لعبة تعليمية عن مصر في الحرب العالمية الثانية.', c: ['#8a5a2b', '#d9a15b'] },
+    { n: 'حِتّة', u: 'https://gamal215.github.io/hitta/', d: 'لوّن أرض بهدوء، والقرية بتتبني لوحدها.', c: ['#2f6b3a', '#8fc98a'] },
+    { n: 'ظِلّ التِّنِّين', u: 'https://gamal215.github.io/zill/', d: 'أكشن ومغامرة من الصحرا لحد العرش.', c: ['#3a1220', '#8a3550'] },
+    { n: 'نزال', u: 'https://gamal215.github.io/nizal/', d: 'مبارزة سيف سريعة: خصم واحد والوقت هو كل حاجة.', c: ['#2b2b3a', '#7a7a9a'] },
+    { n: 'طرب', u: 'https://gamal215.github.io/tarab/', d: 'العود والناي والطبلة أسلحة، واللحن هو الكومبو.', c: ['#6b3a1c', '#c98a3e'] },
+    { n: 'ثونيس الغارقة', u: 'https://gamal215.github.io/thonis-v2/', d: 'استكشاف على جزيرة وطوف ومدينة تحت الماء.', c: ['#1d3f60', '#5b9bc4'] },
+    { n: 'حصن الرمل', u: 'https://gamal215.github.io/hisn-al-raml/', d: 'دفاع ثلاثي الأبعاد: حصن صغير وعصابات على البوابة.', c: ['#a26a2b', '#e0b070'] },
+    { n: 'سماء الساكورا', u: 'https://gamal215.github.io/sakura-sky/', d: 'عالم مفتوح ثلاثي الأبعاد، وبيشتغل أوفلاين.', c: ['#8a5a6a', '#e7b9c9'] },
+    { n: 'بلا ليل', u: 'https://gamal215.github.io/bla-leil/', d: 'مترويدفينيا في المتصفح: عالم ليلي بتفتح طرقه.', c: ['#141024', '#4a3f78'] },
+    { n: 'أساطير', u: 'https://gamal215.github.io/myth-ar/', d: 'لعبتان قصيرتان من الفولكلور المصري.', c: ['#4a3a1c', '#b09355'] },
+    { n: 'الميزان — معبد الرمل', u: 'https://gamal215.github.io/mistara/myth/', d: 'نوّر خمس مشاعل قبل الفجر.', c: ['#3a2a1e', '#8a6a44'] },
+    { n: 'ميدان الحبر', u: 'https://gamal215.github.io/ink-range/', d: 'لعبة صغيرة على canvas، من غير مكتبات.', c: ['#1a1a1a', '#6b6b5a'] },
+    { n: 'حارس المسلّة', u: 'https://gamal215.github.io/hares-almasalla/', d: 'لعبة حماية خفيفة باللمس، ثلاثية الأبعاد.', c: ['#2b3a4a', '#7f9ab0'] },
+    { n: 'أدوات عربية', u: 'https://gamal215.github.io/arabic-tools/', d: 'مجموعة أدوات للمعلم: تحضير، أوراق، امتحانات.', c: ['#3a2a1c', '#9a7b53'] }
+  ];
+
+  var obox = document.getElementById('otherCards');
+  OTHER.forEach(function (o) {
+    var el = document.createElement('article');
+    el.className = 'xc';
+
+    var bar = document.createElement('div');
+    bar.className = 'bar';
+    bar.style.background = 'linear-gradient(90deg,' + o.c[0] + ',' + o.c[1] + ')';
+    el.appendChild(bar);
+
+    var bd = document.createElement('div');
+    bd.className = 'bd';
+    var nb = document.createElement('b'); nb.textContent = o.n;
+    var pp = document.createElement('p'); pp.textContent = o.d;
+    var row = document.createElement('div'); row.className = 'row';
+    var a = document.createElement('a');
+    a.href = o.u; a.textContent = '▶ العب'; a.setAttribute('aria-label', o.n + ' · العب');
+    var sh = document.createElement('button');
+    sh.type = 'button'; sh.textContent = 'شارك';
+    sh.setAttribute('aria-label', 'شارك لعبة ' + o.n);
+    sh.addEventListener('click', function () { openSheet(o.n, o.u); });
+    row.appendChild(a); row.appendChild(sh);
+    bd.appendChild(nb); bd.appendChild(pp); bd.appendChild(row);
+    el.appendChild(bd);
+    obox.appendChild(el);
   });
 
   if (window.SFX) SFX.bind();
