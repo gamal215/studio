@@ -1622,8 +1622,16 @@ footer .mk{font-size:var(--t-sm)}
     if (opts.rot) ctx.rotate(opts.rot);
     ctx.scale(opts.sx == null ? 1 : opts.sx, opts.sy == null ? 1 : opts.sy);
     ctx.translate(0, -h / 2);
+    /* أطراف: رجلين ودراعين — أي شخصية بقت ليها جسم */
+    var ph3 = (opts.t || (g.st ? g.st.t : 0) || 0) * 7.5;
+    var la = Math.sin(ph3) * w * 0.05, lb = -la;
     ctx.fillStyle = ink;
-    rr(ctx, -w / 2, -h / 2 + h * 0.26, w, h * 0.74, w * 0.32); ctx.fill();
+    rr(ctx, -w * 0.34, h * 0.34, w * 0.24, h * 0.30 + la, w * 0.11); ctx.fill();
+    rr(ctx, w * 0.10, h * 0.34, w * 0.24, h * 0.30 + lb, w * 0.11); ctx.fill();
+    rr(ctx, -w * 0.62, -h * 0.06, w * 0.19, h * 0.28 - la, w * 0.09); ctx.fill();
+    rr(ctx, w * 0.43, -h * 0.06, w * 0.19, h * 0.28 - lb, w * 0.09); ctx.fill();
+    ctx.fillStyle = ink;
+    rr(ctx, -w / 2, -h / 2 + h * 0.26, w, h * 0.64, w * 0.32); ctx.fill();
     ctx.beginPath(); ctx.arc(0, -h * 0.16, w * 0.42, 0, 7); ctx.fill();
     ctx.fillStyle = accent;
     rr(ctx, -w * 0.34, -h * 0.02, w * 0.68, h * 0.1, 3); ctx.fill();
@@ -1653,12 +1661,29 @@ footer .mk{font-size:var(--t-sm)}
       ctx.fillStyle = '#E8A33D';
       ctx.beginPath(); ctx.moveTo(w * 0.10, -h * 0.20); ctx.lineTo(w * 0.34, -h * 0.16); ctx.lineTo(w * 0.10, -h * 0.10); ctx.closePath(); ctx.fill();
     } else if (K === 'fisherman') {
-      ctx.fillStyle = accent;
-      ctx.beginPath(); ctx.ellipse(0, -h * 0.40, w * 0.46, h * 0.07, 0, 0, 7); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(0, -h * 0.46, w * 0.24, h * 0.09, 0, 0, 7); ctx.fill();
-      ctx.strokeStyle = ink; ctx.lineWidth = Math.max(1, w * 0.045);
-      ctx.beginPath(); ctx.moveTo(w * 0.30, -h * 0.24); ctx.lineTo(w * 0.62, -h * 0.66); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(w * 0.62, -h * 0.66); ctx.lineTo(w * 0.62, -h * 0.10); ctx.stroke();
+      /* قبعة قش */
+      ctx.fillStyle = '#E3C169';
+      ctx.beginPath(); ctx.ellipse(0, -h * 0.38, w * 0.56, h * 0.075, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#EFD489';
+      ctx.beginPath(); ctx.ellipse(0, -h * 0.46, w * 0.30, h * 0.10, 0, 0, 7); ctx.fill();
+      ctx.strokeStyle = '#B08A3C'; ctx.lineWidth = Math.max(1, w * 0.03);
+      ctx.beginPath(); ctx.ellipse(0, -h * 0.38, w * 0.56, h * 0.075, 0, 0, 7); ctx.stroke();
+      /* السنارة والخط */
+      ctx.strokeStyle = '#6B4A2A'; ctx.lineWidth = Math.max(1.4, w * 0.05);
+      ctx.beginPath(); ctx.moveTo(w * 0.28, -h * 0.10); ctx.lineTo(w * 0.72, -h * 0.78); ctx.stroke();
+      /* دراع ماسكة السنارة */
+      ctx.strokeStyle = ink; ctx.lineWidth = Math.max(1.6, w * 0.13); ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(w * 0.30, -h * 0.02); ctx.lineTo(w * 0.44, -h * 0.14); ctx.stroke();
+      if (opts.ground != null) {
+        var gyy = opts.ground - py - h * 0.5;
+        ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = Math.max(1, w * 0.025);
+        ctx.beginPath();
+        ctx.moveTo(w * 0.72, -h * 0.78);
+        ctx.quadraticCurveTo(w * 0.80, -h * 0.10, w * 0.62, gyy - h * 0.02);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = Math.max(1.4, w * 0.035);
+        ctx.beginPath(); ctx.arc(w * 0.62, gyy - h * 0.02, w * 0.07, 0.2, 4.2); ctx.stroke();
+      }
     } else if (K === 'robot') {
       ctx.fillStyle = ink;
       ctx.fillRect(-w * 0.34, -h * 0.34, w * 0.68, h * 0.10);
@@ -1993,7 +2018,9 @@ footer .mk{font-size:var(--t-sm)}
           if (trail > 0.09 && env.fx) { trail = 0; env.fx.burst(px + pw * 0.15, gy - 4 * s, th.ground, 1, { angle: Math.PI, spread: 0.9, speed: 30, grav: -10, life: 0.35, r: 1.8 * s }); }
           spawn -= dt;
           if (spawn <= 0) { spawnOne(); spawn = Math.max(0.55, env.rnd(0.7, 1.15) * (340 * s / speed)); }
-          var me = { x: px, y: py, w: pw, h: ph };
+          var me = SEA
+            ? { x: px + pw * 0.26, y: py, w: pw * 0.9, h: ph + h * 0.16 }
+            : { x: px, y: py, w: pw, h: ph };
           for (var i = obs.length - 1; i >= 0; i--) {
             var o = obs[i];
             o.x += speed * dt;
@@ -2292,7 +2319,7 @@ footer .mk{font-size:var(--t-sm)}
               items.push({ x: env.rnd(r + 6, w - r - 6), y: WY - r * 0.35, r: r * 0.8, v: 0, vx: (Math.random() < 0.5 ? -1 : 1) * env.rnd(34, 62) * s, rise: false, bob: env.rnd(0, 6), spark: true, rot: 0 });
             } else {
               items.push(SEA
-                ? { x: env.rnd(r + 6, w - r - 6), y: WY + 0.03 * h, r: r, v: -vv * 0.52, rise: true, spark: false, rot: 0 }
+                ? { x: env.rnd(r + 6, w - r - 6), y: WY + 0.10 * h, r: r, v: -vv * 0.52, rise: true, spark: false, rot: 0 }
                 : { x: env.rnd(r + 6, w - r - 6), y: -r * 2, r: r, v: vv, rise: false, spark: isSpark, rot: 0 });
             }
             spawn = env.rnd(0.26, 0.46) / mul;
@@ -2304,10 +2331,12 @@ footer .mk{font-size:var(--t-sm)}
             if (it.vx) {
               it.x += it.vx * dt; it.bob += dt * 2.4;
               it.y = WY - it.r * 0.35 + Math.sin(it.bob) * 4 * s;
-              if (it.x < it.r + 4) { it.x = it.r + 4; it.vx = Math.abs(it.vx); }
-              if (it.x > w - it.r - 4) { it.x = w - it.r - 4; it.vx = -Math.abs(it.vx); }
+              var lim = it.r * 1.5 + 2;
+              if (it.x < lim) { it.x = lim; it.vx = Math.abs(it.vx); }
+              if (it.x > w - lim) { it.x = w - lim; it.vx = -Math.abs(it.vx); }
             }
-            if (it.rise && it.y <= h * (SEA ? 0.30 : 0.40)) { it.rise = false; it.v = Math.abs(it.v) * 0.62; }
+            if (it.rise && SEA && it.y <= WY + it.r * 1.3) { it.rise = false; it.v = Math.abs(it.v) * 0.62; }
+            if (it.rise && !SEA && it.y <= h * 0.40) { it.rise = false; it.v = Math.abs(it.v) * 0.62; }
             if (it.y - it.r > h + 10) { items.splice(i, 1); continue; }
             if (it.y + it.r < -40) { items.splice(i, 1); continue; }
             var box = { x: it.x - it.r, y: it.y - it.r, w: it.r * 2, h: it.r * 2 };
@@ -2452,7 +2481,7 @@ footer .mk{font-size:var(--t-sm)}
             ctx.beginPath(); ctx.ellipse(px + pw / 2, WY + 2 * s, pw * 0.62, pw * 0.19, 0, 0, 7); ctx.fill();
             ctx.restore();
           }
-          env.drawHero(0, ctx, px, py, pw, th, { ground: WY });
+          env.drawHero(0, ctx, px, py, pw, th, { kind: (env.cfg && env.cfg.k) || (SEA ? 'fisherman' : ''), ground: WY, t: st.t });
         },
         hud: function (ctx, W, H, S) {
           var i;
@@ -2831,13 +2860,21 @@ footer .mk{font-size:var(--t-sm)}
           if (env.fx) env.fx.shadow(ctx, tgt.x, tgt.y + 20 * s, 21 * s, 0.16);
           ctx.fillStyle = th.accent;
           ctx.strokeStyle = 'rgba(40,25,10,.5)'; ctx.lineWidth = 1.8 * s;
+          /* ديل بيتلوى */
+          ctx.strokeStyle = th.accent; ctx.lineWidth = 3.4 * s; ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(tgt.x + 22 * s, tgt.y + 3 * s);
+          ctx.quadraticCurveTo(tgt.x + 40 * s, tgt.y + 12 * s + f * 0.5, tgt.x + 34 * s, tgt.y - 8 * s + f * 0.4);
+          ctx.stroke();
+          ctx.fillStyle = th.accent;
+          ctx.strokeStyle = 'rgba(40,25,10,.5)'; ctx.lineWidth = 1.8 * s;
           ctx.beginPath(); ctx.ellipse(tgt.x, tgt.y, 24 * s, 17 * s, 0, 0, 7); ctx.fill(); ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(tgt.x - 3 * s, tgt.y); ctx.lineTo(tgt.x - 32 * s, tgt.y - 14 * s - f); ctx.lineTo(tgt.x - 22 * s, tgt.y + 6 * s);
-          ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(tgt.x + 3 * s, tgt.y); ctx.lineTo(tgt.x + 32 * s, tgt.y - 14 * s + f); ctx.lineTo(tgt.x + 22 * s, tgt.y + 6 * s);
-          ctx.closePath(); ctx.fill(); ctx.stroke();
+          /* ودان */
+          ctx.beginPath(); ctx.arc(tgt.x - 12 * s, tgt.y - 17 * s, 8 * s, 0, 7); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(tgt.x + 12 * s, tgt.y - 17 * s, 8 * s, 0, 7); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = 'rgba(255,255,255,.45)';
+          ctx.beginPath(); ctx.arc(tgt.x - 12 * s, tgt.y - 17 * s, 4 * s, 0, 7); ctx.fill();
+          ctx.beginPath(); ctx.arc(tgt.x + 12 * s, tgt.y - 17 * s, 4 * s, 0, 7); ctx.fill();
           ctx.fillStyle = th.ink;
           ctx.beginPath(); ctx.arc(tgt.x + 9 * s, tgt.y - 5 * s, 2.8 * s, 0, 7); ctx.fill();
           if (decoy) {
@@ -2855,7 +2892,7 @@ footer .mk{font-size:var(--t-sm)}
             ctx.fillStyle = 'rgba(255,255,255,.75)';
             ctx.beginPath(); ctx.arc(decoy.x + 5 * s, decoy.y - 2.5 * s, 1.6 * s, 0, 7); ctx.fill();
           }
-          env.drawHero(0, ctx, px, py, pw, th, { look: px + pw / 2 < tgt.x ? 1.2 : -1.2 });
+          env.drawHero(0, ctx, px, py, pw, th, { kind: (env.cfg && env.cfg.k) || 'cat', look: px + pw / 2 < tgt.x ? 1.2 : -1.2 });
 
           if (!env.nohud && stageT > 0) {
             ctx.globalAlpha = Math.min(1, stageT / 0.6);
