@@ -255,6 +255,13 @@
       }
     }
 
+    if (kind === 'city') {
+      var cg = ctx.createLinearGradient(0, hz - hz * 0.42, 0, hz);
+      cg.addColorStop(0, 'rgba(255,196,110,0)');
+      cg.addColorStop(1, 'rgba(255,186,96,.30)');
+      ctx.fillStyle = cg; ctx.fillRect(0, hz - hz * 0.42, w, hz * 0.42);
+    }
+
     var layers = [
       { a: 0.09, sp: 0.22, hh: 0.15 },
       { a: 0.15, sp: 0.45, hh: 0.22 },
@@ -263,14 +270,36 @@
     for (i = 0; i < layers.length; i++) {
       var L = layers[i], span = w + 200 * s, off = (t * sp * L.sp) % span;
       /* النخل محتاج تباين أعلى من المدينة عشان يبان على سما فاتحة */
-      var aa = Math.min(0.85, L.a * (o.alpha || (kind === 'palms' ? 2.4 : 1)));
+      var aa = Math.min(0.9, L.a * (o.alpha || (kind === 'palms' ? 2.4 : kind === 'city' ? 2.6 : 1)));
       ctx.globalAlpha = aa; ctx.fillStyle = th.groundDark;
       if (kind === 'city') {
-        var bw = (w / 5.5);
-        for (k = 0; k < 9; k++) {
+        /* مدينة حقيقية: بيوت بسقوف ونوافذ مولّعة، مش مستطيلات باهتة */
+        var bw = (w / 4.2);
+        var bodyInk = i === layers.length - 1 ? 'rgba(10,9,16,.96)' : 'rgba(18,15,26,.72)';
+        for (k = 0; k < 10; k++) {
           var bx = ((k * bw * 1.15 - off) % span + span) % span - bw;
-          var bh = hz * L.hh * (0.55 + ((k * 41) % 97) / 130);
-          ctx.fillRect(bx, hz - bh, bw * 0.72, bh);
+          var bh = hz * L.hh * (0.6 + ((k * 41) % 97) / 120);
+          var bwid = bw * 0.78;
+          ctx.fillStyle = bodyInk;
+          ctx.fillRect(bx, hz - bh, bwid, bh);
+          ctx.beginPath();
+          ctx.moveTo(bx - bwid * 0.09, hz - bh);
+          ctx.lineTo(bx + bwid * 0.5, hz - bh - bwid * 0.34);
+          ctx.lineTo(bx + bwid * 1.09, hz - bh);
+          ctx.closePath(); ctx.fill();
+          if (i === layers.length - 1) {
+            var cols = Math.max(2, Math.floor(bwid / (11 * s)));
+            var rows = Math.max(1, Math.floor(bh / (15 * s)));
+            for (var wx = 0; wx < cols; wx++) {
+              for (var wy = 0; wy < rows; wy++) {
+                if (((wx * 7 + wy * 13 + k * 5) % 5) < 2) continue;
+                var lx = bx + bwid * (0.16 + 0.72 * (cols === 1 ? 0.5 : wx / (cols - 1)));
+                var ly = hz - bh + bh * (0.2 + 0.62 * (rows === 1 ? 0.4 : wy / (rows - 1)));
+                ctx.fillStyle = 'rgba(255,206,110,.85)';
+                ctx.fillRect(lx - 1.6 * s, ly - 2 * s, 3.2 * s, 4 * s);
+              }
+            }
+          }
         }
       } else if (kind === 'palms') {
         for (k = 0; k < 7; k++) {
@@ -306,6 +335,10 @@
     var gg = ctx.createLinearGradient(0, hz, 0, h);
     gg.addColorStop(0, th.ground); gg.addColorStop(1, th.groundDark);
     ctx.fillStyle = gg; ctx.fillRect(0, hz, w, h - hz);
+    if (kind === 'city') {
+      ctx.fillStyle = 'rgba(255,214,130,.10)'; ctx.fillRect(0, hz, w, (h - hz) * 0.34);
+      ctx.fillStyle = 'rgba(255,206,110,.28)'; ctx.fillRect(0, hz - 1.5 * s, w, 3 * s);
+    }
     ctx.fillStyle = th.groundDark; ctx.fillRect(0, hz, w, 2.5 * s);
     ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fillRect(0, hz + 2.5 * s, w, 1.3 * s);
     var step = 24 * s, tk = (t * sp * s) % step;
