@@ -330,12 +330,13 @@
     create: function (env) {
       var st = env.st, P = env.P, th = env.th, mul = env.mul;
       var w = env.W, h = env.H, s = env.S;
+      var SEA = !!(env.cfg && env.cfg.th === 'sea');
       var pw, ph, px, py, items = [], spawn = 0.4, hearts = 3, flash = 0, timeLeft = 75, got = 0;
 
       function resize(nw, nh, ns) {
         w = nw; h = nh; s = ns;
         pw = Math.min(52 * s, w * 0.20); ph = pw * 1.15;
-        py = h * 0.8;
+        py = h * (SEA ? 0.70 : 0.80);
         px = px == null ? w / 2 - pw / 2 : Math.min(px, w - pw);
       }
       resize(w, h, s);
@@ -350,19 +351,20 @@
           spawn -= dt;
           if (spawn <= 0) {
             var isSpark = Math.random() < 0.34;
-            var r = env.rnd(12, 17) * s;
-            items.push({
-              x: env.rnd(r + 6, w - r - 6), y: -r * 2, r: r,
-              v: (150 + Math.min(st.t, 60) * 3.2) * s * mul * (isSpark ? 1.12 : 1),
-              spark: isSpark, rot: 0
-            });
-            spawn = env.rnd(0.34, 0.62) / mul;
+            var r = env.rnd(SEA ? 14 : 12, SEA ? 20 : 17) * s;
+            var vv = (150 + Math.min(st.t, 60) * 3.2) * s * mul * (isSpark ? 1.12 : 1);
+            items.push(SEA
+              ? { x: env.rnd(r + 6, w - r - 6), y: h * 0.94, r: r, v: -vv * 0.62, rise: true, spark: isSpark, rot: 0 }
+              : { x: env.rnd(r + 6, w - r - 6), y: -r * 2, r: r, v: vv, rise: false, spark: isSpark, rot: 0 });
+            spawn = env.rnd(0.26, 0.46) / mul;
           }
           var me = { x: px, y: py, w: pw, h: ph };
           for (var i = items.length - 1; i >= 0; i--) {
             var it = items[i];
             it.y += it.v * dt; it.rot += dt * 2;
+            if (it.rise && it.y <= h * 0.40) { it.rise = false; it.v = Math.abs(it.v) * 0.62; }
             if (it.y - it.r > h + 10) { items.splice(i, 1); continue; }
+            if (it.y + it.r < -40) { items.splice(i, 1); continue; }
             var box = { x: it.x - it.r, y: it.y - it.r, w: it.r * 2, h: it.r * 2 };
             if (env.hit(me, box, 2)) {
               items.splice(i, 1);
@@ -405,6 +407,24 @@
             if (it.spark) {
               ctx.fillStyle = th.danger;
               env.drawStar(ctx, it.x, it.y, it.r, th.danger, it.rot);
+            } else if (SEA) {
+              /* سمكة بتطلع من الماية وتغرق تاني */
+              var dirF = it.rise ? -1 : 1;
+              ctx.save(); ctx.translate(it.x, it.y); ctx.scale(dirF, 1);
+              ctx.fillStyle = '#F2A03D';
+              ctx.beginPath(); ctx.ellipse(0, 0, it.r * 1.15, it.r * 0.72, 0, 0, 7); ctx.fill();
+              ctx.beginPath();
+              ctx.moveTo(-it.r * 1.05, 0);
+              ctx.lineTo(-it.r * 1.75, -it.r * 0.6);
+              ctx.lineTo(-it.r * 1.75, it.r * 0.6);
+              ctx.closePath(); ctx.fill();
+              ctx.fillStyle = 'rgba(255,255,255,.75)';
+              ctx.beginPath(); ctx.arc(it.r * 0.45, -it.r * 0.18, it.r * 0.16, 0, 7); ctx.fill();
+              ctx.fillStyle = '#22323b';
+              ctx.beginPath(); ctx.arc(it.r * 0.47, -it.r * 0.18, it.r * 0.08, 0, 7); ctx.fill();
+              ctx.strokeStyle = 'rgba(40,25,10,.30)'; ctx.lineWidth = 1.4 * s;
+              ctx.beginPath(); ctx.ellipse(0, 0, it.r * 1.15, it.r * 0.72, 0, 0, 7); ctx.stroke();
+              ctx.restore();
             } else {
               var sp2 = Math.abs(Math.cos(it.rot));
               ctx.save(); ctx.translate(it.x, it.y); ctx.scale(0.3 + 0.7 * sp2, 1);
@@ -434,7 +454,7 @@
           ctx.globalAlpha = 1;
           if (env.fx && env.fx.textPill) env.fx.textPill(ctx, 'الوقت ' + Math.ceil(timeLeft), W / 2, 25 * S, S, th, 13);
         },
-        scoreLabel: function (v) { return Math.floor(v) + ' عملة'; }
+        scoreLabel: function (v) { return Math.floor(v) + (SEA ? ' سمكة' : ' عملة'); }
       };
     }
   };

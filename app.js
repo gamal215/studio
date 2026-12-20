@@ -101,7 +101,7 @@
     lastCfg = cfg;
     lastUrl = absUrl(cfg);
     $('ovName').textContent = cfg.n || ('لعبة ' + C.TYPES[cfg.t].name);
-    $('ovGoal').textContent = 'الهدف: ' + C.goalText(cfg.t, cfg.lv || 1) + ' · ' + C.THEMES[cfg.th].name;
+    $('ovGoal').textContent = 'الهدف: ' + C.goalText(cfg.t, cfg.lv || 1, cfg.th) + ' · ' + C.THEMES[cfg.th].name;
     $('endcard').classList.remove('on');
     $('ov').classList.add('on');
     document.body.style.overflow = 'hidden';
@@ -179,7 +179,7 @@
       var nEl = $('gName');
       if (nEl && !nEl.dataset.touched && r.title) nEl.value = r.title;
       var gEl = $('gGoal');
-      if (gEl && !gEl.dataset.touched) gEl.value = C.goalText(r.t, 1);
+      if (gEl && !gEl.dataset.touched) gEl.value = C.goalText(r.t, 1, r.th);
       rEl.hidden = false;
       rEl.textContent = r.say;
       rEl.className = 'dread' + (r.ok ? '' : ' miss');

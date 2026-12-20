@@ -100,7 +100,7 @@
     if (isOriginal) { var es = $('endSave'); if (es) es.style.display = 'none'; }
     document.title = (cfg.n || 'لعبة') + ' — استوديو جمال';
     $('ovName').textContent = cfg.n || ('لعبة ' + C.TYPES[cfg.t].name);
-    $('ovGoal').textContent = 'الهدف: ' + C.goalText(cfg.t, cfg.lv || 1) + ' · ' + C.THEMES[cfg.th].name;
+    $('ovGoal').textContent = 'الهدف: ' + C.goalText(cfg.t, cfg.lv || 1, cfg.th) + ' · ' + C.THEMES[cfg.th].name;
     paintLv();
     run();
   }
@@ -111,7 +111,7 @@
     if (endMode === 'win') lv += 1;
     cfg.lv = lv;
     try { history.replaceState(null, '', '#c=' + S.encode(cfg)); } catch (e) {}
-    $('ovGoal').textContent = 'الهدف: ' + C.goalText(cfg.t, lv) + ' · ' + C.THEMES[cfg.th].name;
+    $('ovGoal').textContent = 'الهدف: ' + C.goalText(cfg.t, lv, cfg.th) + ' · ' + C.THEMES[cfg.th].name;
     paintLv();
     run();
   });

@@ -222,13 +222,22 @@
     sum:     { unit: 'حسبة', base: 4, step: 2,  verb: 'اعمل' },
     road:    { unit: 'قطع', base: 9, step: 5,  verb: 'لمّ' }
   };
-  function goalOf(t, lv) {
+  /* الطابع بيغيّر اللي بيتجمع والكلمة */
+  var THEME_GOALS = {
+    sea: { collect: { unit: 'سمكة', verb: 'اشبك' } }
+  };
+  function goalMeta(t, th) {
     var G = GOALS[t] || GOALS.run;
+    var o = (THEME_GOALS[th] || {})[t];
+    return { unit: (o && o.unit) || G.unit, verb: (o && o.verb) || G.verb, base: G.base, step: G.step };
+  }
+  function goalOf(t, lv, th) {
+    var G = goalMeta(t, th);
     return G.base + G.step * Math.max(0, (lv || 1) - 1);
   }
-  function goalText(t, lv) {
-    var G = GOALS[t] || GOALS.run;
-    return G.verb + ' ' + goalOf(t, lv) + ' ' + G.unit;
+  function goalText(t, lv, th) {
+    var G = goalMeta(t, th);
+    return G.verb + ' ' + goalOf(t, lv, th) + ' ' + G.unit;
   }
 
   /* ---------- أفكار جاهزة (دوسة واحدة تفتح الاستوديو) ---------- */
@@ -288,6 +297,6 @@
 
   g.CATALOG = {
     THEMES: THEMES, TYPES: TYPES, TYPE_ORDER: TYPE_ORDER, THEME_ORDER: THEME_ORDER,
-    DIFFS: DIFFS, IDEAS: IDEAS, ARCADE: ARCADE, ICONS: ICONS, icon: icon, GOALS: GOALS, goalOf: goalOf, goalText: goalText
+    DIFFS: DIFFS, IDEAS: IDEAS, ARCADE: ARCADE, ICONS: ICONS, icon: icon, GOALS: GOALS, goalOf: goalOf, goalText: goalText, goalMeta: goalMeta
   };
 })(typeof window !== 'undefined' ? window : this);

@@ -28,8 +28,8 @@
       }
       function place() {
         var m = 34 * s;
-        tgt = { x: env.rnd(m, w - m), y: env.rnd(m, h * 0.8), vx: 0, vy: 0, flap: 0 };
-        if (lv >= 4) decoy = { x: w - tgt.x, y: env.rnd(m, h * 0.7), vx: 0, vy: 0, flap: 0 };
+        tgt = { x: env.rnd(m, w - m), y: env.rnd(h * 0.30, h * 0.66), vx: 0, vy: 0, flap: 0 };
+        if (lv >= 4) decoy = { x: w - tgt.x, y: env.rnd(h * 0.32, h * 0.62), vx: 0, vy: 0, flap: 0 };
       }
       resize(w, h, s); place();
 
@@ -54,7 +54,7 @@
           tgt.vy = env.lerp(tgt.vy, (dy / d) * sp, Math.min(1, dt * 3.2));
           tgt.x += tgt.vx * dt; tgt.y += tgt.vy * dt;
           tgt.flap += dt * 9;
-          var mx = 32 * s, my = 64 * s;
+          var mx = 32 * s, my = h * 0.28;
           if (tgt.x < mx) { tgt.x = mx; tgt.vx = Math.abs(tgt.vx); }
           if (tgt.x > w - mx) { tgt.x = w - mx; tgt.vx = -Math.abs(tgt.vx); }
           if (tgt.y < my) { tgt.y = my; tgt.vy = Math.abs(tgt.vy); }

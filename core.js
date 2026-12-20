@@ -260,7 +260,7 @@
     }
 
     function hud() {
-      var GL = C.GOALS[cfg.t] || C.GOALS.run;
+      var GL = C.goalMeta ? C.goalMeta(cfg.t, cfg.th) : (C.GOALS[cfg.t] || C.GOALS.run);
       var now = G.scoreLabel ? G.scoreLabel(st.score) : String(Math.floor(st.score));
       var nowBare = now.replace(new RegExp('\\s*' + GL.unit + '$'), '');
       var label = (st.goal > 0 ? nowBare + ' من ' + st.goal + ' ' + GL.unit : now);

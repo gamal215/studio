@@ -238,16 +238,42 @@
     var wg = ctx.createLinearGradient(wx, wy, wx, wy + wh);
     wg.addColorStop(0, 'rgba(255,241,198,.95)'); wg.addColorStop(1, 'rgba(255,206,120,.85)');
     ctx.fillStyle = wg; ctx.fillRect(wx, wy, ww, wh);
+    var bg2 = ctx.createLinearGradient(wx, wy, wx - w * 0.34, hz);
+    bg2.addColorStop(0, 'rgba(255,236,180,.34)');
+    bg2.addColorStop(1, 'rgba(255,236,180,0)');
+    ctx.fillStyle = bg2;
+    ctx.beginPath();
+    ctx.moveTo(wx, wy); ctx.lineTo(wx + ww, wy);
+    ctx.lineTo(wx + ww * 0.55, hz); ctx.lineTo(wx - w * 0.22, hz);
+    ctx.closePath(); ctx.fill();
     ctx.strokeStyle = th.groundDark; ctx.lineWidth = Math.max(2, 4 * s);
     ctx.strokeRect(wx, wy, ww, wh);
+    ctx.fillStyle = 'rgba(217,119,63,.55)';
+    ctx.fillRect(wx - 5 * s, wy - 4 * s, 7 * s, wh + 8 * s);
+    ctx.fillRect(wx + ww - 2 * s, wy - 4 * s, 7 * s, wh + 8 * s);
     ctx.beginPath(); ctx.moveTo(wx + ww / 2, wy); ctx.lineTo(wx + ww / 2, wy + wh);
     ctx.moveTo(wx, wy + wh / 2); ctx.lineTo(wx + ww, wy + wh / 2); ctx.stroke();
     /* برواز على الحيطة */
-    ctx.fillStyle = th.accent; ctx.globalAlpha = 0.75;
+    ctx.fillStyle = th.accent;
     ctx.fillRect(w * 0.16, hz * 0.22, w * 0.16, hz * 0.16);
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = th.sky[0];
-    ctx.fillRect(w * 0.18, hz * 0.25, w * 0.12, hz * 0.10);
+    var px0 = w * 0.18, py0 = hz * 0.25, pw0 = w * 0.12, ph0 = hz * 0.10;
+    var ig = ctx.createLinearGradient(px0, py0, px0, py0 + ph0);
+    ig.addColorStop(0, '#f7d9a0'); ig.addColorStop(1, '#e0b273');
+    ctx.fillStyle = ig; ctx.fillRect(px0, py0, pw0, ph0);
+    ctx.fillStyle = '#fff3c4';
+    ctx.beginPath(); ctx.arc(px0 + pw0 * 0.72, py0 + ph0 * 0.30, ph0 * 0.13, 0, 7); ctx.fill();
+    ctx.fillStyle = '#8f6a44';
+    ctx.beginPath();
+    ctx.moveTo(px0, py0 + ph0);
+    ctx.lineTo(px0 + pw0 * 0.30, py0 + ph0 * 0.46);
+    ctx.lineTo(px0 + pw0 * 0.62, py0 + ph0);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#6f5236';
+    ctx.beginPath();
+    ctx.moveTo(px0 + pw0 * 0.42, py0 + ph0);
+    ctx.lineTo(px0 + pw0 * 0.72, py0 + ph0 * 0.58);
+    ctx.lineTo(px0 + pw0, py0 + ph0);
+    ctx.closePath(); ctx.fill();
     /* أرضية وشراع */
     var fg = ctx.createLinearGradient(0, hz, 0, h);
     fg.addColorStop(0, th.ground); fg.addColorStop(1, th.groundDark);
@@ -268,7 +294,11 @@
     var rg = ctx.createRadialGradient(dx, dy, dr * 0.3, dx, dy, dr * 4);
     rg.addColorStop(0, 'rgba(255,246,205,.75)'); rg.addColorStop(1, 'rgba(255,246,205,0)');
     ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(dx, dy, dr * 4, 0, 7); ctx.fill();
-    ctx.fillStyle = 'rgba(255,249,222,.95)'; ctx.beginPath(); ctx.arc(dx, dy, dr, 0, 7); ctx.fill();
+    var sd = ctx.createRadialGradient(dx, dy, dr * 0.15, dx, dy, dr);
+    sd.addColorStop(0, 'rgba(255,252,235,.98)');
+    sd.addColorStop(0.7, 'rgba(255,246,205,.88)');
+    sd.addColorStop(1, 'rgba(255,246,205,0)');
+    ctx.fillStyle = sd; ctx.beginPath(); ctx.arc(dx, dy, dr, 0, 7); ctx.fill();
     var wg = ctx.createLinearGradient(0, hz, 0, h);
     wg.addColorStop(0, '#7FB2C9'); wg.addColorStop(1, '#3E6F8C');
     ctx.fillStyle = wg; ctx.fillRect(0, hz, w, h - hz);
@@ -312,7 +342,11 @@
     rg.addColorStop(0, o.lightCol || 'rgba(255,246,205,.7)');
     rg.addColorStop(1, 'rgba(255,246,205,0)');
     ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(dx, dy, dr * 3, 0, 7); ctx.fill();
-    ctx.fillStyle = o.discCol || 'rgba(255,249,222,.9)';
+    var dg = ctx.createRadialGradient(dx, dy, dr * 0.15, dx, dy, dr);
+    dg.addColorStop(0, o.discCol || 'rgba(255,249,222,.95)');
+    dg.addColorStop(0.72, o.discCol || 'rgba(255,249,222,.85)');
+    dg.addColorStop(1, 'rgba(255,246,205,0)');
+    ctx.fillStyle = dg;
     ctx.beginPath(); ctx.arc(dx, dy, dr, 0, 7); ctx.fill();
 
     if (o.clouds) {
