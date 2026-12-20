@@ -17,6 +17,8 @@
   .top nav a:last-child{display:inline-block}
   #ownSec,#catSec,#otherSec{scroll-margin-top:64px}
   .ow{position:relative}
+  #catCards .scene{position:absolute;inset:0;display:block}
+  #catCards .scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
   .sh{
     position:absolute;top:8px;inset-inline-end:8px;z-index:3;
     background:rgba(14,9,4,.62);border:1px solid rgba(255,255,255,.34);color:#fff;
@@ -326,6 +328,149 @@ typeof e)throw Error("bad rs block @ typeNumber:"+b+"/errorCorrectLevel:"+a);b=e
 (function () {
   'use strict';
   var C = window.CATALOG;
+  /* ---------- كادر كل لعبة: مشهد مرسوم بلون اللعبة ---------- */
+  var SCENE_PAL = {
+    /* ألوان خاصة عشان كل كارت يتعرف من لونه قبل اسمه */
+    dodge: { sky: ['#3a2a3e', '#7a4a3a'], ground: '#5a3a2c', groundDark: '#33201a', accent: '#f2a65a', danger: '#d94f3d', ink: '#1a1014' },
+    memory: { sky: ['#efe4cc', '#e2d2b0'], ground: '#d9c8a4', groundDark: '#c3ae86', accent: '#c9a227', danger: '#b0562f', ink: '#2e2118' },
+    beat: { sky: ['#2a1030', '#6a1f4a'], ground: '#4a1533', groundDark: '#2c0c1f', accent: '#ffd94a', danger: '#ff5c8a', ink: '#150710' },
+    tap: { sky: ['#07040f', '#2a0a3a'], ground: '#1a0a24', groundDark: '#0c0412', accent: '#4df0ff', danger: '#ff2fb0', ink: '#f6e9ff' },
+    path: { sky: ['#e8f2f6', '#bfe0ec'], ground: '#2e5c8a', groundDark: '#1d3f60', accent: '#f2c14e', danger: '#d1495b', ink: '#12303f' },
+    factory: { sky: ['#3a2a1e', '#6b5540'], ground: '#4a3a2a', groundDark: '#2b2118', accent: '#e8a33c', danger: '#c2452a', ink: '#1a120c' }
+  };
+
+  function sceneSVG(t, T) {
+    var P = SCENE_PAL[t] || T;
+    var sky = P.sky[0], sky2 = P.sky[1], gr = P.ground, grD = P.groundDark, ac = P.accent, dg = P.danger, ink = P.ink;
+    var W = 360, H = 480, hz = 330;
+    var g = '';
+    g += '<defs><linearGradient id="sk_' + t + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + sky + '"/><stop offset="1" stop-color="' + sky2 + '"/></linearGradient>' +
+         '<linearGradient id="gr_' + t + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + gr + '"/><stop offset="1" stop-color="' + grD + '"/></linearGradient>' +
+         '<radialGradient id="gl_' + t + '"><stop offset="0" stop-color="' + ac + '" stop-opacity=".85"/><stop offset="1" stop-color="' + ac + '" stop-opacity="0"/></radialGradient></defs>';
+    g += '<rect width="' + W + '" height="' + H + '" fill="url(#sk_' + t + ')"/>';
+    g += '<rect y="' + hz + '" width="' + W + '" height="' + (H - hz) + '" fill="url(#gr_' + t + ')"/>';
+    g += '<rect y="' + hz + '" width="' + W + '" height="3" fill="' + ink + '" opacity=".35"/>';
+
+    if (t === 'collect') {
+      var bx = [10, 74, 132, 196, 258, 318];
+      for (var i = 0; i < bx.length; i++) {
+        var bh = 90 + (i % 3) * 34, w = 52;
+        g += '<rect x="' + bx[i] + '" y="' + (hz - bh) + '" width="' + w + '" height="' + bh + '" fill="' + ink + '" opacity=".92"/>';
+        g += '<path d="M' + (bx[i] - 5) + ' ' + (hz - bh) + ' L' + (bx[i] + w / 2) + ' ' + (hz - bh - 24) + ' L' + (bx[i] + w + 5) + ' ' + (hz - bh) + 'Z" fill="' + ink + '" opacity=".92"/>';
+        for (var r = 0; r < 3; r++) for (var c = 0; c < 3; c++) {
+          if ((i + r + c) % 3 === 0) continue;
+          g += '<rect x="' + (bx[i] + 9 + c * 14) + '" y="' + (hz - bh + 16 + r * 26) + '" width="7" height="9" fill="' + ac + '" opacity=".9"/>';
+        }
+      }
+      g += '<circle cx="180" cy="150" r="46" fill="url(#gl_' + t + ')"/>';
+      g += '<circle cx="180" cy="150" r="15" fill="' + ac + '"/>';
+      g += '<rect x="177" y="128" width="6" height="10" fill="' + dg + '"/>';
+    } else if (t === 'run') {
+      g += '<path d="M0 ' + hz + ' Q90 ' + (hz - 46) + ' 180 ' + hz + ' T360 ' + hz + 'V' + H + 'H0Z" fill="' + grD + '" opacity=".55"/>';
+      g += '<circle cx="292" cy="118" r="34" fill="' + ac + '" opacity=".9"/>';
+      g += '<g fill="' + ink + '"><circle cx="150" cy="300" r="13"/><rect x="143" y="312" width="15" height="26" rx="6"/><rect x="132" y="318" width="16" height="6" rx="3"/><rect x="156" y="326" width="18" height="6" rx="3"/></g>';
+      g += '<path d="M120 348 h30 l-6 -14 h-18Z" fill="' + ink + '" opacity=".8"/>';
+      g += '<path d="M236 352 h26 l-5 -12 h-16Z" fill="' + ink + '" opacity=".55"/>';
+    } else if (t === 'chase') {
+      g += '<path d="M0 ' + hz + ' Q120 ' + (hz - 30) + ' 240 ' + hz + ' T360 ' + (hz - 10) + 'V' + H + 'H0Z" fill="' + grD + '" opacity=".5"/>';
+      for (var p = 0; p < 3; p++) {
+        var px = 50 + p * 120;
+        g += '<rect x="' + (px - 3) + '" y="' + (hz - 96) + '" width="7" height="96" fill="' + ink + '"/>';
+        g += '<ellipse cx="' + (px - 18) + '" cy="' + (hz - 100) + '" rx="22" ry="8" fill="' + ink + '" transform="rotate(-18 ' + (px - 18) + ' ' + (hz - 100) + ')"/>';
+        g += '<ellipse cx="' + (px + 18) + '" cy="' + (hz - 104) + '" rx="22" ry="8" fill="' + ink + '" transform="rotate(18 ' + (px + 18) + ' ' + (hz - 104) + ')"/>';
+      }
+      g += '<g fill="' + ac + '"><ellipse cx="238" cy="300" rx="22" ry="13"/><circle cx="262" cy="290" r="8"/><rect x="216" y="306" width="4" height="16"/><rect x="250" y="306" width="4" height="16"/><rect x="238" y="278" width="3" height="12" transform="rotate(14 238 278)"/></g>';
+    } else if (t === 'tower') {
+      var cols = ['#c2703c', '#a85b2c', '#d08a52'];
+      for (var L = 0; L < 7; L++) {
+        var w2 = 190 - L * 16, x2 = 180 - w2 / 2, y2 = hz - 22 - L * 34;
+        g += '<rect x="' + x2 + '" y="' + y2 + '" width="' + w2 + '" height="30" rx="4" fill="' + cols[L % 3] + '"/>';
+        g += '<rect x="' + x2 + '" y="' + y2 + '" width="' + w2 + '" height="30" rx="4" fill="none" stroke="' + ink + '" stroke-opacity=".25"/>';
+      }
+      g += '<rect x="166" y="' + (hz - 22 - 7 * 34 - 14) + '" width="28" height="18" rx="4" fill="' + ac + '"/>';
+    } else if (t === 'memory') {
+      for (var r3 = 0; r3 < 24; r3++) {
+        g += '<rect x="0" y="' + (30 + r3 * 20) + '" width="' + W + '" height="1" fill="' + ink + '" opacity=".08"/>';
+      }
+      var ic = ['☾', '✦', '●', '▲'];
+      for (var r2 = 0; r2 < 3; r2++) for (var c2 = 0; c2 < 3; c2++) {
+        var cx2 = 60 + c2 * 84, cy2 = 110 + r2 * 84;
+        var open = (r2 + c2) % 3 === 0;
+        g += '<rect x="' + (cx2 - 34) + '" y="' + (cy2 - 34) + '" width="68" height="68" rx="12" fill="' + (open ? ac : '#f7efdc') + '" stroke="' + ink + '" stroke-opacity=".3"/>';
+        if (open) g += '<text x="' + cx2 + '" y="' + (cy2 + 11) + '" font-size="30" text-anchor="middle" fill="' + ink + '">' + ic[(r2 + c2) % 4] + '</text>';
+      }
+    } else if (t === 'dodge') {
+      g += '<path d="M0 ' + (hz - 10) + ' L90 ' + (hz - 90) + ' L190 ' + (hz - 30) + ' L290 ' + (hz - 110) + ' L360 ' + (hz - 40) + ' V' + hz + ' H0Z" fill="' + grD + '" opacity=".8"/>';
+      for (var k = 0; k < 9; k++) {
+        var rx = 30 + ((k * 97) % 320), ry = 40 + ((k * 61) % 190);
+        g += '<path d="M' + rx + ' ' + ry + ' l16 8 l-6 16 l-18 -4Z" fill="' + dg + '" opacity=".95"/>';
+      }
+      g += '<g fill="' + ink + '"><circle cx="180" cy="' + (hz - 46) + '" r="14"/><rect x="172" y="' + (hz - 34) + '" width="16" height="28" rx="7"/></g>';
+      g += '<ellipse cx="180" cy="' + (hz + 2) + '" rx="26" ry="6" fill="' + ink + '" opacity=".3"/>';
+    } else if (t === 'flip') {
+      g += '<rect y="0" width="' + W + '" height="120" fill="' + grD + '" opacity=".75"/>';
+      g += '<g fill="' + ink + '" transform="translate(180 150) rotate(180)"><circle cx="0" cy="-14" r="14"/><rect x="-8" y="0" width="16" height="28" rx="7"/></g>';
+      g += '<g fill="' + ink + '"><circle cx="110" cy="' + (hz - 40) + '" r="14"/><rect x="102" y="' + (hz - 28) + '" width="16" height="28" rx="7"/></g>';
+      g += '<path d="M0 240 H360" stroke="' + ac + '" stroke-width="3" stroke-dasharray="10 12" opacity=".8"/>';
+    } else if (t === 'beat') {
+      g += '<circle cx="180" cy="210" r="74" fill="' + ac + '" opacity=".22"/>';
+      g += '<circle cx="180" cy="210" r="52" fill="' + ac + '" opacity=".3"/>';
+      g += '<ellipse cx="180" cy="230" rx="86" ry="26" fill="' + ink + '"/>';
+      g += '<path d="M94 230 v46 a86 26 0 0 0 172 0 v-46" fill="' + dg + '"/>';
+      g += '<ellipse cx="180" cy="230" rx="86" ry="26" fill="' + ac + '" opacity=".9"/>';
+      g += '<rect x="120" y="150" width="6" height="70" rx="3" fill="' + ink + '" transform="rotate(-22 123 185)"/>';
+      g += '<rect x="234" y="150" width="6" height="70" rx="3" fill="' + ink + '" transform="rotate(22 237 185)"/>';
+    } else if (t === 'light') {
+      for (var b2 = 0; b2 < 4; b2++) {
+        var lx2 = 62 + b2 * 79, on = b2 < 3;
+        g += '<circle cx="' + lx2 + '" cy="196" r="40" fill="url(#gl_' + t + ')" opacity="' + (on ? 1 : .25) + '"/>';
+        g += '<circle cx="' + lx2 + '" cy="196" r="18" fill="' + (on ? ac : grD) + '"/>';
+        g += '<rect x="' + (lx2 - 4) + '" y="214" width="8" height="26" fill="' + ink + '" opacity=".6"/>';
+      }
+      g += '<rect x="0" y="' + (hz - 60) + '" width="360" height="4" fill="' + ink + '" opacity=".3"/>';
+    } else if (t === 'path') {
+      g += '<path d="M40 ' + (hz - 20) + ' H150 V' + (hz - 120) + ' H250 V' + (hz - 40) + ' H320" stroke="' + ink + '" stroke-width="16" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".35"/>';
+      g += '<path d="M40 ' + (hz - 20) + ' H150 V' + (hz - 120) + ' H250 V' + (hz - 40) + ' H320" stroke="#5ec8e6" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+      g += '<circle cx="40" cy="' + (hz - 20) + '" r="12" fill="' + ac + '"/>';
+      g += '<circle cx="320" cy="' + (hz - 40) + '" r="12" fill="' + dg + '"/>';
+    } else if (t === 'tap') {
+      for (var s2 = 0; s2 < 7; s2++) {
+        var sx = 40 + ((s2 * 83) % 300), sy = 90 + ((s2 * 107) % 240), rr = 6 + (s2 % 3) * 4;
+        g += '<circle cx="' + sx + '" cy="' + sy + '" r="' + (rr * 3) + '" fill="url(#gl_' + t + ')"/>';
+        g += '<path d="M' + sx + ' ' + (sy - rr) + ' L' + (sx + rr) + ' ' + sy + ' L' + sx + ' ' + (sy + rr) + ' L' + (sx - rr) + ' ' + sy + 'Z" fill="' + ac + '"/>';
+      }
+      g += '<path d="M0 60 H360" stroke="' + dg + '" stroke-width="3" opacity=".5"/>';
+    } else if (t === 'factory') {
+      g += '<rect x="60" y="' + (hz - 96) + '" width="240" height="96" fill="' + ink + '" opacity=".85"/>';
+      g += '<rect x="80" y="' + (hz - 150) + '" width="26" height="56" fill="' + ink + '" opacity=".85"/>';
+      g += '<rect x="130" y="' + (hz - 132) + '" width="22" height="38" fill="' + ink + '" opacity=".85"/>';
+      g += '<circle cx="140" cy="' + (hz - 170) + '" r="16" fill="' + gr + '" opacity=".6"/>';
+      g += '<circle cx="96" cy="' + (hz - 186) + '" r="20" fill="' + gr + '" opacity=".45"/>';
+      for (var w3 = 0; w3 < 4; w3++) g += '<rect x="' + (76 + w3 * 52) + '" y="' + (hz - 70) + '" width="30" height="24" fill="' + ac + '" opacity=".85"/>';
+      g += '<circle cx="286" cy="' + (hz - 40) + '" r="26" fill="none" stroke="' + ac + '" stroke-width="7"/>';
+    } else if (t === 'word') {
+      var ltr = ['ك', 'ت', 'ا', 'ب', 'م', 'ن'];
+      for (var q2 = 0; q2 < 6; q2++) {
+        var qx = 60 + (q2 % 3) * 110, qy = 140 + Math.floor(q2 / 3) * 110;
+        g += '<rect x="' + (qx - 30) + '" y="' + (qy - 30) + '" width="60" height="60" rx="12" fill="' + ac + '" opacity=".85"/>';
+        g += '<text x="' + qx + '" y="' + (qy + 13) + '" font-size="34" text-anchor="middle" fill="' + ink + '">' + ltr[q2] + '</text>';
+      }
+    } else if (t === 'sum') {
+      var nums = ['3', '5', '8'];
+      for (var n2 = 0; n2 < 3; n2++) {
+        var nx = 60 + n2 * 84;
+        g += '<rect x="' + (nx - 34) + '" y="150" width="68" height="68" rx="12" fill="' + (n2 === 2 ? dg : ac) + '"/>';
+        g += '<text x="' + nx + '" y="198" font-size="34" text-anchor="middle" fill="' + ink + '">' + nums[n2] + '</text>';
+        if (n2 < 2) g += '<text x="' + (nx + 42) + '" y="198" font-size="26" fill="' + ink + '">+</text>';
+      }
+      g += '<rect x="96" y="270" width="168" height="46" rx="14" fill="' + ink + '" opacity=".18"/>';
+      g += '<text x="180" y="302" font-size="24" text-anchor="middle" fill="' + ink + '">= ?</text>';
+    } else {
+      g += '<circle cx="290" cy="110" r="34" fill="' + ac + '" opacity=".85"/>';
+    }
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + g + '</svg>';
+  }
+
   var sheet = document.getElementById('sheet');
   var qrBox = document.getElementById('qrBox');
   var shName = document.getElementById('shName');
@@ -425,12 +570,10 @@ typeof e)throw Error("bad rs block @ typeNumber:"+b+"/errorCorrectLevel:"+a);b=e
     fb.innerHTML = '<b>' + C.icon(o.t) + '</b>';
     a.appendChild(fb);
 
-    var img = document.createElement('img');
-    img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
-    img.width = 360; img.height = 640;
-    img.src = 'arc-' + o.t + '.jpg';
-    img.addEventListener('error', function () { img.className = 'miss'; });
-    a.appendChild(img);
+    var art = document.createElement('span');
+    art.className = 'scene';
+    art.innerHTML = sceneSVG(o.t, T);
+    a.appendChild(art);
 
     var veil = document.createElement('span'); veil.className = 'veil'; a.appendChild(veil);
     var go = document.createElement('span'); go.className = 'go'; go.textContent = '▶ العب'; a.appendChild(go);
@@ -453,6 +596,7 @@ typeof e)throw Error("bad rs block @ typeNumber:"+b+"/errorCorrectLevel:"+a);b=e
 
     box.appendChild(el);
   });
+
 
   /* مشاريع تانية على الموقع */
   var OTHER = [
