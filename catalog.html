@@ -249,7 +249,7 @@
 
   <section id="catSec">
     <div class="step-head" style="margin-bottom:10px">
-      <h2>كل الألعاب</h2><span class="hint-in">14 لعبة · كل واحدة تخلص في دقيقة</span>
+      <h2>كل الألعاب</h2><span class="hint-in">15 لعبة · كل واحدة تخلص في دقيقة</span>
     </div>
     <div class="cards" id="catCards"></div>
   </section>
@@ -351,6 +351,27 @@ typeof e)throw Error("bad rs block @ typeNumber:"+b+"/errorCorrectLevel:"+a);b=e
     g += '<rect y="' + hz + '" width="' + W + '" height="' + (H - hz) + '" fill="url(#gr_' + t + ')"/>';
     g += '<rect y="' + hz + '" width="' + W + '" height="3" fill="' + ink + '" opacity=".35"/>';
 
+    if (t === 'road') {
+      g += '<circle cx="262" cy="70" r="54" fill="url(#gl_' + t + ')" opacity=".85"/>';
+      g += '<circle cx="262" cy="70" r="17" fill="' + ac + '"/>';
+      g += '<path d="M166 196 L194 196 L336 ' + H + ' L24 ' + H + 'Z" fill="' + ink + '" opacity=".22"/>';
+      g += '<path d="M172 196 L188 196 L300 ' + H + ' L60 ' + H + 'Z" fill="' + ink + '" opacity=".14"/>';
+      for (var rr2 = 0; rr2 < 6; rr2++) {
+        var yy = 214 + rr2 * 34, ww = 4 + rr2 * 7;
+        g += '<rect x="' + (180 - ww) + '" y="' + yy + '" width="' + (ww * 2) + '" height="2" fill="' + ink + '" opacity=".30"/>';
+      }
+      var st = [[148, 236], [210, 268], [158, 300]];
+      for (var si = 0; si < st.length; si++) {
+        g += '<circle cx="' + st[si][0] + '" cy="' + st[si][1] + '" r="12" fill="url(#gl_' + t + ')" opacity=".9"/>';
+        g += '<path d="M' + st[si][0] + ' ' + (st[si][1] - 8) + ' l2.6 5.4 5.8 .8 -4.2 4.1 1 5.8 -5.2 -2.8 -5.2 2.8 1 -5.8 -4.2 -4.1 5.8 -.8Z" fill="' + ac + '"/>';
+      }
+      g += '<ellipse cx="183" cy="300" rx="18" ry="5" fill="#000" opacity=".22"/>';
+      g += '<path d="M175 298 q-5 -19 8 -24 q13 5 8 24Z" fill="' + ink + '"/>';
+      g += '<circle cx="183" cy="268" r="9" fill="#e7c49b"/>';
+      g += '<path d="M174 266 q9 -11 18 0 q-9 -5 -18 0Z" fill="' + ink + '"/>';
+      g += '<rect x="177" y="278" width="12" height="4" rx="2" fill="' + ac + '"/>';
+      g += '<path d="M196 288 l10 -8" stroke="' + ink + '" stroke-width="3" stroke-linecap="round"/>';
+    }
     if (t === 'collect') {
       var bx = [10, 74, 132, 196, 258, 318];
       for (var i = 0; i < bx.length; i++) {
