@@ -22,7 +22,7 @@
 
       function resize(nw, nh, ns) {
         w = nw; h = nh; s = ns;
-        pw = Math.min(32 * s, w * 0.12); ph = pw * 1.15;
+        pw = Math.min(58 * s, w * 0.21); ph = pw * 1.15;
         px = px == null ? w / 2 - pw / 2 : Math.min(px, w - pw);
         py = Math.min(py == null ? h * 0.6 : py, h - ph);
       }
@@ -96,7 +96,7 @@
         },
         draw: function (ctx) {
           if (env.scroll) env.scroll(st.t * 10, 0);
-          if (env.fx && env.fx.scene) env.fx.scene(ctx, th, w, h, { horizon: h * 0.86, t: st.t, s: s, kind: 'palms', sp: 30, clouds: 3 });
+          if (env.fx && env.fx.scene) env.fx.scene(ctx, th, w, h, { horizon: h * 0.70, t: st.t, s: s, kind: 'palms', sp: 30, clouds: 3 });
           /* حبوب لقاح طايرة — عمق وحركة */
           for (var q = 0; q < 7; q++) {
             var qx = ((w * (0.1 + q * 0.14) + Math.sin(st.t * 0.8 + q) * 22 * s - st.t * (6 + q * 2)) % (w + 40 * s) + w + 40 * s) % (w + 40 * s) - 20 * s;
@@ -112,18 +112,18 @@
             ctx.beginPath(); ctx.arc(px + pw / 2, py + ph / 2, 40 * s * (0.4 + pulse), 0, 7); ctx.stroke();
           }
           var f = Math.sin(tgt.flap) * 7 * s;
-          if (env.fx) env.fx.shadow(ctx, tgt.x, tgt.y + 13 * s, 13 * s, 0.16);
+          if (env.fx) env.fx.shadow(ctx, tgt.x, tgt.y + 20 * s, 21 * s, 0.16);
           ctx.fillStyle = th.accent;
           ctx.strokeStyle = 'rgba(40,25,10,.5)'; ctx.lineWidth = 1.8 * s;
-          ctx.beginPath(); ctx.ellipse(tgt.x, tgt.y, 15 * s, 11 * s, 0, 0, 7); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(tgt.x, tgt.y, 24 * s, 17 * s, 0, 0, 7); ctx.fill(); ctx.stroke();
           ctx.beginPath();
-          ctx.moveTo(tgt.x - 2 * s, tgt.y); ctx.lineTo(tgt.x - 20 * s, tgt.y - 9 * s - f); ctx.lineTo(tgt.x - 14 * s, tgt.y + 4 * s);
+          ctx.moveTo(tgt.x - 3 * s, tgt.y); ctx.lineTo(tgt.x - 32 * s, tgt.y - 14 * s - f); ctx.lineTo(tgt.x - 22 * s, tgt.y + 6 * s);
           ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.beginPath();
-          ctx.moveTo(tgt.x + 2 * s, tgt.y); ctx.lineTo(tgt.x + 20 * s, tgt.y - 9 * s + f); ctx.lineTo(tgt.x + 14 * s, tgt.y + 4 * s);
+          ctx.moveTo(tgt.x + 3 * s, tgt.y); ctx.lineTo(tgt.x + 32 * s, tgt.y - 14 * s + f); ctx.lineTo(tgt.x + 22 * s, tgt.y + 6 * s);
           ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.fillStyle = th.ink;
-          ctx.beginPath(); ctx.arc(tgt.x + 6 * s, tgt.y - 3 * s, 1.8 * s, 0, 7); ctx.fill();
+          ctx.beginPath(); ctx.arc(tgt.x + 9 * s, tgt.y - 5 * s, 2.8 * s, 0, 7); ctx.fill();
           if (decoy) {
             var df = Math.sin(decoy.flap) * 6 * s;
             if (env.fx) env.fx.shadow(ctx, decoy.x, decoy.y + 12 * s, 12 * s, 0.14);

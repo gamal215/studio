@@ -331,12 +331,14 @@
       var st = env.st, P = env.P, th = env.th, mul = env.mul;
       var w = env.W, h = env.H, s = env.S;
       var SEA = !!(env.cfg && env.cfg.th === 'sea');
+      var WY = 0;
       var pw, ph, px, py, items = [], spawn = 0.4, hearts = 3, flash = 0, timeLeft = 75, got = 0;
 
       function resize(nw, nh, ns) {
         w = nw; h = nh; s = ns;
-        pw = Math.min(52 * s, w * 0.20); ph = pw * 1.15;
-        py = SEA ? (h * 0.88 - ph - 7 * s) : h * 0.80;
+        pw = Math.min(92 * s, w * 0.32); ph = pw * 1.15;
+        WY = SEA ? h * 0.52 : h * 0.88;
+        py = SEA ? (WY - ph - 7 * s) : h * 0.80;
         px = px == null ? w / 2 - pw / 2 : Math.min(px, w - pw);
       }
       resize(w, h, s);
@@ -351,10 +353,10 @@
           spawn -= dt;
           if (spawn <= 0) {
             var isSpark = Math.random() < 0.34;
-            var r = env.rnd(SEA ? 14 : 12, SEA ? 20 : 17) * s;
+            var r = env.rnd(SEA ? 24 : 20, SEA ? 32 : 27) * s;
             var vv = (150 + Math.min(st.t, 60) * 3.2) * s * mul * (isSpark ? 1.12 : 1);
             items.push(SEA
-              ? { x: env.rnd(r + 6, w - r - 6), y: h * 0.90, r: r, v: -vv * 0.52, rise: true, spark: isSpark, rot: 0 }
+              ? { x: env.rnd(r + 6, w - r - 6), y: WY + 0.03 * h, r: r, v: -vv * 0.52, rise: true, spark: isSpark, rot: 0 }
               : { x: env.rnd(r + 6, w - r - 6), y: -r * 2, r: r, v: vv, rise: false, spark: isSpark, rot: 0 });
             spawn = env.rnd(0.26, 0.46) / mul;
           }
@@ -362,7 +364,7 @@
           for (var i = items.length - 1; i >= 0; i--) {
             var it = items[i];
             it.y += it.v * dt; it.rot += dt * 2;
-            if (it.rise && it.y <= h * (SEA ? 0.66 : 0.40)) { it.rise = false; it.v = Math.abs(it.v) * 0.62; }
+            if (it.rise && it.y <= h * (SEA ? 0.30 : 0.40)) { it.rise = false; it.v = Math.abs(it.v) * 0.62; }
             if (it.y - it.r > h + 10) { items.splice(i, 1); continue; }
             if (it.y + it.r < -40) { items.splice(i, 1); continue; }
             var box = { x: it.x - it.r, y: it.y - it.r, w: it.r * 2, h: it.r * 2 };
@@ -382,16 +384,16 @@
         },
         draw: function (ctx) {
           if (env.scroll) env.scroll(st.t * 16, 0);
-          if (env.fx && env.fx.scene) env.fx.scene(ctx, th, w, h, { horizon: h * 0.88, t: st.t, s: s, kind: 'city', sp: 34, clouds: 2,
+          if (env.fx && env.fx.scene) env.fx.scene(ctx, th, w, h, { horizon: WY, t: st.t, s: s, kind: SEA ? 'waves' : 'city', sp: 34, clouds: 2,
             lightX: w * 0.2, lightY: h * 0.13, lightCol: 'rgba(255,235,150,.35)', discCol: 'rgba(255,244,190,.85)' });
           /* ظل كل حاجة على الأرض — عمق */
           for (var sh = 0; sh < items.length; sh++) {
             var its = items[sh];
-            var nn = env.clamp((its.y + its.r) / (h * 0.88), 0, 1);
+            var nn = env.clamp((its.y + its.r) / WY, 0, 1);
             ctx.globalAlpha = 0.05 + 0.16 * nn;
             ctx.fillStyle = '#000';
             ctx.beginPath();
-            ctx.ellipse(its.x, h * 0.88 + 2 * s, its.r * (1.15 - 0.3 * nn), its.r * 0.26, 0, 0, 7);
+            ctx.ellipse(its.x, WY + 2 * s, its.r * (1.15 - 0.3 * nn), its.r * 0.26, 0, 0, 7);
             ctx.fill();
           }
           ctx.globalAlpha = 1;
@@ -455,30 +457,32 @@
           }
           if (flash > 0) { ctx.fillStyle = 'rgba(200,60,40,' + (flash * 0.9) + ')'; ctx.fillRect(0, 0, w, h); }
           if (SEA) {
-            var bx = px + pw / 2, by = h * 0.88;
+            var bx = px + pw / 2, by = WY;
             ctx.fillStyle = 'rgba(255,255,255,.22)';
             ctx.beginPath(); ctx.ellipse(bx, by + 4 * s, pw * 0.95, 4 * s, 0, 0, 7); ctx.fill();
-            ctx.fillStyle = '#7B4B2A';
+            ctx.fillStyle = '#6B4023';
             ctx.beginPath();
-            ctx.moveTo(bx - pw * 0.86, by - 12 * s);
-            ctx.lineTo(bx + pw * 0.86, by - 12 * s);
-            ctx.lineTo(bx + pw * 0.56, by + 6 * s);
-            ctx.lineTo(bx - pw * 0.56, by + 6 * s);
+            ctx.moveTo(bx - pw * 0.92, by - 20 * s);
+            ctx.lineTo(bx + pw * 0.92, by - 20 * s);
+            ctx.lineTo(bx + pw * 0.60, by + 14 * s);
+            ctx.lineTo(bx - pw * 0.60, by + 14 * s);
             ctx.closePath(); ctx.fill();
-            ctx.fillStyle = '#9C6338';
+            ctx.fillStyle = '#8A5730';
             ctx.beginPath();
-            ctx.moveTo(bx - pw * 0.86, by - 12 * s);
-            ctx.lineTo(bx + pw * 0.86, by - 12 * s);
-            ctx.lineTo(bx + pw * 0.78, by - 6 * s);
-            ctx.lineTo(bx - pw * 0.78, by - 6 * s);
+            ctx.moveTo(bx - pw * 0.92, by - 20 * s);
+            ctx.lineTo(bx + pw * 0.92, by - 20 * s);
+            ctx.lineTo(bx + pw * 0.84, by - 10 * s);
+            ctx.lineTo(bx - pw * 0.84, by - 10 * s);
             ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#A97044';
+            ctx.fillRect(bx - pw * 0.84, by - 10 * s, pw * 1.68, 4 * s);
           } else {
             ctx.save();
             ctx.globalAlpha = 0.42; ctx.fillStyle = '#000';
-            ctx.beginPath(); ctx.ellipse(px + pw / 2, h * 0.888, pw * 0.62, pw * 0.19, 0, 0, 7); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(px + pw / 2, WY + 2 * s, pw * 0.62, pw * 0.19, 0, 0, 7); ctx.fill();
             ctx.restore();
           }
-          env.drawHero(0, ctx, px, py, pw, th, { ground: h * 0.88 });
+          env.drawHero(0, ctx, px, py, pw, th, { ground: WY });
         },
         hud: function (ctx, W, H, S) {
           var i;
