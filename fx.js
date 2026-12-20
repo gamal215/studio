@@ -221,7 +221,79 @@
 
 
   /* ---- مشهد بعمق: سما + قرص نور + 3 طبقات ظلال + أرض بملمس ---- */
+  var CURTH = '';
+  function setTheme(k) { CURTH = k || ''; }
+
+  /* مشهد أوضة: حيطة وشراع شباك وشباك نور وبرواز */
+  function roomScene(ctx, th, w, h, o) {
+    var s = o.s || 1, hz = o.horizon == null ? h * 0.82 : o.horizon;
+    var g = ctx.createLinearGradient(0, 0, 0, hz);
+    g.addColorStop(0, th.sky[0]); g.addColorStop(1, th.sky[1]);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    /* ورق حيطة مخطّط */
+    ctx.strokeStyle = 'rgba(120,86,52,.10)'; ctx.lineWidth = Math.max(1, 2 * s);
+    for (var x = 0; x < w; x += 26 * s) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, hz); ctx.stroke(); }
+    /* شباك بنور */
+    var wx = w * 0.62, wy = hz * 0.20, ww = w * 0.30, wh = hz * 0.34;
+    var wg = ctx.createLinearGradient(wx, wy, wx, wy + wh);
+    wg.addColorStop(0, 'rgba(255,241,198,.95)'); wg.addColorStop(1, 'rgba(255,206,120,.85)');
+    ctx.fillStyle = wg; ctx.fillRect(wx, wy, ww, wh);
+    ctx.strokeStyle = th.groundDark; ctx.lineWidth = Math.max(2, 4 * s);
+    ctx.strokeRect(wx, wy, ww, wh);
+    ctx.beginPath(); ctx.moveTo(wx + ww / 2, wy); ctx.lineTo(wx + ww / 2, wy + wh);
+    ctx.moveTo(wx, wy + wh / 2); ctx.lineTo(wx + ww, wy + wh / 2); ctx.stroke();
+    /* برواز على الحيطة */
+    ctx.fillStyle = th.accent; ctx.globalAlpha = 0.75;
+    ctx.fillRect(w * 0.16, hz * 0.22, w * 0.16, hz * 0.16);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = th.sky[0];
+    ctx.fillRect(w * 0.18, hz * 0.25, w * 0.12, hz * 0.10);
+    /* أرضية وشراع */
+    var fg = ctx.createLinearGradient(0, hz, 0, h);
+    fg.addColorStop(0, th.ground); fg.addColorStop(1, th.groundDark);
+    ctx.fillStyle = fg; ctx.fillRect(0, hz, w, h - hz);
+    ctx.fillStyle = 'rgba(255,255,255,.16)';
+    for (var yy = hz + 10 * s; yy < h; yy += 22 * s) ctx.fillRect(0, yy, w, Math.max(1, 1.6 * s));
+    ctx.fillStyle = th.groundDark;
+    ctx.fillRect(0, hz - 6 * s, w, 6 * s);
+  }
+
+  /* مشهد ماية: سما + ماية بموج وشمس */
+  function waterScene(ctx, th, w, h, o) {
+    var s = o.s || 1, hz = o.horizon == null ? h * 0.60 : o.horizon;
+    var g = ctx.createLinearGradient(0, 0, 0, hz);
+    g.addColorStop(0, th.sky[0]); g.addColorStop(1, th.sky[1]);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, hz);
+    var dx = w * 0.76, dy = hz * 0.34, dr = Math.min(w, h) * 0.06;
+    var rg = ctx.createRadialGradient(dx, dy, dr * 0.3, dx, dy, dr * 4);
+    rg.addColorStop(0, 'rgba(255,246,205,.75)'); rg.addColorStop(1, 'rgba(255,246,205,0)');
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(dx, dy, dr * 4, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(255,249,222,.95)'; ctx.beginPath(); ctx.arc(dx, dy, dr, 0, 7); ctx.fill();
+    var wg = ctx.createLinearGradient(0, hz, 0, h);
+    wg.addColorStop(0, '#7FB2C9'); wg.addColorStop(1, '#3E6F8C');
+    ctx.fillStyle = wg; ctx.fillRect(0, hz, w, h - hz);
+    ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = Math.max(1, 2 * s);
+    for (var i = 0; i < 9; i++) {
+      var yy = hz + (h - hz) * (i / 9) + 6 * s;
+      ctx.beginPath();
+      for (var x = 0; x <= w; x += 18 * s) {
+        var wy = yy + Math.sin((x / (34 * s)) + i * 1.3 + (o.t || 0) * 0.6) * (2 + i * 0.5) * s;
+        x ? ctx.lineTo(x, wy) : ctx.moveTo(x, wy);
+      }
+      ctx.stroke();
+    }
+    /* لمعة الشمس على الماية */
+    ctx.fillStyle = 'rgba(255,246,205,.45)';
+    for (var k = 0; k < 7; k++) {
+      var lw = (10 + k * 5) * s;
+      ctx.fillRect(dx - lw / 2, hz + 8 * s + k * 13 * s, lw, Math.max(1.4, 2.4 * s));
+    }
+  }
+
   function scene(ctx, th, w, h, o) {
+    o = o || {};
+    if (CURTH === 'house') { roomScene(ctx, th, w, h, o); return; }
+    if (CURTH === 'sea') { waterScene(ctx, th, w, h, o); return; }
     o = o || {};
     var s = o.s || 1;
     var hz = o.horizon == null ? h * 0.82 : o.horizon;
@@ -378,7 +450,7 @@
   }
 
   g.FX = {
-    makeLayers: makeLayers, scene: scene,
+    makeLayers: makeLayers, scene: scene, setTheme: setTheme,
     drawLayers: function (ctx, L, W, H, offX, offY) {
       var sp = [0.18, 0.42, 0.75];
       for (var i = 0; i < L.length; i++) {

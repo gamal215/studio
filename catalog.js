@@ -86,6 +86,7 @@
     matisse: { name: 'ماتيس', short: 'قصاصات', sky: ['#1D4FB8', '#3b79ce'], ground: '#2c5c9f', groundDark: '#1f406f', ink: '#fdf8f0', accent: '#EFC12F', danger: '#c2452a', hero: '#fdf8f0', pattern: 'grid' },
     neonnr: { name: 'سباق ليلي', short: 'مطر', sky: ['#0B151F', '#1b2232'], ground: '#192130', groundDark: '#121722', ink: '#F2A93B', accent: '#F2A93B', danger: '#c2452a', hero: '#F2A93B', pattern: 'stars' },
     avatar: { name: 'كحلي كهربي', short: 'كحلي', sky: ['#0C111B', '#1f2c3e'], ground: '#1d2a3b', groundDark: '#141d29', ink: '#bfbbb4', accent: '#7a8187', danger: '#c2452a', hero: '#bfbbb4', pattern: 'grid' },
+    house: { name: 'بيت', short: 'بيت', sky: ['#F3E3C8', '#E3C7A0'], ground: '#B98A5E', groundDark: '#8A6242', ink: '#3A2A1C', accent: '#D9773F', danger: '#B4482F', hero: '#3A2A1C', pattern: 'grid' },
     lineart: { name: 'خط نهار', short: 'خط2', sky: ['#0D1017', '#887c72'], ground: '#625a53', groundDark: '#453f3a', ink: '#fdf8f0', accent: '#E8DBCB', danger: '#c2452a', hero: '#fdf8f0', pattern: 'dunes' }
   };
 
@@ -195,7 +196,7 @@
   var THEME_ORDER = ['desert', 'night', 'oasis', 'paper', 'sea', 'sakura',
     'brushland', 'soundoffury', 'ink', 'noir', 'fishing', 'animecel', 'pixel', 'flat', 'neon', 'gouache', 'steampunk', 'crayon', 'witchbrook', 'flatnight', 'clay', 'festival', 'gameboy', 'cine50', 'egypt', 'callig', 'album', 'ramadan',
     'meadow', 'neonracer', 'cineposter', 'brandguide', 'restprofile', 'tilemap', 'pastelpalace', 'animehud', 'elattar',
-    'persia', 'beadline', 'bauhaus', 'matisse', 'neonnr', 'avatar', 'lineart'];
+    'persia', 'beadline', 'bauhaus', 'matisse', 'neonnr', 'avatar', 'lineart', 'house'];
   var DIFFS = [
     { key: 0, name: 'هادية', mul: 0.82 },
     { key: 1, name: 'عادية', mul: 1 },
@@ -208,7 +209,7 @@
     run:     { unit: 'م',     base: 80,  step: 60, verb: 'أوصل لـ' },
     flip:    { unit: 'م',     base: 70,  step: 55, verb: 'أوصل لـ' },
     collect: { unit: 'عملة',  base: 10,  step: 6,  verb: 'اجمع' },
-    chase:   { unit: 'صيد',   base: 4,   step: 2,  verb: 'الحق' },
+    chase:   { unit: 'هدف',   base: 4,   step: 2,  verb: 'الحق' },
     dodge:   { unit: 'ثانية', base: 15,  step: 8,  verb: 'اعِش' },
     tower:   { unit: 'م',     base: 120, step: 90, verb: 'اطلع لـ' },
     memory:  { unit: 'حركة',  base: 20,  step: -2, verb: 'خلّص في' },

@@ -161,7 +161,7 @@
         hud: function (ctx, W, H, S) {
           if (env.fx && env.fx.textPill) env.fx.textPill(ctx, 'الوقت ' + Math.ceil(timeLeft), W / 2, 25 * S, S, th, 13);
         },
-        scoreLabel: function (v) { return Math.floor(v) + ' صيد'; }
+        scoreLabel: function (v) { return Math.floor(v) + ' هدف'; }
       };
     }
   };

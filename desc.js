@@ -47,7 +47,21 @@
     clay: ['طين', 'صلصال'],
     festival: ['مهرجان', 'حفله', 'احتفال'],
     gameboy: ['جيم بوي', 'جيمبوي'],
-    cine50: ['سينما', 'فيلم', 'نوار']
+    cine50: ['سينما', 'فيلم', 'نوار'],
+    house: ['بيت', 'اوضه', 'مطبخ', 'غرفه', 'حجره', 'شقه', 'بيتنا', 'صالون', 'سرير', 'بلكونه', 'سلم البيت', 'اوضتي']
+  };
+
+  /* كلمات المكان بتغلب أي كلمة تانية في الطابع */
+  var PLACE = ['house', 'sea', 'desert', 'oasis', 'meadow', 'egypt'];
+
+  var KIND_WORDS = {
+    cat: ['قطه', 'قط', 'بسه', 'قطة', 'قطة'],
+    bird: ['طائر', 'عصفور', 'طير', 'فراشه', 'بومه'],
+    fisherman: ['صياد', 'فلاح', 'راجل', 'ست'],
+    robot: ['روبوت', 'الي', 'ماكينه'],
+    cow: ['بقره', 'جاموسه', 'خروف', 'غنمه'],
+    girl: ['بنت', 'طفله', 'ست الحبايب'],
+    boy: ['ولد', 'صبي', 'طفل']
   };
 
   var ORDER = ['collect', 'run', 'road', 'dodge', 'chase', 'tower', 'flip', 'beat', 'light', 'path', 'tap', 'factory', 'word', 'sum', 'memory'];
@@ -56,7 +70,10 @@
   function hasWord(text, w) {
     var n = norm(w);
     if (!n) return false;
-    if (n.length <= 3) return (' ' + text + ' ').indexOf(' ' + n + ' ') >= 0;
+    if (n.length <= 4) {
+      var re = new RegExp('(^|\\s)(ال|وال|بال|فال|كال|لل|و|ب|ف|ل|ك)?' + n + '(\\s|$)');
+      return re.test(text);
+    }
     return text.indexOf(n) >= 0;
   }
 
@@ -70,7 +87,7 @@
 
   function parse(raw) {
     var text = norm(raw);
-    if (!text) return { ok: false, t: DEFAULT_TYPE, th: DEFAULT_THEME, say: 'اكتب جملة قصيرة وأنا أفهمها.', title: '', hits: [] };
+    if (!text) return { ok: false, t: DEFAULT_TYPE, th: DEFAULT_THEME, k: '', say: 'اكتب جملة قصيرة وأنا أفهمها.', title: '', hits: [] };
 
     var best = null;
     ORDER.forEach(function (t) {
@@ -81,11 +98,20 @@
     var bestTh = null;
     Object.keys(THEME_WORDS).forEach(function (th) {
       var r = score(text, THEME_WORDS[th]);
-      if (r.sc > 0 && (!bestTh || r.sc > bestTh.sc)) bestTh = { th: th, sc: r.sc };
+      if (r.sc <= 0) return;
+      var bonus = PLACE.indexOf(th) >= 0 ? 8 : 0;   /* المكان بيغلب */
+      var total = r.sc + bonus;
+      if (!bestTh || total > bestTh.sc) bestTh = { th: th, sc: total };
+    });
+
+    var bestKind = '';
+    Object.keys(KIND_WORDS).forEach(function (k) {
+      var r = score(text, KIND_WORDS[k]);
+      if (r.sc > 0 && (!bestKind || r.sc > bestKind.sc)) bestKind = { k: k, sc: r.sc };
     });
 
     var ty = best ? best.t : DEFAULT_TYPE;
-    var th = bestTh ? bestTh.th : (best ? DEFAULT_THEME : DEFAULT_THEME);
+    var th = bestTh ? bestTh.th : DEFAULT_THEME;
     var TY = (g.CATALOG && g.CATALOG.TYPES[ty]) || { name: ty, line: '' };
     var TH = (g.CATALOG && g.CATALOG.THEMES[th]) || { name: th };
 
@@ -98,7 +124,7 @@
     } else {
       say = 'فهمت: لعبة ' + TY.name + ' في طابع ' + TH.name + ' — ' + TY.line + '.';
     }
-    return { ok: !!best, t: ty, th: th, say: say, title: title, hits: best ? best.hits : [], themeHits: bestTh ? bestTh.th : '' };
+    return { ok: !!best, t: ty, th: th, k: bestKind ? bestKind.k : '', say: say, title: title, hits: best ? best.hits : [], themeHits: bestTh ? bestTh.th : '' };
   }
 
   g.DESC = { parse: parse, norm: norm };

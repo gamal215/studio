@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var C = window.CATALOG, S = window.STUDIO;
-  var state = { t: 'run', th: 'desert', d: 1, n: '', g: '' };
+  var state = { t: 'run', th: 'desert', d: 1, n: '', g: '', k: '' };
   var ctrl = null, lastCfg = null, lastUrl = '', endMode = 'fail';
 
   function $(id) { return document.getElementById(id); }
@@ -175,7 +175,7 @@
       var txt = dEl.value.trim();
       if (!txt) { rEl.hidden = true; return; }
       var r = DESC.parse(txt);
-      state.t = r.t; state.th = r.th;
+      state.t = r.t; state.th = r.th; state.k = r.k || '';
       var nEl = $('gName');
       if (nEl && !nEl.dataset.touched && r.title) nEl.value = r.title;
       var gEl = $('gGoal');
@@ -197,7 +197,7 @@
     var n = $('gName').value.trim(), gline = $('gGoal').value.trim();
     state.n = n || ('لعبة ' + C.TYPES[state.t].name);
     state.g = gline || C.TYPES[state.t].line;
-    openGame({ t: state.t, th: state.th, d: state.d, lv: 1, n: state.n, g: state.g });
+    openGame({ t: state.t, th: state.th, d: state.d, lv: 1, n: state.n, g: state.g, k: state.k || '' });
   });
   $('ovClose').addEventListener('click', closeGame);
   $('ovPause').addEventListener('click', function () {
