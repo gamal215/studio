@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0d0b12">
+<title>كوباية شاي</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="wrap">
+  <header id="top">
+    <button id="back" aria-label="رجوع">←</button>
+    <div id="ttl">
+      <h1>كوباية شاي</h1>
+      <p id="sub">الجولة 1 · الهدف 4 كبايات</p>
+    </div>
+    <button id="snd" aria-label="كتم الصوت">🔊</button>
+    <button id="again" aria-label="إعادة">↻</button>
+  </header>
+
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="toast"></div>
+    <div id="endcard"><div class="box">
+      <h2 id="endTitle"></h2>
+      <p id="endLine"></p>
+      <button id="endBtn">كمّل</button>
+    </div></div>
+  </div>
+
+  <footer id="bar">
+    <button id="btnPour" class="act">اسكب</button>
+    <span id="hint">دوس وامسك لحد الخط، وبعدين سيب</span>
+    <span id="foot">© جمال أيمن 2026</span>
+  </footer>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
