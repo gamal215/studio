@@ -61,7 +61,7 @@
           spawn -= dt;
           if (spawn <= 0) { spawnOne(); spawn = Math.max(0.55, env.rnd(0.7, 1.15) * (340 * s / speed)); }
           var me = SEA
-            ? { x: px + pw * 0.26, y: py, w: pw * 0.9, h: ph + h * 0.16 }
+            ? { x: px + pw * 0.34, y: py, w: pw * 0.62, h: ph + h * 0.16 }
             : { x: px, y: py, w: pw, h: ph };
           for (var i = obs.length - 1; i >= 0; i--) {
             var o = obs[i];
@@ -354,11 +354,14 @@
           px = env.lerp(px, env.clamp(target, 2, w - pw - 2), Math.min(1, dt * 14));
           spawn -= dt;
           if (spawn <= 0) {
-            var isSpark = Math.random() < 0.34;
+            var isSpark = st.t > 2.2 && Math.random() < 0.20;
             var r = SEA ? env.rnd(pw * 0.11, pw * 0.16) : env.rnd(20, 27) * s;
             var vv = (150 + Math.min(st.t, 60) * 3.2) * s * mul * (isSpark ? 1.12 : 1);
             if (SEA && isSpark) {
-              items.push({ x: env.rnd(r + 6, w - r - 6), y: WY - r * 0.35, r: r * 0.8, v: 0, vx: (Math.random() < 0.5 ? -1 : 1) * env.rnd(34, 62) * s, rise: false, bob: env.rnd(0, 6), spark: true, rot: 0 });
+              var far = (px + pw / 2 < w / 2)
+                ? env.rnd(w * 0.60, w - r * 1.8)
+                : env.rnd(r * 1.8, w * 0.40);
+              items.push({ x: far, y: WY - r * 0.35, r: r * 0.8, v: 0, vx: (Math.random() < 0.5 ? -1 : 1) * env.rnd(22, 40) * s, rise: false, bob: env.rnd(0, 6), spark: true, rot: 0 });
             } else {
               items.push(SEA
                 ? { x: env.rnd(r + 6, w - r - 6), y: WY + 0.10 * h, r: r, v: -vv * 0.52, rise: true, spark: false, rot: 0 }

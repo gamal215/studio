@@ -26,10 +26,16 @@
         px = px == null ? w / 2 - pw / 2 : Math.min(px, w - pw);
         py = Math.min(py == null ? h * 0.6 : py, h - ph);
       }
+      var HOUSE = !!(env.cfg && env.cfg.th === 'house');
+      function band() {
+        return HOUSE
+          ? { top: h * 0.72, bot: h * 0.89, ftop: h * 0.76, fbot: h * 0.94 }
+          : { top: h * 0.28, bot: h * 0.84, ftop: 0, fbot: h - ph };
+      }
       function place() {
-        var m = 34 * s;
-        tgt = { x: env.rnd(m, w - m), y: env.rnd(h * 0.30, h * 0.66), vx: 0, vy: 0, flap: 0 };
-        if (lv >= 4) decoy = { x: w - tgt.x, y: env.rnd(h * 0.32, h * 0.62), vx: 0, vy: 0, flap: 0 };
+        var m = 34 * s, b = band();
+        tgt = { x: env.rnd(m, w - m), y: env.rnd(b.top + (b.bot - b.top) * 0.15, b.bot - 10 * s), vx: 0, vy: 0, flap: 0 };
+        if (lv >= 4) decoy = { x: w - tgt.x, y: env.rnd(b.top + (b.bot - b.top) * 0.3, b.bot - 12 * s), vx: 0, vy: 0, flap: 0 };
       }
       resize(w, h, s); place();
 
@@ -40,7 +46,8 @@
           if (timeLeft <= 0) { env.end(); return; }
           var tx = P.x * w - pw / 2, ty = P.y * h - ph / 2;
           px = env.lerp(px, env.clamp(tx, 0, w - pw), Math.min(1, dt * 12));
-          py = env.lerp(py, env.clamp(ty, 0, h - ph), Math.min(1, dt * 12));
+          var bb = band();
+          py = env.lerp(py, env.clamp(ty, bb.ftop - ph, bb.fbot - ph), Math.min(1, dt * 12));
 
           var cx = px + pw / 2, cy = py + ph / 2;
           var dx = tgt.x - cx, dy = tgt.y - cy, d = Math.sqrt(dx * dx + dy * dy) || 1;
@@ -54,18 +61,18 @@
           tgt.vy = env.lerp(tgt.vy, (dy / d) * sp, Math.min(1, dt * 3.2));
           tgt.x += tgt.vx * dt; tgt.y += tgt.vy * dt;
           tgt.flap += dt * 9;
-          var mx = 32 * s, my = h * 0.28;
+          var mx = 32 * s, my = bb.top;
           if (tgt.x < mx) { tgt.x = mx; tgt.vx = Math.abs(tgt.vx); }
-          if (tgt.x > w - mx) { tgt.x = w - mx; tgt.vx = -Math.abs(tgt.vx); }
+          if (tgt.x > w - 46 * s) { tgt.x = w - 46 * s; tgt.vx = -Math.abs(tgt.vx); }
           if (tgt.y < my) { tgt.y = my; tgt.vy = Math.abs(tgt.vy); }
-          if (tgt.y > h * 0.84) { tgt.y = h * 0.84; tgt.vy = -Math.abs(tgt.vy); }
+          if (tgt.y > bb.bot) { tgt.y = bb.bot; tgt.vy = -Math.abs(tgt.vy); }
 
           if (d < pw * 0.55 + 15 * s) {
             got++; pulse = 0.25; if (env.sfx) env.sfx.catch();
             if (env.fx) env.fx.burst(tgt.x, tgt.y, th.accent, 9, { speed: 120, grav: 40, life: 0.5, r: 2.2 * s });
             tgt.x = cx - dx / d * (w * 0.6); tgt.y = cy - dy / d * (h * 0.5);
             tgt.x = env.clamp(tgt.x, 30 * s, w - 30 * s);
-            tgt.y = env.clamp(tgt.y, 30 * s, h * 0.8);
+            tgt.y = env.clamp(tgt.y, bb.top, bb.bot);
             tgt.vx = 0; tgt.vy = 0;
           }
           if (pulse > 0) pulse -= dt;
@@ -82,14 +89,14 @@
             decoy.flap += dt * 8;
             var dmx = 30 * s, dmy = 56 * s;
             if (decoy.x < dmx) { decoy.x = dmx; decoy.vx = Math.abs(decoy.vx); }
-            if (decoy.x > w - dmx) { decoy.x = w - dmx; decoy.vx = -Math.abs(decoy.vx); }
-            if (decoy.y < dmy) { decoy.y = dmy; decoy.vy = Math.abs(decoy.vy); }
-            if (decoy.y > h * 0.84) { decoy.y = h * 0.84; decoy.vy = -Math.abs(decoy.vy); }
+            if (decoy.x > w - 40 * s) { decoy.x = w - 40 * s; decoy.vx = -Math.abs(decoy.vx); }
+            if (decoy.y < (HOUSE ? bb.top : dmy)) { decoy.y = HOUSE ? bb.top : dmy; decoy.vy = Math.abs(decoy.vy); }
+            if (decoy.y > bb.bot) { decoy.y = bb.bot; decoy.vy = -Math.abs(decoy.vy); }
             if (ed < pw * 0.55 + 15 * s) {
               timeLeft -= 3; badPulse = 0.4;
               if (env.sfx) env.sfx.hit();
               decoy.x = env.clamp(cx + (cx > w / 2 ? -w * 0.5 : w * 0.5), 30 * s, w - 30 * s);
-              decoy.y = env.clamp(h * 0.3 + Math.random() * h * 0.3, 30 * s, h * 0.8);
+              decoy.y = env.clamp(bb.top + Math.random() * (bb.bot - bb.top), bb.top, bb.bot);
               decoy.vx = 0; decoy.vy = 0;
             }
           }
