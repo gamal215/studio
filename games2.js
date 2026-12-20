@@ -115,13 +115,21 @@
           if (env.fx) env.fx.shadow(ctx, tgt.x, tgt.y + 20 * s, 21 * s, 0.16);
           ctx.fillStyle = th.accent;
           ctx.strokeStyle = 'rgba(40,25,10,.5)'; ctx.lineWidth = 1.8 * s;
+          /* ديل بيتلوى */
+          ctx.strokeStyle = th.accent; ctx.lineWidth = 3.4 * s; ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(tgt.x + 22 * s, tgt.y + 3 * s);
+          ctx.quadraticCurveTo(tgt.x + 40 * s, tgt.y + 12 * s + f * 0.5, tgt.x + 34 * s, tgt.y - 8 * s + f * 0.4);
+          ctx.stroke();
+          ctx.fillStyle = th.accent;
+          ctx.strokeStyle = 'rgba(40,25,10,.5)'; ctx.lineWidth = 1.8 * s;
           ctx.beginPath(); ctx.ellipse(tgt.x, tgt.y, 24 * s, 17 * s, 0, 0, 7); ctx.fill(); ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(tgt.x - 3 * s, tgt.y); ctx.lineTo(tgt.x - 32 * s, tgt.y - 14 * s - f); ctx.lineTo(tgt.x - 22 * s, tgt.y + 6 * s);
-          ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(tgt.x + 3 * s, tgt.y); ctx.lineTo(tgt.x + 32 * s, tgt.y - 14 * s + f); ctx.lineTo(tgt.x + 22 * s, tgt.y + 6 * s);
-          ctx.closePath(); ctx.fill(); ctx.stroke();
+          /* ودان */
+          ctx.beginPath(); ctx.arc(tgt.x - 12 * s, tgt.y - 17 * s, 8 * s, 0, 7); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(tgt.x + 12 * s, tgt.y - 17 * s, 8 * s, 0, 7); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = 'rgba(255,255,255,.45)';
+          ctx.beginPath(); ctx.arc(tgt.x - 12 * s, tgt.y - 17 * s, 4 * s, 0, 7); ctx.fill();
+          ctx.beginPath(); ctx.arc(tgt.x + 12 * s, tgt.y - 17 * s, 4 * s, 0, 7); ctx.fill();
           ctx.fillStyle = th.ink;
           ctx.beginPath(); ctx.arc(tgt.x + 9 * s, tgt.y - 5 * s, 2.8 * s, 0, 7); ctx.fill();
           if (decoy) {
@@ -139,7 +147,7 @@
             ctx.fillStyle = 'rgba(255,255,255,.75)';
             ctx.beginPath(); ctx.arc(decoy.x + 5 * s, decoy.y - 2.5 * s, 1.6 * s, 0, 7); ctx.fill();
           }
-          env.drawHero(0, ctx, px, py, pw, th, { look: px + pw / 2 < tgt.x ? 1.2 : -1.2 });
+          env.drawHero(0, ctx, px, py, pw, th, { kind: (env.cfg && env.cfg.k) || 'cat', look: px + pw / 2 < tgt.x ? 1.2 : -1.2 });
 
           if (!env.nohud && stageT > 0) {
             ctx.globalAlpha = Math.min(1, stageT / 0.6);

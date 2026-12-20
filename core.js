@@ -116,8 +116,16 @@
     if (opts.rot) ctx.rotate(opts.rot);
     ctx.scale(opts.sx == null ? 1 : opts.sx, opts.sy == null ? 1 : opts.sy);
     ctx.translate(0, -h / 2);
+    /* أطراف: رجلين ودراعين — أي شخصية بقت ليها جسم */
+    var ph3 = (opts.t || (g.st ? g.st.t : 0) || 0) * 7.5;
+    var la = Math.sin(ph3) * w * 0.05, lb = -la;
     ctx.fillStyle = ink;
-    rr(ctx, -w / 2, -h / 2 + h * 0.26, w, h * 0.74, w * 0.32); ctx.fill();
+    rr(ctx, -w * 0.34, h * 0.34, w * 0.24, h * 0.30 + la, w * 0.11); ctx.fill();
+    rr(ctx, w * 0.10, h * 0.34, w * 0.24, h * 0.30 + lb, w * 0.11); ctx.fill();
+    rr(ctx, -w * 0.62, -h * 0.06, w * 0.19, h * 0.28 - la, w * 0.09); ctx.fill();
+    rr(ctx, w * 0.43, -h * 0.06, w * 0.19, h * 0.28 - lb, w * 0.09); ctx.fill();
+    ctx.fillStyle = ink;
+    rr(ctx, -w / 2, -h / 2 + h * 0.26, w, h * 0.64, w * 0.32); ctx.fill();
     ctx.beginPath(); ctx.arc(0, -h * 0.16, w * 0.42, 0, 7); ctx.fill();
     ctx.fillStyle = accent;
     rr(ctx, -w * 0.34, -h * 0.02, w * 0.68, h * 0.1, 3); ctx.fill();
@@ -147,12 +155,29 @@
       ctx.fillStyle = '#E8A33D';
       ctx.beginPath(); ctx.moveTo(w * 0.10, -h * 0.20); ctx.lineTo(w * 0.34, -h * 0.16); ctx.lineTo(w * 0.10, -h * 0.10); ctx.closePath(); ctx.fill();
     } else if (K === 'fisherman') {
-      ctx.fillStyle = accent;
-      ctx.beginPath(); ctx.ellipse(0, -h * 0.40, w * 0.46, h * 0.07, 0, 0, 7); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(0, -h * 0.46, w * 0.24, h * 0.09, 0, 0, 7); ctx.fill();
-      ctx.strokeStyle = ink; ctx.lineWidth = Math.max(1, w * 0.045);
-      ctx.beginPath(); ctx.moveTo(w * 0.30, -h * 0.24); ctx.lineTo(w * 0.62, -h * 0.66); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(w * 0.62, -h * 0.66); ctx.lineTo(w * 0.62, -h * 0.10); ctx.stroke();
+      /* قبعة قش */
+      ctx.fillStyle = '#E3C169';
+      ctx.beginPath(); ctx.ellipse(0, -h * 0.38, w * 0.56, h * 0.075, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#EFD489';
+      ctx.beginPath(); ctx.ellipse(0, -h * 0.46, w * 0.30, h * 0.10, 0, 0, 7); ctx.fill();
+      ctx.strokeStyle = '#B08A3C'; ctx.lineWidth = Math.max(1, w * 0.03);
+      ctx.beginPath(); ctx.ellipse(0, -h * 0.38, w * 0.56, h * 0.075, 0, 0, 7); ctx.stroke();
+      /* السنارة والخط */
+      ctx.strokeStyle = '#6B4A2A'; ctx.lineWidth = Math.max(1.4, w * 0.05);
+      ctx.beginPath(); ctx.moveTo(w * 0.28, -h * 0.10); ctx.lineTo(w * 0.72, -h * 0.78); ctx.stroke();
+      /* دراع ماسكة السنارة */
+      ctx.strokeStyle = ink; ctx.lineWidth = Math.max(1.6, w * 0.13); ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(w * 0.30, -h * 0.02); ctx.lineTo(w * 0.44, -h * 0.14); ctx.stroke();
+      if (opts.ground != null) {
+        var gyy = opts.ground - py - h * 0.5;
+        ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = Math.max(1, w * 0.025);
+        ctx.beginPath();
+        ctx.moveTo(w * 0.72, -h * 0.78);
+        ctx.quadraticCurveTo(w * 0.80, -h * 0.10, w * 0.62, gyy - h * 0.02);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = Math.max(1.4, w * 0.035);
+        ctx.beginPath(); ctx.arc(w * 0.62, gyy - h * 0.02, w * 0.07, 0.2, 4.2); ctx.stroke();
+      }
     } else if (K === 'robot') {
       ctx.fillStyle = ink;
       ctx.fillRect(-w * 0.34, -h * 0.34, w * 0.68, h * 0.10);

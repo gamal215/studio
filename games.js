@@ -60,7 +60,9 @@
           if (trail > 0.09 && env.fx) { trail = 0; env.fx.burst(px + pw * 0.15, gy - 4 * s, th.ground, 1, { angle: Math.PI, spread: 0.9, speed: 30, grav: -10, life: 0.35, r: 1.8 * s }); }
           spawn -= dt;
           if (spawn <= 0) { spawnOne(); spawn = Math.max(0.55, env.rnd(0.7, 1.15) * (340 * s / speed)); }
-          var me = { x: px, y: py, w: pw, h: ph };
+          var me = SEA
+            ? { x: px + pw * 0.26, y: py, w: pw * 0.9, h: ph + h * 0.16 }
+            : { x: px, y: py, w: pw, h: ph };
           for (var i = obs.length - 1; i >= 0; i--) {
             var o = obs[i];
             o.x += speed * dt;
@@ -359,7 +361,7 @@
               items.push({ x: env.rnd(r + 6, w - r - 6), y: WY - r * 0.35, r: r * 0.8, v: 0, vx: (Math.random() < 0.5 ? -1 : 1) * env.rnd(34, 62) * s, rise: false, bob: env.rnd(0, 6), spark: true, rot: 0 });
             } else {
               items.push(SEA
-                ? { x: env.rnd(r + 6, w - r - 6), y: WY + 0.03 * h, r: r, v: -vv * 0.52, rise: true, spark: false, rot: 0 }
+                ? { x: env.rnd(r + 6, w - r - 6), y: WY + 0.10 * h, r: r, v: -vv * 0.52, rise: true, spark: false, rot: 0 }
                 : { x: env.rnd(r + 6, w - r - 6), y: -r * 2, r: r, v: vv, rise: false, spark: isSpark, rot: 0 });
             }
             spawn = env.rnd(0.26, 0.46) / mul;
@@ -371,10 +373,12 @@
             if (it.vx) {
               it.x += it.vx * dt; it.bob += dt * 2.4;
               it.y = WY - it.r * 0.35 + Math.sin(it.bob) * 4 * s;
-              if (it.x < it.r + 4) { it.x = it.r + 4; it.vx = Math.abs(it.vx); }
-              if (it.x > w - it.r - 4) { it.x = w - it.r - 4; it.vx = -Math.abs(it.vx); }
+              var lim = it.r * 1.5 + 2;
+              if (it.x < lim) { it.x = lim; it.vx = Math.abs(it.vx); }
+              if (it.x > w - lim) { it.x = w - lim; it.vx = -Math.abs(it.vx); }
             }
-            if (it.rise && it.y <= h * (SEA ? 0.30 : 0.40)) { it.rise = false; it.v = Math.abs(it.v) * 0.62; }
+            if (it.rise && SEA && it.y <= WY + it.r * 1.3) { it.rise = false; it.v = Math.abs(it.v) * 0.62; }
+            if (it.rise && !SEA && it.y <= h * 0.40) { it.rise = false; it.v = Math.abs(it.v) * 0.62; }
             if (it.y - it.r > h + 10) { items.splice(i, 1); continue; }
             if (it.y + it.r < -40) { items.splice(i, 1); continue; }
             var box = { x: it.x - it.r, y: it.y - it.r, w: it.r * 2, h: it.r * 2 };
@@ -519,7 +523,7 @@
             ctx.beginPath(); ctx.ellipse(px + pw / 2, WY + 2 * s, pw * 0.62, pw * 0.19, 0, 0, 7); ctx.fill();
             ctx.restore();
           }
-          env.drawHero(0, ctx, px, py, pw, th, { ground: WY });
+          env.drawHero(0, ctx, px, py, pw, th, { kind: (env.cfg && env.cfg.k) || (SEA ? 'fisherman' : ''), ground: WY, t: st.t });
         },
         hud: function (ctx, W, H, S) {
           var i;
