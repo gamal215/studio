@@ -147,6 +147,8 @@
     var mul = (C.DIFFS[cfg.d] || C.DIFFS[1]).mul * (1 + 0.12 * (lv - 1));
     var ctx = canvas.getContext('2d');
     var W = 320, H = 480, dpr = 1, bg = null, S = 1, layers = null, scrollX = 0, scrollY = 0;
+    /* سقف كثافة البكسل: بينزل لوحده لو الجهاز بطيء (موبايل ضعيف) */
+    var dprCap = 2, ftSum = 0, ftN = 0;
     var st = { t: 0, score: 0, over: false, running: false, paused: false, won: false, lv: lv,
       goal: cfg.t === 'memory' ? 0 : C.goalOf(cfg.t, lv) };
     var P = { x: 0.5, y: 0.5, down: false, just: false, downAt: 0, held: 0, moved: false };
@@ -155,7 +157,7 @@
 
     function resize() {
       var r = canvas.getBoundingClientRect();
-      dpr = Math.min(g.devicePixelRatio || 1, 2);
+      dpr = Math.min(g.devicePixelRatio || 1, dprCap);
       W = Math.max(240, Math.round(r.width));
       H = Math.max(300, Math.round(r.height));
       canvas.width = Math.round(W * dpr);
@@ -198,6 +200,15 @@
       if (!last) last = ts;
       var dt = Math.min((ts - last) / 1000, 0.1);
       last = ts;
+      /* لو متوسط الفريم أبطأ من ~33ms ننزّل الدقة خطوة */
+      if (dt > 0) { ftSum += dt; ftN++; }
+      if (ftN >= 24) {
+        var avgFt = ftSum / ftN; ftSum = 0; ftN = 0;
+        if (avgFt > 0.033 && dprCap > 1) {
+          dprCap = dprCap > 1.5 ? 1.5 : 1;
+          resize();
+        }
+      }
       if (st.paused || st.over) { draw(); return; }
       acc += dt;
       var guard = 0;
