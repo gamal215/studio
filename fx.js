@@ -238,13 +238,14 @@
     var wg = ctx.createLinearGradient(wx, wy, wx, wy + wh);
     wg.addColorStop(0, 'rgba(255,241,198,.95)'); wg.addColorStop(1, 'rgba(255,206,120,.85)');
     ctx.fillStyle = wg; ctx.fillRect(wx, wy, ww, wh);
-    var bg2 = ctx.createLinearGradient(wx, wy, wx - w * 0.34, hz);
-    bg2.addColorStop(0, 'rgba(255,236,180,.34)');
-    bg2.addColorStop(1, 'rgba(255,236,180,0)');
+    var bg2 = ctx.createLinearGradient(0, wy, 0, hz);
+    bg2.addColorStop(0, 'rgba(255,238,186,.46)');
+    bg2.addColorStop(0.55, 'rgba(255,238,186,.20)');
+    bg2.addColorStop(1, 'rgba(255,238,186,0)');
     ctx.fillStyle = bg2;
     ctx.beginPath();
     ctx.moveTo(wx, wy); ctx.lineTo(wx + ww, wy);
-    ctx.lineTo(wx + ww * 0.55, hz); ctx.lineTo(wx - w * 0.22, hz);
+    ctx.lineTo(wx + ww + w * 0.30, hz); ctx.lineTo(wx - w * 0.34, hz);
     ctx.closePath(); ctx.fill();
     ctx.strokeStyle = th.groundDark; ctx.lineWidth = Math.max(2, 4 * s);
     ctx.strokeRect(wx, wy, ww, wh);
@@ -282,6 +283,37 @@
     for (var yy = hz + 10 * s; yy < h; yy += 22 * s) ctx.fillRect(0, yy, w, Math.max(1, 1.6 * s));
     ctx.fillStyle = th.groundDark;
     ctx.fillRect(0, hz - 6 * s, w, 6 * s);
+
+    /* سجادة */
+    var ry = hz + (h - hz) * 0.52, rw = w * 0.46, rh = (h - hz) * 0.30;
+    ctx.save();
+    ctx.fillStyle = 'rgba(163,90,52,.55)';
+    ctx.beginPath(); ctx.ellipse(w * 0.46, ry, rw, rh, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,238,200,.55)'; ctx.lineWidth = Math.max(1.5, 3 * s);
+    ctx.beginPath(); ctx.ellipse(w * 0.46, ry, rw * 0.78, rh * 0.74, 0, 0, 7); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,238,200,.35)';
+    ctx.beginPath(); ctx.ellipse(w * 0.46, ry, rw * 0.34, rh * 0.32, 0, 0, 7); ctx.fill();
+    ctx.restore();
+
+    /* كرسي خشب على الشمال */
+    var cxx = w * 0.13, cyy = hz;
+    ctx.fillStyle = '#6B4423';
+    ctx.fillRect(cxx, cyy - 46 * s, 6 * s, 46 * s);
+    ctx.fillRect(cxx + 40 * s, cyy - 46 * s, 6 * s, 46 * s);
+    ctx.fillRect(cxx, cyy - 50 * s, 46 * s, 7 * s);
+    ctx.fillStyle = '#8A5A32';
+    ctx.fillRect(cxx - 2 * s, cyy - 24 * s, 50 * s, 7 * s);
+    ctx.fillRect(cxx + 4 * s, cyy - 44 * s, 38 * s, 22 * s);
+
+    /* رف بكتب فوق الكرسي */
+    var sxx = w * 0.06, syy = hz * 0.62;
+    ctx.fillStyle = '#6B4423';
+    ctx.fillRect(sxx, syy, w * 0.22, 5 * s);
+    var cols2 = ['#A33A2A', '#2E6B5E', '#C89B3C', '#5B4B8A'];
+    for (var bi = 0; bi < 4; bi++) {
+      ctx.fillStyle = cols2[bi];
+      ctx.fillRect(sxx + 4 * s + bi * 15 * s, syy - (26 + (bi % 2) * 6) * s, 11 * s, (26 + (bi % 2) * 6) * s);
+    }
   }
 
   /* مشهد ماية: سما + ماية بموج وشمس */

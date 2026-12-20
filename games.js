@@ -336,7 +336,7 @@
       function resize(nw, nh, ns) {
         w = nw; h = nh; s = ns;
         pw = Math.min(52 * s, w * 0.20); ph = pw * 1.15;
-        py = h * (SEA ? 0.70 : 0.80);
+        py = SEA ? (h * 0.88 - ph - 7 * s) : h * 0.80;
         px = px == null ? w / 2 - pw / 2 : Math.min(px, w - pw);
       }
       resize(w, h, s);
@@ -354,7 +354,7 @@
             var r = env.rnd(SEA ? 14 : 12, SEA ? 20 : 17) * s;
             var vv = (150 + Math.min(st.t, 60) * 3.2) * s * mul * (isSpark ? 1.12 : 1);
             items.push(SEA
-              ? { x: env.rnd(r + 6, w - r - 6), y: h * 0.94, r: r, v: -vv * 0.62, rise: true, spark: isSpark, rot: 0 }
+              ? { x: env.rnd(r + 6, w - r - 6), y: h * 0.90, r: r, v: -vv * 0.52, rise: true, spark: isSpark, rot: 0 }
               : { x: env.rnd(r + 6, w - r - 6), y: -r * 2, r: r, v: vv, rise: false, spark: isSpark, rot: 0 });
             spawn = env.rnd(0.26, 0.46) / mul;
           }
@@ -362,7 +362,7 @@
           for (var i = items.length - 1; i >= 0; i--) {
             var it = items[i];
             it.y += it.v * dt; it.rot += dt * 2;
-            if (it.rise && it.y <= h * 0.40) { it.rise = false; it.v = Math.abs(it.v) * 0.62; }
+            if (it.rise && it.y <= h * (SEA ? 0.66 : 0.40)) { it.rise = false; it.v = Math.abs(it.v) * 0.62; }
             if (it.y - it.r > h + 10) { items.splice(i, 1); continue; }
             if (it.y + it.r < -40) { items.splice(i, 1); continue; }
             var box = { x: it.x - it.r, y: it.y - it.r, w: it.r * 2, h: it.r * 2 };
@@ -404,7 +404,24 @@
               ctx.fillStyle = gl;
               ctx.beginPath(); ctx.arc(it.x, it.y, it.r * 2.6, 0, 7); ctx.fill();
             }
-            if (it.spark) {
+            if (it.spark && SEA) {
+              ctx.save(); ctx.translate(it.x, it.y); ctx.rotate(it.rot * 0.5);
+              ctx.fillStyle = '#7A2E22';
+              for (var sp3 = 0; sp3 < 10; sp3++) {
+                var a3 = (Math.PI * 2 / 10) * sp3;
+                ctx.beginPath();
+                ctx.moveTo(Math.cos(a3) * it.r * 0.7, Math.sin(a3) * it.r * 0.7);
+                ctx.lineTo(Math.cos(a3 + 0.18) * it.r * 1.35, Math.sin(a3 + 0.18) * it.r * 1.35);
+                ctx.lineTo(Math.cos(a3 + 0.36) * it.r * 0.7, Math.sin(a3 + 0.36) * it.r * 0.7);
+                ctx.closePath(); ctx.fill();
+              }
+              ctx.fillStyle = '#A33A2A';
+              ctx.beginPath(); ctx.arc(0, 0, it.r * 0.82, 0, 7); ctx.fill();
+              ctx.fillStyle = '#fff';
+              ctx.beginPath(); ctx.arc(-it.r * 0.2, -it.r * 0.1, it.r * 0.14, 0, 7); ctx.fill();
+              ctx.beginPath(); ctx.arc(it.r * 0.2, -it.r * 0.1, it.r * 0.14, 0, 7); ctx.fill();
+              ctx.restore();
+            } else if (it.spark) {
               ctx.fillStyle = th.danger;
               env.drawStar(ctx, it.x, it.y, it.r, th.danger, it.rot);
             } else if (SEA) {
@@ -437,11 +454,30 @@
             }
           }
           if (flash > 0) { ctx.fillStyle = 'rgba(200,60,40,' + (flash * 0.9) + ')'; ctx.fillRect(0, 0, w, h); }
-          /* ظل واضح تحت اللاعب عشان يبان مكانه على الأرض */
-          ctx.save();
-          ctx.globalAlpha = 0.42; ctx.fillStyle = '#000';
-          ctx.beginPath(); ctx.ellipse(px + pw / 2, h * 0.888, pw * 0.62, pw * 0.19, 0, 0, 7); ctx.fill();
-          ctx.restore();
+          if (SEA) {
+            var bx = px + pw / 2, by = h * 0.88;
+            ctx.fillStyle = 'rgba(255,255,255,.22)';
+            ctx.beginPath(); ctx.ellipse(bx, by + 4 * s, pw * 0.95, 4 * s, 0, 0, 7); ctx.fill();
+            ctx.fillStyle = '#7B4B2A';
+            ctx.beginPath();
+            ctx.moveTo(bx - pw * 0.86, by - 12 * s);
+            ctx.lineTo(bx + pw * 0.86, by - 12 * s);
+            ctx.lineTo(bx + pw * 0.56, by + 6 * s);
+            ctx.lineTo(bx - pw * 0.56, by + 6 * s);
+            ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#9C6338';
+            ctx.beginPath();
+            ctx.moveTo(bx - pw * 0.86, by - 12 * s);
+            ctx.lineTo(bx + pw * 0.86, by - 12 * s);
+            ctx.lineTo(bx + pw * 0.78, by - 6 * s);
+            ctx.lineTo(bx - pw * 0.78, by - 6 * s);
+            ctx.closePath(); ctx.fill();
+          } else {
+            ctx.save();
+            ctx.globalAlpha = 0.42; ctx.fillStyle = '#000';
+            ctx.beginPath(); ctx.ellipse(px + pw / 2, h * 0.888, pw * 0.62, pw * 0.19, 0, 0, 7); ctx.fill();
+            ctx.restore();
+          }
           env.drawHero(0, ctx, px, py, pw, th, { ground: h * 0.88 });
         },
         hud: function (ctx, W, H, S) {
