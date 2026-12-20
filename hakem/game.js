@@ -15,6 +15,7 @@
   var btnBuild = document.getElementById('btnBuild');
 
   var W = 360, H = 480, dpr = 1;
+  var dprCap = 2;  /* سقف كثافة البكسل: بينزل لوحده على الأجهزة البطيئة */
   var TW = 56, TH = 40;
   var N = 6;
   var ox = 0, oy = 0;
@@ -80,7 +81,7 @@
 
   function resize() {
     var r = stage.getBoundingClientRect();
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = Math.min(window.devicePixelRatio || 1, dprCap);
     W = Math.max(280, Math.round(r.width));
     H = Math.max(320, Math.round(r.height));
     cv.width = Math.round(W * dpr);
@@ -92,6 +93,21 @@
     oy = Math.round(H / 2 - (N - 1) * TH / 2 + TH * 0.15);
     if (L) { bake(); buildCones(); buildVignette(); buildFog(); }
   }
+  /* مراقب سرعة الفريم: لو الجهاز بطيء ننزّل دقة الكانفس خطوة عشان اللعب يفضل سلس */
+  (function () {
+    var last = 0, sum = 0, n = 0;
+    function tick(ts) {
+      if (last) { var d = (ts - last) / 1000; if (d > 0 && d < 0.5) { sum += d; n++; } }
+      last = ts;
+      if (n >= 24) {
+        var avg = sum / n; sum = 0; n = 0;
+        if (avg > 0.033 && dprCap > 1) { dprCap = dprCap > 1.5 ? 1.5 : 1; try { resize(); } catch (e) {} last = 0; }
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  })();
+
 
   function loadLevel(i) {
     lv = i;
